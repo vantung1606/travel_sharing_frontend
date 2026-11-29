@@ -6,8 +6,8 @@ import { getStaffPageTitle, getStaffPresentation } from '../../utils/staffPresen
 
 // Title dictionary mapping routes to descriptive page titles
 export const PAGE_TITLES = {
-  '/': 'Wayfare — Cộng đồng du lịch Việt Nam | Điểm đến & lịch trình',
-  '/home': 'Wayfare — Cộng đồng du lịch Việt Nam | Điểm đến & lịch trình',
+  '/': 'Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế | Địa điểm & lịch trình',
+  '/home': 'Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế | Địa điểm & lịch trình',
   '/explore': 'Khám phá địa điểm du lịch Việt Nam | Wayfare',
   '/community': 'Cộng đồng du lịch & nhật ký hành trình | Wayfare',
   '/itineraries': 'Lịch trình du lịch của tôi | Wayfare',

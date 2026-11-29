@@ -134,12 +134,12 @@ export const HomePage = () => {
   }, [retry, currentUser?.email]);
 
   useEffect(() => {
-    document.title = 'Wayfare — Cộng đồng du lịch Việt Nam | Điểm đến & lịch trình';
+    document.title = 'Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế | Địa điểm & lịch trình';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Khám phá địa điểm, đọc chia sẻ từ cộng đồng du lịch Việt Nam và xem lịch trình công khai trên Wayfare.'
+        'Khám phá địa điểm du lịch Việt Nam, đọc chia sẻ thực tế từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn.'
       );
     }
 
@@ -299,65 +299,70 @@ export const HomePage = () => {
 
   return (
     <div className="wf-home">
-      {/* =================================================================
-          HERO — ảnh du lịch rõ nét bên phải, nền tối tĩnh bên trái
-      ================================================================= */}
+      {/* Semantic landing hero: visible page copy and crawlable links sit beside an actual image. */}
       <section className="wf-hero" aria-labelledby="wf-hero-title">
-        <div className="wf-hero-media">
-          <img
-            src={HERO_BG}
-            alt="Vịnh biển xanh giữa những dãy núi đá vôi"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            width="1400"
-            height="1015"
-          />
-        </div>
-        <div className="wf-hero-veil" aria-hidden="true" />
-
         <div className="wf-container wf-hero-inner">
-          <div className="wf-hero-copy">
-            <h1 id="wf-hero-title">Khám phá Việt Nam từ trải nghiệm thật.</h1>
-            <p>
-              Tìm điểm đến có tọa độ rõ ràng, đọc nhật ký từ người đã đi và lưu lịch trình chi tiết từng ngày.
-            </p>
+          <div className="wf-hero-content">
+            <div className="wf-hero-copy">
+              <p className="wf-hero-kicker">WAYFARE · CỘNG ĐỒNG DU LỊCH VIỆT NAM</p>
+              <h1 id="wf-hero-title">Du lịch Việt Nam qua trải nghiệm thực tế.</h1>
+              <p>
+                Tìm địa điểm, đọc chia sẻ từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn.
+              </p>
+
+              <nav className="wf-hero-links" aria-label="Lối vào các nội dung du lịch">
+                <Link to="/explore">Địa điểm du lịch <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <Link to="/community">Chia sẻ cộng đồng <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <Link to="/itineraries">Lịch trình công khai <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              </nav>
+            </div>
+
+            <form className="wf-search" onSubmit={handleSearch} role="search" aria-label="Tìm điểm đến">
+              <div className="wf-search-field">
+                <Search size={19} aria-hidden="true" />
+                <label htmlFor="wf-search-input" className="wf-sr-only">
+                  Tìm địa điểm hoặc tỉnh thành
+                </label>
+                <input
+                  id="wf-search-input"
+                  type="search"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder="Tìm thành phố, bãi biển, quán cà phê…"
+                />
+              </div>
+
+              <button type="submit" className="wf-search-submit">
+                <span>Tìm</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </form>
+
+            {quickCities.length > 0 && (
+              <nav className="wf-quick" aria-label="Tìm nhanh địa điểm theo tỉnh thành">
+                <span>Khám phá theo nơi đến</span>
+                {quickCities.map(city => (
+                  <Link key={city} to={`/explore?keyword=${encodeURIComponent(city)}`}>
+                    {city}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </div>
 
-          <form className="wf-search" onSubmit={handleSearch} role="search" aria-label="Tìm điểm đến">
-            <div className="wf-search-field">
-              <Search size={19} aria-hidden="true" />
-              <label htmlFor="wf-search-input" className="wf-sr-only">
-                Tìm địa điểm hoặc tỉnh thành
-              </label>
-              <input
-                id="wf-search-input"
-                type="search"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Tìm thành phố, bãi biển, quán cà phê…"
-              />
-            </div>
-
-            <button type="submit" className="wf-search-submit">
-              <span>Tìm</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          </form>
-
-          {quickCities.length > 0 && (
-            <div className="wf-quick" aria-label="Tìm nhanh theo tỉnh thành trong dữ liệu">
-              <span>Địa điểm đang có</span>
-              {quickCities.map(city => (
-                <button key={city} type="button" onClick={() => navigate(`/explore?keyword=${encodeURIComponent(city)}`)}>
-                  {city}
-                </button>
-              ))}
-            </div>
-          )}
+          <figure className="wf-hero-media">
+            <img
+              src={HERO_BG}
+              alt="Vịnh biển xanh giữa những dãy núi đá vôi"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              width="1400"
+              height="1015"
+            />
+            <figcaption>Gợi ý hành trình bên vịnh biển</figcaption>
+          </figure>
         </div>
-
-        <p className="wf-hero-caption">Một ngày bên vịnh biển</p>
       </section>
 
       {/* =================================================================
