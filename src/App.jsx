@@ -14,6 +14,7 @@ import { AITripGeneratorModal } from './components/ai/AITripGeneratorModal';
 import { AuthModal } from './components/auth/AuthModal';
 import { FloatingChatWidget } from './components/common/FloatingChatWidget';
 import { PageTitleManager, AdminRouteGuard, UserAuthGuard } from './components/common/RouteGuards';
+import { TravelLoading } from './components/common/TravelLoading';
 import { Wrench } from 'lucide-react';
 
 // Resilient lazy import: tự động reload trang 1 lần nếu phát hiện chunk cũ bị 404 sau khi deploy
@@ -69,15 +70,8 @@ const AdminAuditLogsPage = lazyRetry(() => import('./pages/admin/AuditLogs/Admin
 import { MaintenanceScreen } from './components/common/MaintenanceScreen';
 import { publicConfigApi } from './services/api';
 
-// Fallback hiển thị trong lúc tải chunk của route
-const RouteLoadingFallback = () => (
-  <div className="flex min-h-[50vh] w-full items-center justify-center">
-    <div className="flex flex-col items-center gap-3">
-      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-sky-200 border-t-sky-600" />
-      <span className="text-xs font-semibold text-slate-500">Đang tải trang...</span>
-    </div>
-  </div>
-);
+// Fallback hiển thị khi mở trang cần tải route chunk.
+const RouteLoadingFallback = () => <TravelLoading />;
 
 const AppContent = () => {
   const location = useLocation();
