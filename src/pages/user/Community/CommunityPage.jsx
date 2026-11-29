@@ -1343,9 +1343,11 @@ export const CommunityPage = () => {
 
   // Callback when user creates a place via proposal modal
   const handlePlaceCreatedFromProposal = (newPlace) => {
-    if (newPlace) {
+    if (newPlace?.status === 'ACTIVE') {
       setPlaces(prev => [newPlace, ...prev]);
       setAttachedPlaceId(String(newPlace.id));
+    } else {
+      setAttachedPlaceId('');
     }
   };
 

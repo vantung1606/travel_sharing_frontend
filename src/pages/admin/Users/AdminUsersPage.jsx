@@ -32,9 +32,13 @@ import {
 } from 'lucide-react';
 import { UserAvatar } from '../../../components/common/UserAvatar';
 import { ModeratorPermissionDrawer } from '../../../components/admin/ModeratorPermissionDrawer';
+import { usePermission } from '../../../context/PermissionContext';
+
+const isUserLocked = user => Boolean(user?.isLocked) || String(user?.status || '').toUpperCase() === 'LOCKED';
 
 export const AdminUsersPage = () => {
   const { currentUser } = useApp();
+  const { can } = usePermission();
   const toast = useToast();
 
   // State
@@ -213,6 +217,12 @@ export const AdminUsersPage = () => {
 
   // Handlers
   const handleToggleStatus = async (user) => {
+    const wasLocked = isUserLocked(user);
+    const permission = wasLocked ? 'USERS_UNLOCK' : 'USERS_LOCK';
+    if (!can(permission)) {
+      toast.warning('Bạn chưa được cấp quyền thực hiện thao tác này.');
+      return;
+    }
     if (
       currentUser &&
       ((currentUser.id != null && String(user.id) === String(currentUser.id)) ||
@@ -222,7 +232,7 @@ export const AdminUsersPage = () => {
       return;
     }
     try {
-      const willLock = user.status === 'ACTIVE';
+      const willLock = !wasLocked;
       await adminUserApi.toggleUserStatus(user.id);
       
       const updatedStatus = willLock ? 'LOCKED' : 'ACTIVE';
@@ -821,17 +831,17 @@ export const AdminUsersPage = () => {
                               </button>
 
                               {/* Toggle Status Lock / Unlock */}
-                              <button 
+                              {can(isUserLocked(user) ? 'USERS_UNLOCK' : 'USERS_LOCK') ? <button
                                 onClick={() => handleToggleStatus(user)}
                                 className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer ${
-                                  user.status === 'LOCKED'
+                                  isUserLocked(user)
                                     ? 'hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800'
                                     : 'hover:bg-rose-100 text-ink-400 hover:text-rose-700'
                                 }`} 
-                                title={user.status === 'LOCKED' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
+                                title={isUserLocked(user) ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
                               >
-                                {user.status === 'LOCKED' ? <Unlock className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
-                              </button>
+                                {isUserLocked(user) ? <Unlock className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                              </button> : null}
                             </div>
                           </td>
                         </tr>
@@ -996,15 +1006,16 @@ export const AdminUsersPage = () => {
 
                 {/* Hành động quản trị thực */}
                 <div className="space-y-2 pt-1 border-t border-ink-200/80">
+                  {can(isUserLocked(selectedAuditUser) ? 'USERS_UNLOCK' : 'USERS_LOCK') ? (
                   <button
                     onClick={() => handleToggleStatus(selectedAuditUser)}
                     className={`w-full py-2.5 rounded-[5px] font-serif font-bold text-xs transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2 ${
-                      selectedAuditUser.status === 'LOCKED'
+                      isUserLocked(selectedAuditUser)
                         ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
                         : 'bg-rose-700 hover:bg-rose-800 text-white'
                     }`}
                   >
-                    {selectedAuditUser.status === 'LOCKED' ? (
+                    {isUserLocked(selectedAuditUser) ? (
                       <>
                         <Unlock className="w-3.5 h-3.5" /> Mở khóa tài khoản
                       </>
@@ -1014,6 +1025,7 @@ export const AdminUsersPage = () => {
                       </>
                     )}
                   </button>
+                  ) : null}
 
                   <div className="grid grid-cols-2 gap-2">
                     <button

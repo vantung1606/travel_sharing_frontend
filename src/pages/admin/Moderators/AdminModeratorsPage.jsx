@@ -19,7 +19,7 @@ const MODULE_PRESENTATION = {
   AUDIT: { label: 'Nhật ký', icon: History, badgeColor: 'slate', accentBorder: 'border-slate-200', accentBg: 'bg-slate-50/70', accentText: 'text-slate-700' },
 };
 const ADMIN_ONLY_MODULES = new Set(['MODERATORS', 'SETTINGS']);
-const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_LOCK', 'USERS_UNLOCK', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
+const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
 
 export const AdminModeratorsPage = () => {
   const toast = useToast();

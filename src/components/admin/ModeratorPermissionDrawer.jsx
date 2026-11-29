@@ -22,7 +22,7 @@ const MODULE_DISPLAY_NAMES = {
   AUDIT: 'Nhật ký Hệ thống (Audit)'
 };
 const ADMIN_ONLY_MODULES = new Set(['MODERATORS', 'SETTINGS']);
-const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_LOCK', 'USERS_UNLOCK', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
+const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
 
 export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdated }) => {
   const toast = useToast();

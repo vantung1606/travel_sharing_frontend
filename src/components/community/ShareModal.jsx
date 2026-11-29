@@ -77,10 +77,18 @@ export const ShareModal = ({ post, onClose, onPostShared }) => {
 
       const res = await postApi.createPost(postPayload, currentUser?.email);
 
-      if (toast?.showSuccess) {
-        toast.showSuccess(`Đã chia sẻ bài viết của ${post.authorName || 'bạn bè'} lên trang của bạn! ✨`);
+      const pendingReview = res?.status === 'PENDING_REVIEW';
+      const shareMessage = pendingReview
+        ? 'Bản chia sẻ đã được nhận và đang chờ quản trị viên duyệt.'
+        : `Đã chia sẻ bài viết của ${post.authorName || 'bạn bè'} lên trang của bạn!`;
+      if (pendingReview && toast?.showWarning) {
+        toast.showWarning(shareMessage);
+      } else if (pendingReview && toast?.warning) {
+        toast.warning(shareMessage);
+      } else if (toast?.showSuccess) {
+        toast.showSuccess(shareMessage);
       } else if (toast?.success) {
-        toast.success(`Đã chia sẻ bài viết của ${post.authorName || 'bạn bè'} lên trang của bạn! ✨`);
+        toast.success(shareMessage);
       }
 
       if (typeof onPostShared === 'function') {
