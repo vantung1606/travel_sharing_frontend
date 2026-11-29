@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, Compass, Copy, Heart, MapPin, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, Compass, Copy, Heart, MapPin, Search } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../services/api';
@@ -116,11 +116,9 @@ export const HomePage = () => {
           <h1 id="home-title">Đi để có<br /><em>chuyện kể.</em></h1>
           <p className="home-hero-description">Một cung đường chưa đi. Một món ngon chưa thử.<br className="hidden sm:block" /> Một phiên bản khác của chính mình.</p>
           <div className="home-hero-actions"><a href="#diem-den" className="home-button home-button-primary">Tìm nơi muốn đến<ArrowUpRight size={20} /></a><button className="home-hero-plan" onClick={planTrip}>Lên lịch trình riêng<ArrowRight size={18} /></button></div>
-          <a href="#diem-den" className="home-scroll-cue"><span>CUỘN XUỐNG, MỞ RA MỘT CHUYẾN ĐI</span><ArrowDown size={18} aria-hidden="true" /></a>
         </div>
         <figure className="home-hero-photo">
           <img src="/images/hero/ninh-binh.jpg" alt="Núi đá vôi soi bóng xuống mặt nước yên bình ở Ninh Bình" fetchpriority="high" />
-          <span className="home-photo-edition">THE WAYFARE JOURNAL / VIETNAM</span>
           <figcaption><div><span className="home-photo-label">MỘT CHÚT CẢM HỨNG</span><p>Chậm một nhịp.<br />Thấy nhiều hơn.</p></div><span className="home-photo-location"><MapPin size={14} />Ninh Bình, Việt Nam</span></figcaption>
         </figure>
       </div>

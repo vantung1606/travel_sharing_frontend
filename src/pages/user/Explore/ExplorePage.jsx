@@ -244,14 +244,11 @@ export const ExplorePage = () => {
         'Quán Cafe & Săn Mây'
       ];
     }
-    return [
-      'Tất cả',
-      'Núi Rừng & Mây Ngàn',
-      'Biển Đảo & Nghỉ Dưỡng',
-      'Di Sản & Phố Cổ',
-      'Thành Thị & Văn Hóa'
-    ];
-  }, [exploreLayer]);
+    const dynamicDestCats = Array.from(
+      new Set((destinations || []).map((d) => d.categoryName || d.category).filter(Boolean))
+    );
+    return ['Tất cả', ...dynamicDestCats];
+  }, [exploreLayer, destinations]);
 
   // Determine Region by City / Province name (Chuẩn hóa 63 tỉnh thành Việt Nam)
   const getRegionByCity = (cityName = '') => {
@@ -418,6 +415,12 @@ export const ExplorePage = () => {
   // Launch AI Planner with Item
   const handlePlanWithAI = (item, e) => {
     e?.stopPropagation();
+    if (!currentUser?.email) {
+      toast.showInfo('Vui lòng đăng nhập để sử dụng WanderAI lập lịch trình!');
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      return;
+    }
     if (openAIGeneratorWithItem) {
       openAIGeneratorWithItem(item);
     } else {
@@ -451,6 +454,12 @@ export const ExplorePage = () => {
   // Submit Review
   const handleSubmitReview = async (e) => {
     e.preventDefault();
+    if (!currentUser?.email) {
+      toast.showInfo('Vui lòng đăng nhập để gửi đánh giá!');
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      return;
+    }
     if (!detailModalItem?.rawId) return;
     const hasReviewed = placeReviews.some(r =>
       currentUser && (
@@ -887,7 +896,15 @@ export const ExplorePage = () => {
         userCoords={userCoords}
         isLocating={isLocating}
         onGetLiveLocation={handleGetLiveLocation}
-        onOpenAddPlaceModal={() => setIsAddPlaceModalOpen(true)}
+        onOpenAddPlaceModal={() => {
+          if (!currentUser?.email) {
+            toast.showInfo('Vui lòng đăng nhập để đóng góp địa điểm mới!');
+            setAuthMode('login');
+            setIsAuthModalOpen(true);
+            return;
+          }
+          setIsAddPlaceModalOpen(true);
+        }}
         onOpenAIGenerator={() => setIsAIGeneratorOpen(true)}
         onQuickFilterCity={handleQuickFilterCity}
       />

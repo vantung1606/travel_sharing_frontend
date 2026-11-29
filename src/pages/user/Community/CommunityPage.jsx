@@ -653,21 +653,7 @@ export const CommunityPage = () => {
       authorMap.get(aId).postsCount += 1;
     });
 
-    let list = Array.from(authorMap.values()).sort((a, b) => b.postsCount - a.postsCount);
-
-    // Complement with platform creators if needed
-    const defaultCreators = [
-      { id: 2, name: 'Linh Hoàng', handle: '@linh_wanderer', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80', email: 'linh@gmail.com', postsCount: 6 },
-      { id: 3, name: 'Minh Anh', handle: '@minhanh_travel', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80', email: 'minhanh@gmail.com', postsCount: 4 },
-      { id: 4, name: 'Hoàng Nam', handle: '@hoangnam_rider', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80', email: 'hoangnam@gmail.com', postsCount: 3 }
-    ];
-
-    defaultCreators.forEach(dc => {
-      if (!authorMap.has(dc.id)) {
-        list.push(dc);
-      }
-    });
-
+    const list = Array.from(authorMap.values()).sort((a, b) => b.postsCount - a.postsCount);
     return list.slice(0, 5);
   }, [posts]);
 
@@ -1684,7 +1670,7 @@ export const CommunityPage = () => {
                 </div>
 
                 {/* Real Location Stories from database */}
-                {(realLocationStories.length > 0 ? realLocationStories : COMMUNITY_STORIES).map(story => {
+                {realLocationStories.map(story => {
                   const locName = story.location;
                   const isSelected = searchQuery.toLowerCase().includes(locName.toLowerCase());
                   const postCount = story.count || null;

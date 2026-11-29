@@ -592,14 +592,7 @@ export const homeApi = {
       const json = await res.json();
       return json.data;
     } catch {
-      return {
-        totalItineraries: 128,
-        totalPlaces: 84,
-        totalPosts: 320,
-        totalUsers: 1450,
-        totalLikes: 5240,
-        totalComments: 1890
-      };
+      return null;
     }
   },
 
@@ -628,11 +621,11 @@ export const homeApi = {
   async getTrendingDestinations() {
     try {
       const res = await fetch(`${BASE_URL}/home/trending-destinations`);
-      if (!res.ok) return ['Đà Lạt', 'Phú Quốc', 'Sa Pa', 'Đà Nẵng & Hội An', 'Mù Cang Chải', 'Ninh Bình'];
+      if (!res.ok) return [];
       const json = await res.json();
-      return json.data || ['Đà Lạt', 'Phú Quốc', 'Sa Pa', 'Đà Nẵng & Hội An', 'Mù Cang Chải', 'Ninh Bình'];
+      return Array.isArray(json.data) ? json.data : [];
     } catch {
-      return ['Đà Lạt', 'Phú Quốc', 'Sa Pa', 'Đà Nẵng & Hội An', 'Mù Cang Chải', 'Ninh Bình'];
+      return [];
     }
   }
 };

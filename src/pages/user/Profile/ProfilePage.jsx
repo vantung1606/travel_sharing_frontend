@@ -198,8 +198,10 @@ export const ProfilePage = () => {
       toast.showInfo('Đang tải ảnh bìa du lịch...');
       const uploadedUrl = await uploadApi.uploadSingle(file);
       if (uploadedUrl) {
+        await userApi.updateProfile({ coverImageUrl: uploadedUrl });
         setCoverPhotoUrl(uploadedUrl);
-        toast.showSuccess('Đã cập nhật ảnh bìa mới! 📸');
+        updateCurrentUser({ coverImageUrl: uploadedUrl });
+        toast.showSuccess('Đã cập nhật và lưu ảnh bìa mới! 📸');
       }
     } catch (err) {
       toast.showError('Lỗi khi tải ảnh bìa: ' + (err.message || 'Vui lòng thử lại'));
