@@ -116,7 +116,27 @@ export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMess
         const Icon = group.icon;
         const active = routeActive(pathname, group.id);
         return (
-          <details className={`wf-core-nav-group ${active ? 'is-active' : ''}`} key={group.id} name="wf-desktop-primary-nav">
+          <details
+            className={`wf-core-nav-group ${active ? 'is-active' : ''}`}
+            key={group.id}
+            name="wf-desktop-primary-nav"
+            onMouseEnter={event => {
+              if (window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
+                event.currentTarget.open = true;
+              }
+            }}
+            onMouseLeave={event => {
+              if (window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
+                event.currentTarget.open = false;
+              }
+            }}
+            onKeyDown={event => {
+              if (event.key === 'Escape') {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}
+          >
             <summary aria-label={`${group.label}, mở mục con`}>
               <Icon size={16} aria-hidden="true" /><span>{group.label}</span>
               <ChevronDown className="wf-core-nav-chevron" size={14} aria-hidden="true" />
