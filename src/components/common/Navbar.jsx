@@ -14,25 +14,42 @@ export const Navbar = () => {
   const location = useLocation();
   const isHomePage = location.pathname === '/' || location.pathname === '/home';
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverHero, setIsOverHero] = useState(isHomePage);
+  const [isHeroReady, setIsHeroReady] = useState(false);
+
+  useEffect(() => {
+    const onHeroReady = () => setIsHeroReady(true);
+    const onHeroGone = () => setIsHeroReady(false);
+    window.addEventListener('wayfare:hero-ready', onHeroReady);
+    window.addEventListener('wayfare:hero-gone', onHeroGone);
+    return () => {
+      window.removeEventListener('wayfare:hero-ready', onHeroReady);
+      window.removeEventListener('wayfare:hero-gone', onHeroGone);
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollPos = window.scrollY || document.documentElement?.scrollTop || document.body?.scrollTop || 0;
       setIsScrolled(scrollPos > 20);
+      // Trang chủ: navbar nằm trong suốt trên ảnh hero, chỉ chuyển nền trắng sau khi cuộn qua ảnh.
+      setIsOverHero(isHomePage && scrollPos < Math.max(360, window.innerHeight - 72));
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     document.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('wheel', handleScroll);
+      window.removeEventListener('resize', handleScroll);
       document.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [isHomePage]);
 
-  // Home uses the light editorial canvas; keep the brand and navigation crisp over it.
-  const isDarkHero = false;
+  // Navbar trong suốt khi còn nằm trên ảnh hero của trang chủ.
+  const isDarkHero = isHomePage && isHeroReady && isOverHero;
 
   const {
     portalMode,
@@ -102,7 +119,7 @@ export const Navbar = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full select-none transition-all duration-300 border-0 border-b-0 ${
+        className={`${isHomePage ? 'fixed' : 'sticky'} top-0 z-40 w-full select-none transition-all duration-300 border-0 border-b-0 ${
           isDarkHero
             ? 'bg-transparent shadow-none text-white'
             : 'bg-white shadow-[0_1px_0_0_rgba(15,23,42,0.06),0_4px_16px_-6px_rgba(15,23,42,0.08)] text-slate-900'
