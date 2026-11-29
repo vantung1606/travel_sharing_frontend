@@ -204,6 +204,7 @@ export const MessagesPage = ({
 
   const [threads, setThreads] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [animatedAiMessageIds, setAnimatedAiMessageIds] = useState(() => new Set());
   const [activeThreadId, setActiveThreadId] = useState(initialThreadId);
   const [showMobileChat, setShowMobileChat] = useState(Boolean(initialThreadId));
   const [filterTab, setFilterTab] = useState('all'); // 'all' | 'direct' | 'group'
@@ -242,6 +243,7 @@ export const MessagesPage = ({
   const [isSubmittingAddMembers, setIsSubmittingAddMembers] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef([]);
   const fileInputRef = useRef(null);
 
   // Voice Recording State
@@ -370,6 +372,19 @@ export const MessagesPage = ({
           ...m,
           isMe: isMessageFromMe(m)
         }));
+        if (silent) {
+          const existingIds = new Set(messagesRef.current.map(message => String(message.id)));
+          const newAssistantReplies = normalizedMsgs.filter(message =>
+            !message.isMe &&
+            message.id != null &&
+            !existingIds.has(String(message.id)) &&
+            (message.messageType === 'AI_RICH' || String(message.senderEmail || '').toLowerCase() === 'assistant@wayfare.com')
+          );
+          if (newAssistantReplies.length) {
+            setAnimatedAiMessageIds(prev => new Set([...prev, ...newAssistantReplies.map(message => String(message.id))]));
+          }
+        }
+        messagesRef.current = normalizedMsgs;
         setMessages(prev => {
           // Tránh cập nhật mảng mới nếu danh sách tin nhắn không đổi (chặn kích hoạt useEffect khi polling)
           if (
@@ -484,6 +499,14 @@ export const MessagesPage = ({
         ...incomingMsg,
         isMe: isFromMe
       };
+
+      if (
+        !isFromMe &&
+        normalizedIncoming.id != null &&
+        (normalizedIncoming.messageType === 'AI_RICH' || String(normalizedIncoming.senderEmail || '').toLowerCase() === 'assistant@wayfare.com')
+      ) {
+        setAnimatedAiMessageIds(prev => new Set([...prev, String(normalizedIncoming.id)]));
+      }
 
       setMessages(prev => {
         // Tránh trùng lặp nếu tin nhắn đã có theo ID thật
@@ -621,7 +644,13 @@ export const MessagesPage = ({
   useEffect(() => {
     isFirstLoadOfRoomRef.current = true;
     prevMessagesCountRef.current = 0;
+    messagesRef.current = [];
+    setAnimatedAiMessageIds(new Set());
   }, [activeThreadId]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   // Chỉ cuộn khi cần thiết (mở phòng lần đầu, người dùng gửi tin, hoặc đang ở đáy khi có tin nhắn mới)
   useEffect(() => {
@@ -2302,6 +2331,19 @@ export const MessagesPage = ({
                               toast={toast}
                               navigate={navigate}
                               onQuickReply={sendQuickPromptText}
+                              animateReply={animatedAiMessageIds.has(String(msg.id))}
+                              onReplyAnimationComplete={() => {
+                                setAnimatedAiMessageIds(prev => {
+                                  if (!prev.has(String(msg.id))) return prev;
+                                  const next = new Set(prev);
+                                  next.delete(String(msg.id));
+                                  return next;
+                                });
+                                const container = chatScrollContainerRef.current;
+                                if (!container || container.scrollHeight - container.scrollTop - container.clientHeight < 180) {
+                                  scrollToBottom(false);
+                                }
+                              }}
                             />
                           ) : (
                             <div
