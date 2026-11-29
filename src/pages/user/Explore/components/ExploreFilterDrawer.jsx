@@ -45,7 +45,7 @@ export const ExploreFilterDrawer = ({
             </div>
             <div>
               <h3 className="font-display font-bold text-base text-ink-800">Bộ lọc khám phá</h3>
-              <p className="text-[11px] text-ink-400">Tùy biến tiêu chí tìm kiếm theo nhu cầu của bạn</p>
+              <p className="text-sm text-ink-400">Tùy biến tiêu chí tìm kiếm theo nhu cầu của bạn</p>
             </div>
           </div>
           <button
@@ -57,7 +57,7 @@ export const ExploreFilterDrawer = ({
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto space-y-6 flex-1 text-xs">
+        <div className="p-5 overflow-y-auto space-y-6 flex-1 text-sm">
           {/* City */}
           <div className="space-y-3">
             <label className="font-bold text-ink-800 flex items-center gap-1.5 text-sm">
@@ -81,7 +81,7 @@ export const ExploreFilterDrawer = ({
                 );
               })}
             </div>
-            <p className="text-[10px] text-ink-300 leading-relaxed">
+            <p className="text-sm text-ink-300 leading-relaxed">
               Bấm một tỉnh để truy vấn trực tiếp theo toạ độ trên server, không cần tải toàn bộ danh sách.
             </p>
           </div>

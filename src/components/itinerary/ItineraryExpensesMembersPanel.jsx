@@ -59,7 +59,7 @@ export const ItineraryExpensesMembersPanel = ({
 
   if (!isValidId) {
     return (
-      <div className="p-8 text-center text-xs text-slate-400">
+      <div className="p-8 text-center text-sm text-slate-400">
         Lịch trình chưa được lưu vào cơ sở dữ liệu.
       </div>
     );
@@ -250,7 +250,7 @@ export const ItineraryExpensesMembersPanel = ({
         {/* Mời bạn đồng hành */}
         {isOwner && (
           <form onSubmit={handleAddMember} className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-sm font-bold text-slate-700">
               Mời bạn đồng hành qua email
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -259,12 +259,12 @@ export const ItineraryExpensesMembersPanel = ({
                 placeholder="Nhập email tài khoản Wayfare (VD: banbe@gmail.com)..."
                 value={memberEmail}
                 onChange={(e) => setMemberEmail(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-sky-500"
+                className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500"
               />
               <button
                 type="submit"
                 disabled={submittingMember}
-                className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>{submittingMember ? 'Đang mời...' : 'Mời tham gia'}</span>
@@ -276,7 +276,7 @@ export const ItineraryExpensesMembersPanel = ({
         {/* Danh sách thành viên */}
         <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
           <div className="px-4 py-3 flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h4 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-slate-500" />
               <span>Thành viên chuyến đi ({totalPeople})</span>
             </h4>
@@ -290,17 +290,17 @@ export const ItineraryExpensesMembersPanel = ({
                 {ownerDisplayName}
               </div>
               {ownerDisplayEmail && (
-                <div className="text-xs text-slate-400 truncate">{ownerDisplayEmail}</div>
+                <div className="text-sm text-slate-400 truncate">{ownerDisplayEmail}</div>
               )}
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-sm font-bold shrink-0">
               Chủ chuyến đi
             </span>
           </div>
 
           {/* Bạn đồng hành */}
           {companions.length === 0 ? (
-            <div className="px-4 py-6 text-center text-xs text-slate-400">
+            <div className="px-4 py-6 text-center text-sm text-slate-400">
               Chưa có bạn đồng hành nào. {isOwner ? 'Nhập email phía trên để mời bạn bè cùng theo dõi và ghi chi tiêu.' : ''}
             </div>
           ) : (
@@ -308,10 +308,10 @@ export const ItineraryExpensesMembersPanel = ({
               <div key={m.id || m.userId} className="px-4 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-slate-800 truncate">{m.fullName || m.email}</div>
-                  <div className="text-xs text-slate-400 truncate">{m.email}</div>
+                  <div className="text-sm text-slate-400 truncate">{m.email}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-sm font-semibold">
                     Thành viên
                   </span>
                   {isOwner && (
@@ -329,7 +329,7 @@ export const ItineraryExpensesMembersPanel = ({
                       type="button"
                       disabled={leavingTrip}
                       onClick={handleLeaveTrip}
-                      className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       title="Rời khỏi chuyến đi"
                     >
                       <LogOut className="w-3 h-3" />
@@ -352,19 +352,19 @@ export const ItineraryExpensesMembersPanel = ({
       <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
         <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
           <div>
-            <div className="text-[11px] text-slate-400 font-medium">Ngân sách dự kiến</div>
+            <div className="text-sm text-slate-400 font-medium">Ngân sách dự kiến</div>
             <div className="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
               {budgetNum.toLocaleString('vi-VN')}đ
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400 font-medium">Đã chi thực tế</div>
+            <div className="text-sm text-slate-400 font-medium">Đã chi thực tế</div>
             <div className={`text-sm sm:text-base font-bold mt-0.5 ${isOver ? 'text-rose-600' : 'text-emerald-700'}`}>
               {actualTotal.toLocaleString('vi-VN')}đ
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400 font-medium">Chia đều ({totalPeople} người)</div>
+            <div className="text-sm text-slate-400 font-medium">Chia đều ({totalPeople} người)</div>
             <div className="text-sm sm:text-base font-bold text-sky-700 mt-0.5">
               {perPerson.toLocaleString('vi-VN')}đ/người
             </div>
@@ -379,7 +379,7 @@ export const ItineraryExpensesMembersPanel = ({
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500">
+            <div className="flex items-center justify-between text-sm text-slate-500">
               <span>Đã dùng {pct}% ngân sách</span>
               <span className={isOver ? 'text-rose-600 font-semibold' : ''}>
                 {isOver
@@ -392,15 +392,15 @@ export const ItineraryExpensesMembersPanel = ({
 
         {totalPeople > 1 && actualTotal > 0 && (
           <div className="pt-3 border-t border-slate-100 space-y-1.5">
-            <div className="text-[11px] font-bold text-slate-600">Gợi ý thanh toán chia tiền</div>
+            <div className="text-sm font-bold text-slate-600">Gợi ý thanh toán chia tiền</div>
             {settlements.length === 0 ? (
-              <div className="text-xs text-emerald-700 font-medium">
+              <div className="text-sm text-emerald-700 font-medium">
                 Mọi người đã đóng góp đều nhau, không cần chuyển thêm.
               </div>
             ) : (
               <div className="space-y-1">
                 {settlements.map((s, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-xs bg-slate-50 px-3 py-1.5 rounded-lg">
+                  <div key={idx} className="flex items-center justify-between text-sm bg-slate-50 px-3 py-1.5 rounded-lg">
                     <div className="flex items-center gap-1.5 min-w-0 text-slate-700">
                       <span className="font-semibold truncate">{s.from}</span>
                       <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
@@ -420,7 +420,7 @@ export const ItineraryExpensesMembersPanel = ({
       {/* 2. Form ghi khoản chi mới (chủ chuyến đi hoặc bạn đồng hành) */}
       {canLogExpense && (
         <form onSubmit={handleAddExpense} className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
-          <div className="text-xs font-bold text-slate-800">Ghi khoản chi mới</div>
+          <div className="text-sm font-bold text-slate-800">Ghi khoản chi mới</div>
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input
               type="number"
@@ -428,12 +428,12 @@ export const ItineraryExpensesMembersPanel = ({
               placeholder="Số tiền (VNĐ)"
               value={expAmount}
               onChange={(e) => setExpAmount(e.target.value)}
-              className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-sky-500"
+              className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500"
             />
             <select
               value={expCategory}
               onChange={(e) => setExpCategory(e.target.value)}
-              className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-sky-500 bg-white"
+              className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500 bg-white"
             >
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -444,12 +444,12 @@ export const ItineraryExpensesMembersPanel = ({
               placeholder="Mô tả (VD: Ăn tối hải sản)"
               value={expDesc}
               onChange={(e) => setExpDesc(e.target.value)}
-              className="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-sky-500"
+              className="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500"
             />
             <button
               type="submit"
               disabled={submittingExp}
-              className="sm:col-span-2 px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+              className="sm:col-span-2 px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{submittingExp ? '...' : 'Ghi'}</span>
@@ -462,7 +462,7 @@ export const ItineraryExpensesMembersPanel = ({
       <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
         <div className="px-4 py-3 space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h4 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
               <Wallet className="w-4 h-4 text-slate-500" />
               <span>Danh sách khoản chi ({filteredExpenses.length})</span>
             </h4>
@@ -475,7 +475,7 @@ export const ItineraryExpensesMembersPanel = ({
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategoryFilter(cat)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                     selectedCategoryFilter === cat
                       ? 'bg-slate-900 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -489,7 +489,7 @@ export const ItineraryExpensesMembersPanel = ({
         </div>
 
         {filteredExpenses.length === 0 ? (
-          <div className="px-4 py-8 text-center text-xs text-slate-400">
+          <div className="px-4 py-8 text-center text-sm text-slate-400">
             Chưa có khoản chi tiêu thực tế nào được ghi nhận.
           </div>
         ) : (
@@ -499,7 +499,7 @@ export const ItineraryExpensesMembersPanel = ({
                 <div className="text-sm font-semibold text-slate-900 truncate">
                   {exp.description || exp.category}
                 </div>
-                <div className="text-xs text-slate-400 mt-0.5">
+                <div className="text-sm text-slate-400 mt-0.5">
                   {exp.category} · Người chi: {exp.payerName || 'Thành viên'}
                 </div>
               </div>

@@ -121,10 +121,10 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-lg font-bold text-slate-900">
                 Chỉnh Sửa Thông Tin Chuyến Đi
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-sm text-slate-500 font-medium">
                 Cập nhật tên, điểm đến, thời gian, ngân sách và phong cách du lịch
               </p>
             </div>
@@ -142,7 +142,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 custom-dropdown-scroll">
           {/* Tên chuyến đi */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider">
               Tên Lịch Trình / Chuyến Đi <span className="text-rose-500">*</span>
             </label>
             <input
@@ -157,7 +157,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Điểm đến chính */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-sky-600" />
               <span>Điểm Đến Chính <span className="text-rose-500">*</span></span>
             </label>
@@ -174,7 +174,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
           {/* Ngày khởi hành & Ngày kết thúc */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-slate-500" />
                 <span>Ngày Bắt Đầu</span>
               </label>
@@ -187,7 +187,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-slate-500" />
                 <span>Ngày Kết Thúc</span>
               </label>
@@ -203,7 +203,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Tổng ngân sách dự kiến */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
               <span>Dự Toán Tổng Ngân Sách (VNĐ)</span>
             </label>
@@ -215,7 +215,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                 placeholder="5,000,000"
                 className="w-full pl-4 pr-12 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition-all"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
                 VNĐ
               </span>
             </div>
@@ -223,7 +223,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Nhóm đối tượng */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-slate-500" />
               <span>Nhóm Đồng Hành</span>
             </label>
@@ -233,7 +233,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   key={type}
                   type="button"
                   onClick={() => setGroupType(type)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`py-2 px-3 rounded-xl text-sm font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     groupType === type
                       ? 'bg-sky-50 border-sky-400 text-sky-700 shadow-xs'
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -248,7 +248,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Phong cách du lịch (Travel Style) */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               {adminView ? <Compass className="w-3.5 h-3.5 text-amber-500" /> : <Sparkles className="w-3.5 h-3.5 text-amber-500" />}
               <span>Phong Cách Du Lịch</span>
             </label>
@@ -270,8 +270,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                     {travelStyle === style.id && <Check className="w-2.5 h-2.5" />}
                   </div>
                   <div>
-                    <p className="text-xs font-bold leading-tight">{style.label}</p>
-                    <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{style.desc}</p>
+                    <p className="text-sm font-bold leading-tight">{style.label}</p>
+                    <p className="text-sm text-slate-500 leading-tight mt-0.5">{style.desc}</p>
                   </div>
                 </button>
               ))}
@@ -280,7 +280,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Chế độ Công khai / Riêng tư */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider">
               Chế Độ Hiển Thị
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -299,8 +299,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold">Công Khai 🌐</p>
-                  <p className="text-[11px] text-slate-500">Mọi thành viên trên Wayfare đều xem được</p>
+                  <p className="text-sm font-bold">Công Khai 🌐</p>
+                  <p className="text-sm text-slate-500">Mọi thành viên trên Wayfare đều xem được</p>
                 </div>
               </button>
 
@@ -319,8 +319,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold">Riêng Tư 🔒</p>
-                  <p className="text-[11px] text-slate-500">Chỉ riêng bạn có quyền xem & chỉnh sửa</p>
+                  <p className="text-sm font-bold">Riêng Tư 🔒</p>
+                  <p className="text-sm text-slate-500">Chỉ riêng bạn có quyền xem & chỉnh sửa</p>
                 </div>
               </button>
             </div>
@@ -328,7 +328,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Link ảnh bìa & Bộ gợi ý ảnh */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
               <span>Ảnh Bìa Chuyến Đi (URL)</span>
             </label>
@@ -337,12 +337,12 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
               value={coverImageUrl}
               onChange={(e) => setCoverImageUrl(e.target.value)}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-medium outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition-all"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition-all"
             />
 
             {/* Ảnh xem trước & preset */}
             <div className="pt-1">
-              <p className="text-[11px] font-semibold text-slate-500 mb-2">Hoặc chọn nhanh ảnh tiêu biểu:</p>
+              <p className="text-sm font-semibold text-slate-500 mb-2">Hoặc chọn nhanh ảnh tiêu biểu:</p>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {PRESET_COVERS.map((preset, idx) => (
                   <button
@@ -354,7 +354,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                     }`}
                   >
                     <img src={preset.url} alt={preset.label} className="w-full h-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] font-bold py-0.5 px-1 truncate block text-center">
+                    <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-sm font-bold py-0.5 px-1 truncate block text-center">
                       {preset.label.split(' ')[0]}
                     </span>
                   </button>
@@ -370,7 +370,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100 transition-colors cursor-pointer"
           >
             Hủy Bỏ
           </button>
@@ -378,7 +378,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <span>Đang lưu...</span>

@@ -179,7 +179,7 @@ export const PlaceDetailPage = () => {
       toast.success(
         <div>
           <p className="font-bold">Đã thêm vào lịch trình thành công! 🚀</p>
-          <p className="text-xs text-slate-100 mt-0.5">
+          <p className="text-sm text-slate-100 mt-0.5">
             "{place.name}" • Ngày {dayNumber} ({timeSlotLabel}) của chuyến đi "{itin.title}"
           </p>
         </div>
@@ -243,7 +243,7 @@ export const PlaceDetailPage = () => {
   const handleShareLink = () => {
     const url = `${window.location.origin}/places/${place.rawId}`;
     navigator.clipboard.writeText(url);
-    toast.success(<div><p className="font-bold">Đã sao chép link chia sẻ!</p><p className="text-[11px] text-slate-200 font-normal mt-0.5">{url}</p></div>);
+    toast.success(<div><p className="font-bold">Đã sao chép link chia sẻ!</p><p className="text-sm text-slate-200 font-normal mt-0.5">{url}</p></div>);
   };
 
   const handleImageError = (failedUrl) => {
@@ -300,7 +300,7 @@ export const PlaceDetailPage = () => {
     <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 space-y-6">
       {/* Breadcrumb + Back */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-400">
           <Link to="/" className="hover:text-sky-600 transition-colors flex items-center gap-1 text-slate-500">
             <ArrowLeft className="w-3.5 h-3.5" /> Trang chủ
           </Link>
@@ -311,7 +311,7 @@ export const PlaceDetailPage = () => {
         </div>
         <button
           onClick={handleShareLink}
-          className="px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold flex items-center gap-1.5 hover:bg-sky-100 transition cursor-pointer shadow-2xs"
+          className="px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-sm font-bold flex items-center gap-1.5 hover:bg-sky-100 transition cursor-pointer shadow-2xs"
         >
           <ExternalLink className="w-3.5 h-3.5" /> Chia sẻ link
         </button>
@@ -334,7 +334,7 @@ export const PlaceDetailPage = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
 
             {/* Quick zoom hint */}
-            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-white/20">
+            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-semibold flex items-center gap-1.5 border border-white/20">
               <ZoomIn className="w-3.5 h-3.5" /> Phóng to
             </div>
 
@@ -342,15 +342,15 @@ export const PlaceDetailPage = () => {
             <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-[10px] font-bold text-white border border-white/15">
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-sm font-bold text-white border border-white/15">
                     {place.category}
                   </span>
                   {place.isVerifiedHost && (
-                    <span className="px-2 py-0.5 rounded-full bg-sky-500 text-[10px] font-bold text-white flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-sky-500 text-sm font-bold text-white flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" /> Đã xác thực
                     </span>
                   )}
-                  <span className="text-[11px] font-bold text-sky-200 flex items-center gap-1">
+                  <span className="text-sm font-bold text-sky-200 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> {place.city}
                   </span>
                 </div>
@@ -363,10 +363,10 @@ export const PlaceDetailPage = () => {
                 <div className="flex items-center gap-1.5 bg-amber-50/95 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-200 shrink-0">
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                   <span className="font-black text-amber-700 text-sm">{place.rating}</span>
-                  <span className="text-[11px] text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
+                  <span className="text-sm text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
                 </div>
               ) : (
-                <span className="text-[11px] text-white/80 font-semibold bg-slate-950/60 px-3 py-1.5 rounded-xl border border-white/10">
+                <span className="text-sm text-white/80 font-semibold bg-slate-950/60 px-3 py-1.5 rounded-xl border border-white/10">
                   Mới · chưa có đánh giá
                 </span>
               )}
@@ -379,7 +379,7 @@ export const PlaceDetailPage = () => {
                 e.stopPropagation();
                 setLightboxIndex(0);
               }}
-              className="sm:hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1 border border-white/20"
+              className="sm:hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-bold flex items-center gap-1 border border-white/20"
             >
               <Images className="w-3 h-3" /> {galleryImages.length} ảnh
             </button>
@@ -417,10 +417,10 @@ export const PlaceDetailPage = () => {
               />
               <div className="absolute inset-0 bg-black/45 hover:bg-black/55 transition-colors flex flex-col items-center justify-center text-white gap-1 backdrop-blur-[1px]">
                 <Images className="w-6 h-6 text-white drop-shadow" />
-                <span className="text-xs sm:text-sm font-black tracking-wide drop-shadow">
+                <span className="text-sm font-black tracking-wide drop-shadow">
                   {galleryImages.length > 3 ? `+${galleryImages.length - 2} ảnh` : 'Xem tất cả ảnh'}
                 </span>
-                <span className="text-[10px] font-semibold text-white/80">Bộ sưu tập đầy đủ</span>
+                <span className="text-sm font-semibold text-white/80">Bộ sưu tập đầy đủ</span>
               </div>
             </div>
           </div>
@@ -442,10 +442,10 @@ export const PlaceDetailPage = () => {
             <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-[10px] font-bold text-white border border-white/15">
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-sm font-bold text-white border border-white/15">
                     {place.category}
                   </span>
-                  <span className="text-[11px] font-bold text-sky-200 flex items-center gap-1">
+                  <span className="text-sm font-bold text-sky-200 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> {place.city}
                   </span>
                 </div>
@@ -466,7 +466,7 @@ export const PlaceDetailPage = () => {
             />
             <div className="absolute inset-0 bg-black/20 hover:bg-black/30 transition-colors flex items-center justify-center text-white gap-2">
               <Images className="w-5 h-5" />
-              <span className="text-xs font-bold">Xem cả 2 ảnh</span>
+              <span className="text-sm font-bold">Xem cả 2 ảnh</span>
             </div>
           </div>
         </div>
@@ -483,21 +483,21 @@ export const PlaceDetailPage = () => {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
-          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-white/20">
+          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-semibold flex items-center gap-1.5 border border-white/20">
             <ZoomIn className="w-3.5 h-3.5" /> Phóng to
           </div>
           <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-[10px] font-bold text-white border border-white/15">
+                <span className="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-sm font-bold text-white border border-white/15">
                   {place.category}
                 </span>
                 {place.isVerifiedHost && (
-                  <span className="px-2 py-0.5 rounded-full bg-sky-500 text-[10px] font-bold text-white flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded-full bg-sky-500 text-sm font-bold text-white flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" /> Đã xác thực
                   </span>
                 )}
-                <span className="text-[11px] font-bold text-sky-200 flex items-center gap-1">
+                <span className="text-sm font-bold text-sky-200 flex items-center gap-1">
                   <MapPin className="w-3 h-3" /> {place.city}
                 </span>
               </div>
@@ -507,10 +507,10 @@ export const PlaceDetailPage = () => {
               <div className="flex items-center gap-1.5 bg-amber-50/95 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-200 shrink-0">
                 <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                 <span className="font-black text-amber-700 text-sm">{place.rating}</span>
-                <span className="text-[11px] text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
+                <span className="text-sm text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
               </div>
             ) : (
-              <span className="text-[11px] text-white/80 font-semibold bg-slate-950/60 px-3 py-1.5 rounded-xl border border-white/10">
+              <span className="text-sm text-white/80 font-semibold bg-slate-950/60 px-3 py-1.5 rounded-xl border border-white/10">
                 Mới · chưa có đánh giá
               </span>
             )}
@@ -521,15 +521,15 @@ export const PlaceDetailPage = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-700 border border-slate-200">
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-sm font-bold text-slate-700 border border-slate-200">
                 {place.category}
               </span>
               {place.isVerifiedHost && (
-                <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[11px] font-bold text-sky-700 border border-sky-200 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sm font-bold text-sky-700 border border-sky-200 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Đã xác thực
                 </span>
               )}
-              <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+              <span className="text-sm font-semibold text-slate-500 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-sky-600" /> {place.city}
               </span>
             </div>
@@ -539,10 +539,10 @@ export const PlaceDetailPage = () => {
             <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 shrink-0">
               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
               <span className="font-black text-amber-700 text-sm">{place.rating}</span>
-              <span className="text-[11px] text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
+              <span className="text-sm text-slate-500 font-semibold">({place.reviewsCount} đánh giá)</span>
             </div>
           ) : (
-            <span className="text-xs text-slate-500 font-semibold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span className="text-sm text-slate-500 font-semibold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
               Mới · chưa có đánh giá
             </span>
           )}
@@ -555,16 +555,16 @@ export const PlaceDetailPage = () => {
           {/* Quick specs */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
             <div>
-              <span className="block text-[10px] text-slate-400 font-semibold">Giờ mở cửa</span>
-              <span className="font-bold text-slate-800 text-xs">{place.openHours || 'Chưa cập nhật'}</span>
+              <span className="block text-sm text-slate-400 font-semibold">Giờ mở cửa</span>
+              <span className="font-bold text-slate-800 text-sm">{place.openHours || 'Chưa cập nhật'}</span>
             </div>
             <div>
-              <span className="block text-[10px] text-slate-400 font-semibold">Chi phí dự kiến</span>
-              <span className="font-bold text-sky-700 text-xs">{place.priceEstimate || 'Miễn phí'}</span>
+              <span className="block text-sm text-slate-400 font-semibold">Chi phí dự kiến</span>
+              <span className="font-bold text-sky-700 text-sm">{place.priceEstimate || 'Miễn phí'}</span>
             </div>
             <div>
-              <span className="block text-[10px] text-slate-400 font-semibold">GPS</span>
-              <span className="font-bold text-slate-800 text-xs">
+              <span className="block text-sm text-slate-400 font-semibold">GPS</span>
+              <span className="font-bold text-slate-800 text-sm">
                 {place.latitude && place.longitude ? `${place.latitude}, ${place.longitude}` : 'Chưa cập nhật'}
               </span>
             </div>
@@ -573,23 +573,23 @@ export const PlaceDetailPage = () => {
           {/* Description */}
           <div className="space-y-1.5">
             <h4 className="font-bold text-sm text-slate-900">Giới thiệu & Điểm đặc sắc</h4>
-            <p className="text-slate-600 leading-relaxed text-xs">{place.description || 'Chưa có mô tả chi tiết.'}</p>
-            {place.address && <p className="text-slate-500 italic text-[11px] pt-1">📍 Địa chỉ: {place.address}</p>}
+            <p className="text-slate-600 leading-relaxed text-sm">{place.description || 'Chưa có mô tả chi tiết.'}</p>
+            {place.address && <p className="text-slate-500 italic text-sm pt-1">📍 Địa chỉ: {place.address}</p>}
             {place.phoneNumber && (
-              <p className="text-slate-500 text-[11px] flex items-center gap-1">
+              <p className="text-slate-500 text-sm flex items-center gap-1">
                 <Phone className="w-3 h-3" /> {place.phoneNumber}
               </p>
             )}
             {(place.ownerName || place.isVerifiedHost) && (
               <div className="flex items-center gap-2 pt-2">
-                <span className="w-7 h-7 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center font-black text-sky-700 text-[11px] shrink-0 overflow-hidden">
+                <span className="w-7 h-7 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center font-black text-sky-700 text-sm shrink-0 overflow-hidden">
                   {place.ownerAvatar ? (
                     <img src={place.ownerAvatar} alt={place.ownerName} className="w-full h-full object-cover" />
                   ) : (
                     (place.ownerName || place.city || 'W')[0]
                   )}
                 </span>
-                <span className="text-[11px] text-slate-500 min-w-0">
+                <span className="text-sm text-slate-500 min-w-0">
                   Được chia sẻ bởi{' '}
                   <strong className="text-slate-800 font-bold">
                     {place.ownerName || 'cộng đồng Wayfare'}
@@ -603,10 +603,10 @@ export const PlaceDetailPage = () => {
           {/* Amenities */}
           {place.amenities.length > 0 && (
             <div className="space-y-1.5">
-              <h4 className="font-bold text-xs text-slate-800">Trải nghiệm & Điểm nổi bật</h4>
+              <h4 className="font-bold text-sm text-slate-800">Trải nghiệm & Điểm nổi bật</h4>
               <div className="flex flex-wrap gap-1.5">
                 {place.amenities.map((a, i) => (
-                  <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-[11px]">✓ {a}</span>
+                  <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-sm">✓ {a}</span>
                 ))}
               </div>
             </div>
@@ -615,9 +615,9 @@ export const PlaceDetailPage = () => {
           {/* Reviews — THẬT từ bảng reviews (GET /places/{id}/reviews) */}
           <div className="space-y-3 pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+              <h4 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                 <span>Đánh giá từ du khách</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] text-slate-600 font-bold">
+                <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-sm text-slate-600 font-bold">
                   {reviews.length}
                 </span>
               </h4>
@@ -625,7 +625,7 @@ export const PlaceDetailPage = () => {
                 <button
                   type="button"
                   onClick={() => handleStartEditReview(myExistingReview)}
-                  className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer flex items-center gap-1"
+                  className="text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer flex items-center gap-1"
                   title="Mỗi tài khoản được đánh giá 1 lần duy nhất - Bấm để chỉnh sửa đánh giá của bạn"
                 >
                   <Edit2 className="w-3.5 h-3.5" /> Sửa đánh giá của bạn
@@ -634,7 +634,7 @@ export const PlaceDetailPage = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddingReview(!isAddingReview)}
-                  className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer flex items-center gap-1"
+                  className="text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer flex items-center gap-1"
                 >
                   {isAddingReview ? 'Đóng form' : '+ Viết đánh giá'}
                 </button>
@@ -645,7 +645,7 @@ export const PlaceDetailPage = () => {
             {isAddingReview && (
               <form onSubmit={handleCreateReview} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2.5 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">Mức độ hài lòng của bạn:</span>
+                  <span className="text-sm font-bold text-slate-700">Mức độ hài lòng của bạn:</span>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -657,7 +657,7 @@ export const PlaceDetailPage = () => {
                         <span className={star <= newReviewRating ? 'text-amber-500' : 'text-slate-300'}>★</span>
                       </button>
                     ))}
-                    <span className="ml-1 text-xs font-black text-amber-600">{newReviewRating} sao</span>
+                    <span className="ml-1 text-sm font-black text-amber-600">{newReviewRating} sao</span>
                   </div>
                 </div>
 
@@ -666,7 +666,7 @@ export const PlaceDetailPage = () => {
                   value={newReviewComment}
                   onChange={(e) => setNewReviewComment(e.target.value)}
                   placeholder="Chia sẻ trải nghiệm thực tế, lưu ý giá vé, thời gian đi đẹp nhất..."
-                  className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500 leading-relaxed"
+                  className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500 leading-relaxed"
                   required
                 ></textarea>
 
@@ -674,14 +674,14 @@ export const PlaceDetailPage = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddingReview(false)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
                   >
                     Hủy
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmittingReview}
-                    className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-2xs flex items-center gap-1 transition cursor-pointer"
+                    className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-2xs flex items-center gap-1 transition cursor-pointer"
                   >
                     {isSubmittingReview ? 'Đang gửi...' : 'Gửi đánh giá'}
                   </button>
@@ -703,7 +703,7 @@ export const PlaceDetailPage = () => {
                     <div key={r.id || r.authorHandle} className="p-2.5 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition space-y-1.5">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-black text-slate-500">
+                          <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center text-sm font-black text-slate-500">
                             {r.authorAvatar ? (
                               <img src={r.authorAvatar} alt={r.authorName} className="w-full h-full object-cover" />
                             ) : (
@@ -712,12 +712,12 @@ export const PlaceDetailPage = () => {
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] font-bold text-slate-800">{r.authorName || 'Du khách'}</span>
+                              <span className="text-sm font-bold text-slate-800">{r.authorName || 'Du khách'}</span>
                               {isAuthor && (
-                                <span className="px-1.5 py-0.2 rounded bg-sky-100 text-sky-700 text-[9px] font-bold">Bạn</span>
+                                <span className="px-1.5 py-0.2 rounded bg-sky-100 text-sky-700 text-sm font-bold">Bạn</span>
                               )}
                             </div>
-                            <span className="text-[10px] font-bold text-amber-500">{'★'.repeat(r.rating || 0)}</span>
+                            <span className="text-sm font-bold text-amber-500">{'★'.repeat(r.rating || 0)}</span>
                           </div>
                         </div>
 
@@ -762,7 +762,7 @@ export const PlaceDetailPage = () => {
                       {isEditingThis ? (
                         <div className="pt-1.5 space-y-2 border-t border-slate-200/60">
                           <div className="flex items-center gap-1">
-                            <span className="text-[11px] font-semibold text-slate-600 mr-1">Chỉnh số sao:</span>
+                            <span className="text-sm font-semibold text-slate-600 mr-1">Chỉnh số sao:</span>
                             {[1, 2, 3, 4, 5].map((star) => (
                               <button
                                 key={star}
@@ -778,13 +778,13 @@ export const PlaceDetailPage = () => {
                             rows={2}
                             value={editComment}
                             onChange={(e) => setEditComment(e.target.value)}
-                            className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 outline-none focus:ring-1 focus:ring-sky-500"
+                            className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 outline-none focus:ring-1 focus:ring-sky-500"
                           ></textarea>
                           <div className="flex justify-end gap-1.5">
                             <button
                               type="button"
                               onClick={() => setEditingReviewId(null)}
-                              className="px-2.5 py-1 text-xs text-slate-500 hover:bg-slate-200 rounded cursor-pointer"
+                              className="px-2.5 py-1 text-sm text-slate-500 hover:bg-slate-200 rounded cursor-pointer"
                             >
                               Hủy
                             </button>
@@ -792,21 +792,21 @@ export const PlaceDetailPage = () => {
                               type="button"
                               onClick={() => handleSaveEditReview(r.id)}
                               disabled={isUpdatingReview}
-                              className="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded cursor-pointer"
+                              className="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold rounded cursor-pointer"
                             >
                               {isUpdatingReview ? 'Đang lưu...' : 'Lưu thay đổi'}
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <p className="text-[11px] text-slate-600 leading-relaxed pl-9">{r.comment}</p>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-9">{r.comment}</p>
                       )}
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="py-2 text-[11px] text-slate-400 font-semibold italic">Mới · chưa có đánh giá nào từ du khách</div>
+              <div className="py-2 text-sm text-slate-400 font-semibold italic">Mới · chưa có đánh giá nào từ du khách</div>
             )}
           </div>
         </div>
@@ -821,13 +821,13 @@ export const PlaceDetailPage = () => {
                 <span className="text-3xl select-none">{liveWeather.icon}</span>
                 <div>
                   <div className="text-xl font-extrabold text-slate-900">
-                    {liveWeather.temp}°C <span className="text-xs font-semibold text-slate-500">({liveWeather.label})</span>
+                    {liveWeather.temp}°C <span className="text-sm font-semibold text-slate-500">({liveWeather.label})</span>
                   </div>
-                  <p className="text-[11px] text-slate-600 font-medium">{liveWeather.vibe}</p>
+                  <p className="text-sm text-slate-600 font-medium">{liveWeather.vibe}</p>
                 </div>
               </div>
             ) : weatherUnavailable ? (
-              <div className="py-2 text-slate-500 text-center text-[11px]">📍 Địa điểm chưa có tọa độ GPS nên không kiểm tra được thời tiết thực tế</div>
+              <div className="py-2 text-slate-500 text-center text-sm">📍 Địa điểm chưa có tọa độ GPS nên không kiểm tra được thời tiết thực tế</div>
             ) : (
               <div className="py-2 text-slate-400 text-center">Đang kiểm tra dữ liệu thời tiết...</div>
             )}
@@ -847,21 +847,21 @@ export const PlaceDetailPage = () => {
           <div className="space-y-2">
             <button
               onClick={() => setIsAddToTripModalOpen(true)}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white rounded-xl h-11 font-bold text-xs shadow-md shadow-sky-600/20 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white rounded-xl h-11 font-bold text-sm shadow-md shadow-sky-600/20 transition cursor-pointer"
             >
               <Calendar className="w-4 h-4" /> Thêm vào Lịch trình chuyến đi
             </button>
             <button
               onClick={() => navigate(`/community?checkinPlaceId=${place.rawId || place.id}`)}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl h-11 font-bold text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl h-11 font-bold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer"
             >
               <Camera className="w-4 h-4" /> Viết bài check-in tại đây
             </button>
-            <a href={mapUrl} target="_blank" rel="noreferrer" className="w-full flex items-center justify-center gap-2 bg-sky-50 border border-sky-200 rounded-xl h-11 font-bold text-sky-700 text-xs hover:bg-sky-100 transition">
+            <a href={mapUrl} target="_blank" rel="noreferrer" className="w-full flex items-center justify-center gap-2 bg-sky-50 border border-sky-200 rounded-xl h-11 font-bold text-sky-700 text-sm hover:bg-sky-100 transition">
               <MapPin className="w-4 h-4" /> Xem Google Maps
             </a>
             {place.latitude && place.longitude && (
-              <button onClick={handleCopyGPS} className="w-full flex items-center justify-center gap-2 bg-slate-50 border border-slate-200 rounded-xl h-11 font-bold text-slate-600 text-xs hover:bg-slate-100 transition cursor-pointer">
+              <button onClick={handleCopyGPS} className="w-full flex items-center justify-center gap-2 bg-slate-50 border border-slate-200 rounded-xl h-11 font-bold text-slate-600 text-sm hover:bg-slate-100 transition cursor-pointer">
                 <Copy className="w-4 h-4" /> Copy GPS
               </button>
             )}
@@ -872,13 +872,13 @@ export const PlaceDetailPage = () => {
                 setReportTargetTitle(place?.name || 'Địa điểm du lịch');
                 setIsReportModalOpen(true);
               }}
-              className="w-full flex items-center justify-center gap-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-xl h-11 font-bold text-xs transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-xl h-11 font-bold text-sm transition cursor-pointer"
             >
               <Flag className="w-4 h-4 text-rose-600" /> Báo cáo vi phạm địa điểm
             </button>
             <button
               onClick={() => navigate('/explore')}
-              className="w-full flex items-center justify-center gap-2 bg-slate-50 border border-slate-200 rounded-xl h-11 font-bold text-slate-600 text-xs hover:bg-slate-100 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-slate-50 border border-slate-200 rounded-xl h-11 font-bold text-slate-600 text-sm hover:bg-slate-100 transition cursor-pointer"
             >
               <Calendar className="w-4 h-4" /> Khám phá thêm địa điểm
             </button>
@@ -898,14 +898,14 @@ export const PlaceDetailPage = () => {
                 Bài viết check-in từ cộng đồng ({placePosts.length})
               </h3>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-500">
               Khoảnh khắc, đánh giá và cẩm nang thực tế từ các du khách đã check-in tại {place.name}
             </p>
           </div>
 
           <button
             onClick={() => navigate(`/community?checkinPlaceId=${place.rawId || place.id}`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>+ Viết bài check-in</span>
@@ -913,7 +913,7 @@ export const PlaceDetailPage = () => {
         </div>
 
         {loadingPosts ? (
-          <div className="py-8 text-center text-xs text-slate-400 font-semibold animate-pulse">
+          <div className="py-8 text-center text-sm text-slate-400 font-semibold animate-pulse">
             Đang tải bài viết check-in từ cộng đồng...
           </div>
         ) : placePosts.length > 0 ? (
@@ -957,21 +957,21 @@ export const PlaceDetailPage = () => {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <span className="text-[11px] font-bold text-slate-700 truncate">
+                      <span className="text-sm font-bold text-slate-700 truncate">
                         {p.authorName || 'Du khách Wayfare'}
                       </span>
                     </div>
 
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1">
+                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1">
                       {p.title}
                     </h4>
 
-                    <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-slate-500 line-clamp-2 leading-relaxed">
                       {p.content}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 text-[10px] text-slate-400 pt-1">
+                  <div className="flex items-center gap-3 text-sm text-slate-400 pt-1">
                     <span className="inline-flex items-center gap-1">
                       <Heart className="w-3 h-3 text-rose-500 fill-rose-500/20" /> {p.likeCount || 0}
                     </span>
@@ -988,12 +988,12 @@ export const PlaceDetailPage = () => {
           </div>
         ) : (
           <div className="py-8 text-center space-y-2.5 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6">
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 font-medium">
               Chưa có bài viết check-in nào tại địa điểm này.
             </p>
             <button
               onClick={() => navigate(`/community?checkinPlaceId=${place.rawId || place.id}`)}
-              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              className="text-sm font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Camera className="w-4 h-4" />
               <span>Hãy là người đầu tiên chia sẻ khoảnh khắc check-in!</span>
@@ -1036,7 +1036,7 @@ export const PlaceDetailPage = () => {
                 <h3 className="font-display font-bold text-ink-900 text-sm">
                   Xóa nhận xét này?
                 </h3>
-                <p className="text-xs text-ink-600 leading-relaxed">
+                <p className="text-sm text-ink-600 leading-relaxed">
                   Đánh giá và số sao của bạn sẽ bị gỡ vĩnh viễn khỏi địa điểm này. Điểm trung bình sẽ được tự động tính toán lại.
                 </p>
               </div>
@@ -1047,7 +1047,7 @@ export const PlaceDetailPage = () => {
                 type="button"
                 disabled={isDeletingReview}
                 onClick={() => setDeleteConfirmReviewId(null)}
-                className="px-3.5 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 text-xs font-bold border border-ink-200/80 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 text-sm font-bold border border-ink-200/80 transition-colors cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -1055,7 +1055,7 @@ export const PlaceDetailPage = () => {
                 type="button"
                 disabled={isDeletingReview}
                 onClick={executeDeleteReview}
-                className="px-4 py-1.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 {isDeletingReview ? (
                   <span>Đang xóa...</span>
@@ -1081,7 +1081,7 @@ export const PlaceDetailPage = () => {
           <div className="flex items-center justify-between text-white z-10" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="font-bold text-sm sm:text-base text-slate-100">{place.name}</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-semibold text-slate-300">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm font-semibold text-slate-300">
                 {lightboxIndex + 1} / {galleryImages.length}
               </span>
             </div>

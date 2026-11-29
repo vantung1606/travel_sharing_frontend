@@ -65,13 +65,13 @@ export const ExploreSpotCard = ({
             {item.isFeatured && (
               <span
                 title={item.featuredBadge || 'Ghim Nổi Bật bởi Wayfare'}
-                className="px-2 py-0.5 rounded-[3px] bg-amber-500 text-stone-900 font-extrabold text-[9px] sm:text-[10px] shadow-xs flex items-center gap-1 shrink-0"
+                className="px-2 py-0.5 rounded-[3px] bg-amber-500 text-stone-900 font-extrabold text-sm shadow-xs flex items-center gap-1 shrink-0"
               >
                 <span>⭐</span>
                 <span className="truncate max-w-[110px]">{item.featuredBadge || 'Nổi bật'}</span>
               </span>
             )}
-            <span className="max-w-[150px] px-2 py-1 rounded-[3px] bg-[#F8F4EC]/95 text-[9px] sm:text-[10px] font-bold text-ink-700 border border-ink-200/80 truncate">
+            <span className="max-w-[150px] px-2 py-1 rounded-[3px] bg-[#F8F4EC]/95 text-sm font-bold text-ink-700 border border-ink-200/80 truncate">
               {item.category}
             </span>
             {item.isVerifiedHost && (
@@ -100,13 +100,13 @@ export const ExploreSpotCard = ({
         {/* Bottom badges: real weather + GPS distance */}
         <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between gap-2 pointer-events-none">
           {weather && (
-            <span className="px-2 py-1 rounded-[3px] bg-ink-800/85 text-[9px] font-semibold text-[#F8F4EC] flex items-center gap-1">
+            <span className="px-2 py-1 rounded-[3px] bg-ink-800/85 text-sm font-semibold text-[#F8F4EC] flex items-center gap-1">
               <span>{weather.icon}</span>
               <span>{weather.temp}°C • {weather.label}</span>
             </span>
           )}
           {item.distanceKm && (
-            <span className="px-2 py-1 rounded-[3px] bg-clay-600/90 text-[9px] font-bold text-[#FFFDF8] flex items-center gap-1 ml-auto">
+            <span className="px-2 py-1 rounded-[3px] bg-clay-600/90 text-sm font-bold text-[#FFFDF8] flex items-center gap-1 ml-auto">
               <Navigation className="w-2.5 h-2.5" />
               <span>{item.distanceKm} km</span>
             </span>
@@ -116,7 +116,7 @@ export const ExploreSpotCard = ({
 
       {/* 2. Content */}
       <div className="p-3.5 flex-1 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-sm">
           <span className="font-semibold text-ink-400 flex items-center gap-1 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
             <span className="truncate">{item.city}</span>
@@ -127,27 +127,27 @@ export const ExploreSpotCard = ({
             <span className="flex items-center gap-1 font-bold text-ink-700 shrink-0">
               <Star className="w-3.5 h-3.5 fill-clay-500 text-clay-500" />
               <span>{item.rating}</span>
-              <span className="text-[10px] text-ink-300 font-normal">({item.reviewsCount})</span>
+              <span className="text-sm text-ink-300 font-normal">({item.reviewsCount})</span>
             </span>
           ) : null}
         </div>
 
-        <h3 className="font-display font-bold text-[15px] text-ink-800 mt-0.5 line-clamp-1 group-hover:text-clay-700 transition-colors">
+        <h3 className="font-display text-lg font-semibold text-ink-800 mt-0.5 line-clamp-1 group-hover:text-clay-700 transition-colors">
           {item.name}
         </h3>
 
-        <p className="text-[11px] text-ink-400 line-clamp-2 leading-relaxed">
+        <p className="text-sm text-ink-400 line-clamp-2 leading-relaxed">
           {item.description || item.tagline}
         </p>
 
         <div className="mt-auto pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2">
           <div className="min-w-0">
             {priceInfo.isFree ? (
-              <span className="text-xs font-bold text-clay-700 whitespace-nowrap">Miễn phí vé</span>
+              <span className="text-sm font-bold text-clay-700 whitespace-nowrap">Miễn phí vé</span>
             ) : (
               <>
-                <span className="block text-[9px] text-ink-300 font-semibold uppercase tracking-wider">Chi phí</span>
-                <span className="font-bold text-clay-700 text-xs truncate block max-w-[120px]" title={item.priceEstimate || item.priceRange}>
+                <span className="block text-sm text-ink-300 font-semibold uppercase tracking-wider">Chi phí</span>
+                <span className="font-bold text-clay-700 text-sm truncate block max-w-[120px]" title={item.priceEstimate || item.priceRange}>
                   {priceInfo.text}
                 </span>
               </>
@@ -171,7 +171,7 @@ export const ExploreSpotCard = ({
                 e.stopPropagation();
                 onOpenDetail(item);
               }}
-              className="h-8 px-2.5 rounded-[5px] bg-clay-50 text-clay-700 border border-clay-600/30 hover:bg-clay-600 hover:text-[#FFFDF8] hover:border-clay-600 font-bold text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="h-8 px-2.5 rounded-[5px] bg-clay-50 text-clay-700 border border-clay-600/30 hover:bg-clay-600 hover:text-[#FFFDF8] hover:border-clay-600 font-bold text-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Compass className="w-3.5 h-3.5 shrink-0" />
               <span>Bản đồ</span>

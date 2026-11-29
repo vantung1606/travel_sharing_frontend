@@ -190,7 +190,7 @@ export const PlaceDetailModal = ({
               setReportTargetTitle(item.name);
               setIsReportModalOpen(true);
             }}
-            className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-black/50 hover:bg-rose-900/80 text-white flex items-center gap-1.5 transition-colors cursor-pointer text-xs font-bold border border-white/20 z-10 backdrop-blur-xs"
+            className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-black/50 hover:bg-rose-900/80 text-white flex items-center gap-1.5 transition-colors cursor-pointer text-sm font-bold border border-white/20 z-10 backdrop-blur-xs"
             title="Báo cáo vi phạm địa điểm này"
           >
             <Flag className="w-3.5 h-3.5 text-rose-400" />
@@ -208,20 +208,20 @@ export const PlaceDetailModal = ({
           {/* Place Title & Quick Badge Overlay */}
           <div className="absolute bottom-4 left-5 right-5 text-white space-y-1.5 z-10">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-[5px] bg-clay-600/90 text-[11px] font-bold text-white shadow-none">
+              <span className="px-2.5 py-0.5 rounded-[5px] bg-clay-600/90 text-sm font-bold text-white shadow-none">
                 {item.category || 'Địa danh du lịch'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-[5px] bg-[#FFFDF8]/20 text-[11px] font-semibold text-[#F8F4EC] flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-[5px] bg-[#FFFDF8]/20 text-sm font-semibold text-[#F8F4EC] flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-clay-200" />
                 <span>{item.city}</span>
               </span>
               {totalReviews > 0 ? (
-                <div className="flex items-center gap-1 text-amber-300 font-bold text-xs bg-black/40 px-2 py-0.5 rounded-[5px]">
+                <div className="flex items-center gap-1 text-amber-300 font-bold text-sm bg-black/40 px-2 py-0.5 rounded-[5px]">
                   <Star className="w-3.5 h-3.5 fill-current" />
                   <span>{dynamicRating} ({totalReviews})</span>
                 </div>
               ) : item.rating ? (
-                <div className="flex items-center gap-1 text-amber-300 font-bold text-xs bg-black/40 px-2 py-0.5 rounded-[5px]">
+                <div className="flex items-center gap-1 text-amber-300 font-bold text-sm bg-black/40 px-2 py-0.5 rounded-[5px]">
                   <Star className="w-3.5 h-3.5 fill-current" />
                   <span>{dynamicRating}</span>
                 </div>
@@ -235,7 +235,7 @@ export const PlaceDetailModal = ({
         </div>
 
         {/* 2. Modal Body: Split 2 Columns (Content Left + Map & Weather Right) */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 text-sm">
           
           {/* ─── CỘT TRÁI: THÔNG TIN CHI TIẾT & REVIEW (7 Cột) ─── */}
           <div className="lg:col-span-7 space-y-5">
@@ -243,11 +243,11 @@ export const PlaceDetailModal = ({
             {/* Live Weather Widget Thực Tế */}
             <div className="p-4 rounded-[6px] bg-[#F8F4EC] border border-sky-100 shadow-none space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sky-950 font-bold text-xs">
+                <div className="flex items-center gap-2 text-sky-950 font-bold text-sm">
                   <CloudSun className="w-4 h-4 text-sky-600" />
                   <span>Thời tiết thực tế tại {item.city}</span>
                 </div>
-                <span className="text-[10px] text-sky-600 font-semibold bg-sky-100/80 px-2 py-0.5 rounded-full">
+                <span className="text-sm text-sky-600 font-semibold bg-sky-100/80 px-2 py-0.5 rounded-full">
                   Cập nhật vệ tinh trực tiếp
                 </span>
               </div>
@@ -259,12 +259,12 @@ export const PlaceDetailModal = ({
                     <div>
                       <div className="text-xl font-extrabold text-ink-800 flex items-center gap-1">
                         <span>{liveWeather.temp}°C</span>
-                        <span className="text-xs font-semibold text-ink-400">({liveWeather.label})</span>
+                        <span className="text-sm font-semibold text-ink-400">({liveWeather.label})</span>
                       </div>
-                      <p className="text-[11px] text-ink-500 font-medium">{liveWeather.vibe}</p>
+                      <p className="text-sm text-ink-500 font-medium">{liveWeather.vibe}</p>
                     </div>
                   </div>
-                  <div className="space-y-1 text-right text-[11px] text-ink-400 font-medium">
+                  <div className="space-y-1 text-right text-sm text-ink-400 font-medium">
                     <div className="flex items-center justify-end gap-1">
                       <Droplets className="w-3 h-3 text-sky-500" />
                       <span>Độ ẩm: {liveWeather.humidity}%</span>
@@ -278,7 +278,7 @@ export const PlaceDetailModal = ({
                   </div>
                 </div>
               ) : weatherUnavailable ? (
-                <div className="py-2 text-ink-400 text-center text-[11px]">
+                <div className="py-2 text-ink-400 text-center text-sm">
                   📍 Địa điểm chưa có toạ độ GPS nên không kiểm tra được thời tiết thực tế
                 </div>
               ) : (
@@ -289,41 +289,41 @@ export const PlaceDetailModal = ({
             {/* Quick Specs */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-[#F8F4EC] p-3.5 rounded-[6px] border border-ink-200/70">
               <div>
-                <span className="block text-[10px] text-ink-300 font-semibold">Giờ mở cửa</span>
-                <span className="font-bold text-ink-800 text-xs">{item.openHours || 'Chưa cập nhật'}</span>
+                <span className="block text-sm text-ink-300 font-semibold">Giờ mở cửa</span>
+                <span className="font-bold text-ink-800 text-sm">{item.openHours || 'Chưa cập nhật'}</span>
               </div>
               <div>
-                <span className="block text-[10px] text-ink-300 font-semibold">Chi phí dự kiến</span>
-                <span className="font-bold text-sky-700 text-xs">{item.priceEstimate || 'Miễn phí'}</span>
+                <span className="block text-sm text-ink-300 font-semibold">Chi phí dự kiến</span>
+                <span className="font-bold text-sky-700 text-sm">{item.priceEstimate || 'Miễn phí'}</span>
               </div>
               <div>
-                <span className="block text-[10px] text-ink-300 font-semibold">Vùng du lịch</span>
-                <span className="font-bold text-ink-800 text-xs">{item.region || 'Việt Nam'}</span>
+                <span className="block text-sm text-ink-300 font-semibold">Vùng du lịch</span>
+                <span className="font-bold text-ink-800 text-sm">{item.region || 'Việt Nam'}</span>
               </div>
             </div>
 
             {/* Description & Story */}
             <div className="space-y-1.5">
               <h4 className="font-bold text-sm text-ink-800">Giới thiệu & Điểm đặc sắc</h4>
-              <p className="text-ink-500 leading-relaxed text-xs">
+              <p className="text-ink-500 leading-relaxed text-sm">
                 {item.description || item.tagline}
               </p>
               {item.address && (
-                <p className="text-ink-400 italic text-[11px] pt-1">
+                <p className="text-ink-400 italic text-sm pt-1">
                   📍 Địa chỉ: {item.address}
                 </p>
               )}
               {/* Người chia sẻ địa điểm (dữ liệu thật: ownerName/isVerifiedHost từ server) */}
               {(item.ownerName || item.isVerifiedHost) && (
                 <div className="flex items-center gap-2 pt-2">
-                  <span className="w-7 h-7 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center font-black text-sky-700 text-[11px] shrink-0 overflow-hidden">
+                  <span className="w-7 h-7 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center font-black text-sky-700 text-sm shrink-0 overflow-hidden">
                     {item.ownerAvatar ? (
                       <img src={item.ownerAvatar} alt={item.ownerName} className="w-full h-full object-cover" />
                     ) : (
                       (item.ownerName || item.city || 'W')[0]
                     )}
                   </span>
-                  <span className="text-[11px] text-ink-400 min-w-0">
+                  <span className="text-sm text-ink-400 min-w-0">
                     Được chia sẻ bởi{' '}
                     <strong className="text-ink-800 font-bold">
                       {item.ownerName || 'cộng đồng Wayfare'}
@@ -342,10 +342,10 @@ export const PlaceDetailModal = ({
             {/* Amenities / Specialties */}
             {item.amenities && item.amenities.length > 0 && (
               <div className="space-y-1.5">
-                <h4 className="font-bold text-xs text-ink-800">Trải nghiệm & Điểm nổi bật</h4>
+                <h4 className="font-bold text-sm text-ink-800">Trải nghiệm & Điểm nổi bật</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {item.amenities.map((a, i) => (
-                    <span key={i} className="px-2.5 py-1 rounded-[5px] bg-[#F5F0E6] text-ink-600 font-medium text-[11px]">
+                    <span key={i} className="px-2.5 py-1 rounded-[5px] bg-[#F5F0E6] text-ink-600 font-medium text-sm">
                       ✓ {a}
                     </span>
                   ))}
@@ -356,7 +356,7 @@ export const PlaceDetailModal = ({
             {/* Reviews Form & List */}
             <div className="pt-4 border-t border-ink-200/70 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-xs text-ink-800">Đánh giá từ du khách ({totalReviews})</h4>
+                <h4 className="font-bold text-sm text-ink-800">Đánh giá từ du khách ({totalReviews})</h4>
                 {totalReviews > 0 ? (
                   <span className="text-amber-500 font-bold">★ {dynamicRating}</span>
                 ) : (
@@ -369,20 +369,20 @@ export const PlaceDetailModal = ({
                 const myExistingReview = reviews.find(r => isAuthorOfReview(r));
                 if (myExistingReview) {
                   return (
-                    <div className="p-3.5 rounded-[6px] bg-[#F8F4EC] border border-ink-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div className="p-3.5 rounded-[6px] bg-[#F8F4EC] border border-ink-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 font-bold text-ink-800">
                           <span className="text-amber-500 font-bold">★ {myExistingReview.rating} sao</span>
                           <span>• Bạn đã đánh giá địa điểm này</span>
                         </div>
-                        <p className="text-[11px] text-ink-500 leading-relaxed">
+                        <p className="text-sm text-ink-500 leading-relaxed">
                           Mỗi tài khoản được đánh giá 1 lần duy nhất. Bạn có thể chỉnh sửa nhận xét của mình bên dưới.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleStartEdit(myExistingReview)}
-                        className="self-start sm:self-auto px-3 py-1.5 bg-[#FFFDF8] hover:bg-[#F5F0E6] text-sky-700 border border-ink-200/90 rounded-[5px] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="self-start sm:self-auto px-3 py-1.5 bg-[#FFFDF8] hover:bg-[#F5F0E6] text-sky-700 border border-ink-200/90 rounded-[5px] font-bold text-sm flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <Edit2 className="w-3.5 h-3.5 text-sky-600" />
                         <span>Sửa đánh giá</span>
@@ -394,7 +394,7 @@ export const PlaceDetailModal = ({
                 return (
                   <form onSubmit={onSubmitReview} className="p-3 rounded-[6px] bg-[#F8F4EC] border border-ink-200/70 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-ink-600">Chấm điểm:</span>
+                      <span className="text-sm font-bold text-ink-600">Chấm điểm:</span>
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <button
@@ -414,14 +414,14 @@ export const PlaceDetailModal = ({
                       placeholder="Chia sẻ cảm nhận, góc chụp đẹp hoặc lưu ý cho người đi sau..."
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}
-                      className="w-full p-2 bg-[#FFFDF8] text-ink-800 rounded-[5px] text-xs placeholder:text-ink-300 border border-ink-200 outline-none focus:ring-1 focus:ring-sky-500 resize-none"
+                      className="w-full p-2 bg-[#FFFDF8] text-ink-800 rounded-[5px] text-sm placeholder:text-ink-300 border border-ink-200 outline-none focus:ring-1 focus:ring-sky-500 resize-none"
                     />
 
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={isSubmittingReview || !reviewComment.trim()}
-                        className="px-3.5 py-1.5 rounded-[5px] bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold text-[11px] flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-[5px] bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold text-sm flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Send className="w-3 h-3" />
                         <span>{isSubmittingReview ? 'Đang gửi...' : 'Gửi nhận xét'}</span>
@@ -442,7 +442,7 @@ export const PlaceDetailModal = ({
                       <div key={r.id || `${r.authorName}-${r.createdAt}`} className="p-3 rounded-[6px] bg-[#F8F4EC]/70 border border-ink-200/60 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-[#F5F0E6] border border-ink-200 overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-black text-ink-400">
+                            <div className="w-7 h-7 rounded-full bg-[#F5F0E6] border border-ink-200 overflow-hidden shrink-0 flex items-center justify-center text-sm font-black text-ink-400">
                               {r.authorAvatar ? (
                                 <img src={r.authorAvatar} alt={r.authorName} className="w-full h-full object-cover" />
                               ) : (
@@ -451,12 +451,12 @@ export const PlaceDetailModal = ({
                             </div>
                             <div>
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[11px] font-bold text-ink-800">{r.authorName || 'Du khách'}</span>
+                                <span className="text-sm font-bold text-ink-800">{r.authorName || 'Du khách'}</span>
                                 {isMyReview && (
-                                  <span className="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-bold text-[9px]">Bạn</span>
+                                  <span className="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-bold text-sm">Bạn</span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-1 text-[10px] font-bold text-amber-500">
+                              <div className="flex items-center gap-1 text-sm font-bold text-amber-500">
                                 {'★'.repeat(r.rating || 0)}
                                 <span className="text-ink-400 font-normal ml-0.5">({r.rating}/5)</span>
                               </div>
@@ -470,7 +470,7 @@ export const PlaceDetailModal = ({
                                 <button
                                   type="button"
                                   onClick={() => handleStartEdit(r)}
-                                  className="px-2 py-1 rounded bg-white hover:bg-ink-100 text-ink-600 border border-ink-200 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  className="px-2 py-1 rounded bg-white hover:bg-ink-100 text-ink-600 border border-ink-200 text-sm font-bold flex items-center gap-1 transition-colors cursor-pointer"
                                   title="Chỉnh sửa đánh giá này"
                                 >
                                   <Edit2 className="w-3 h-3 text-sky-600" />
@@ -479,7 +479,7 @@ export const PlaceDetailModal = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteReview(r.id)}
-                                  className="px-2 py-1 rounded bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  className="px-2 py-1 rounded bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-sm font-bold flex items-center gap-1 transition-colors cursor-pointer"
                                   title="Xóa đánh giá này"
                                 >
                                   <Trash2 className="w-3 h-3 text-rose-500" />
@@ -508,7 +508,7 @@ export const PlaceDetailModal = ({
                         {isEditing ? (
                           <div className="pt-2 border-t border-ink-200/60 space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-ink-600">Sửa số sao:</span>
+                              <span className="text-sm font-bold text-ink-600">Sửa số sao:</span>
                               <div className="flex items-center gap-1">
                                 {[1, 2, 3, 4, 5].map((star) => (
                                   <button
@@ -526,13 +526,13 @@ export const PlaceDetailModal = ({
                               rows={2}
                               value={editComment}
                               onChange={(e) => setEditComment(e.target.value)}
-                              className="w-full p-2 bg-[#FFFDF8] text-ink-800 rounded-[5px] text-xs border border-ink-200 outline-none focus:ring-1 focus:ring-sky-500 resize-none"
+                              className="w-full p-2 bg-[#FFFDF8] text-ink-800 rounded-[5px] text-sm border border-ink-200 outline-none focus:ring-1 focus:ring-sky-500 resize-none"
                             />
                             <div className="flex justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={handleCancelEdit}
-                                className="px-2.5 py-1 rounded bg-white text-ink-600 border border-ink-200 font-bold text-[10px] cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-white text-ink-600 border border-ink-200 font-bold text-sm cursor-pointer"
                               >
                                 Hủy
                               </button>
@@ -540,21 +540,21 @@ export const PlaceDetailModal = ({
                                 type="button"
                                 disabled={isUpdatingReview}
                                 onClick={() => handleSaveEdit(r.id)}
-                                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer"
                               >
                                 {isUpdatingReview ? 'Đang lưu...' : 'Lưu thay đổi'}
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-ink-700 leading-relaxed pl-9">{r.comment}</p>
+                          <p className="text-sm text-ink-700 leading-relaxed pl-9">{r.comment}</p>
                         )}
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-[11px] text-ink-300 font-medium">Chưa có đánh giá nào — hãy là người đầu tiên chia sẻ trải nghiệm nhé!</p>
+                <p className="text-sm text-ink-300 font-medium">Chưa có đánh giá nào — hãy là người đầu tiên chia sẻ trải nghiệm nhé!</p>
               )}
             </div>
 
@@ -564,11 +564,11 @@ export const PlaceDetailModal = ({
           <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-ink-800 flex items-center gap-1.5">
+                <span className="font-bold text-sm text-ink-800 flex items-center gap-1.5">
                   <Compass className="w-4 h-4 text-sky-600" />
                   <span>Vị trí trên bản đồ</span>
                 </span>
-                <span className="text-[11px] text-ink-300">
+                <span className="text-sm text-ink-300">
                   {item.latitude ? `${Number(item.latitude).toFixed(3)}, ${Number(item.longitude).toFixed(3)}` : ''}
                 </span>
               </div>
@@ -587,14 +587,14 @@ export const PlaceDetailModal = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={(e) => onOpenGoogleMaps(item, e)}
-                  className="py-2.5 px-3 rounded-[5px] bg-[#F8F4EC] hover:bg-[#F5F0E6] border border-ink-200 text-ink-600 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs"
+                  className="py-2.5 px-3 rounded-[5px] bg-[#F8F4EC] hover:bg-[#F5F0E6] border border-ink-200 text-ink-600 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-sm"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
                   <span>Google Maps</span>
                 </button>
                 <button
                   onClick={(e) => onCopyGPS(item, e)}
-                  className="py-2.5 px-3 rounded-[5px] bg-[#F8F4EC] hover:bg-[#F5F0E6] border border-ink-200 text-ink-600 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs"
+                  className="py-2.5 px-3 rounded-[5px] bg-[#F8F4EC] hover:bg-[#F5F0E6] border border-ink-200 text-ink-600 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-sm"
                 >
                   <Copy className="w-3.5 h-3.5 text-ink-500" />
                   <span>Copy GPS</span>
@@ -607,7 +607,7 @@ export const PlaceDetailModal = ({
               <button
                 type="button"
                 onClick={() => onAddToTrip(item)}
-                className="w-full py-2.5 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-none transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-none transition-colors cursor-pointer"
               >
                 <Calendar className="w-3.5 h-3.5" />
                 <span>+ Thêm Vào Lịch Trình Đi Chơi</span>
@@ -615,7 +615,7 @@ export const PlaceDetailModal = ({
 
               <button
                 onClick={(e) => onPlanWithAI(item, e)}
-                className="w-full py-2.5 rounded-[5px] bg-clay-50 hover:bg-clay-100 text-clay-800 border border-clay-300 font-bold text-xs flex items-center justify-center gap-2 shadow-none transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-[5px] bg-clay-50 hover:bg-clay-100 text-clay-800 border border-clay-300 font-bold text-sm flex items-center justify-center gap-2 shadow-none transition-all cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-200" />
                 <span>Lập Tour AI Với Điểm Này</span>
@@ -623,7 +623,7 @@ export const PlaceDetailModal = ({
 
               <Link
                 to={`/places/${item.rawId}`}
-                className="w-full py-2.5 rounded-[5px] bg-ink-800 hover:bg-ink-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-[5px] bg-ink-800 hover:bg-ink-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-clay-200" />
                 <span>Xem Trang Chi Tiết Để Chia Sẻ</span>
@@ -656,7 +656,7 @@ export const PlaceDetailModal = ({
                 <h3 className="font-display font-bold text-ink-900 text-sm">
                   Xóa nhận xét này?
                 </h3>
-                <p className="text-xs text-ink-600 leading-relaxed">
+                <p className="text-sm text-ink-600 leading-relaxed">
                   Đánh giá và số sao của bạn sẽ bị gỡ vĩnh viễn khỏi địa điểm này. Điểm trung bình sẽ được tự động tính toán lại.
                 </p>
               </div>
@@ -667,7 +667,7 @@ export const PlaceDetailModal = ({
                 type="button"
                 disabled={isDeletingReview}
                 onClick={() => setDeleteConfirmReviewId(null)}
-                className="px-3.5 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 text-xs font-bold border border-ink-200/80 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 text-sm font-bold border border-ink-200/80 transition-colors cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -675,7 +675,7 @@ export const PlaceDetailModal = ({
                 type="button"
                 disabled={isDeletingReview}
                 onClick={executeDeleteReview}
-                className="px-4 py-1.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 {isDeletingReview ? (
                   <span>Đang xóa...</span>

@@ -28,7 +28,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('spots');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2.5 -mb-px border-b-2 text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'spots'
                 ? 'border-clay-600 text-clay-700'
                 : 'border-transparent text-ink-400 hover:text-ink-800'
@@ -37,7 +37,7 @@ export const ExploreFilterBar = ({
             <Store className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Tọa độ bản địa</span>
             <span className="inline sm:hidden">Tọa độ</span>
-            <span className={`text-[10px] font-semibold ${exploreLayer === 'spots' ? 'text-clay-500' : 'text-ink-300'}`}>
+            <span className={`text-sm font-semibold ${exploreLayer === 'spots' ? 'text-clay-500' : 'text-ink-300'}`}>
               {placesCount}
             </span>
           </button>
@@ -47,7 +47,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('destinations');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2.5 -mb-px border-b-2 text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'destinations'
                 ? 'border-clay-600 text-clay-700'
                 : 'border-transparent text-ink-400 hover:text-ink-800'
@@ -56,7 +56,7 @@ export const ExploreFilterBar = ({
             <Compass className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Cẩm nang tỉnh thành</span>
             <span className="inline sm:hidden">Tỉnh thành</span>
-            <span className={`text-[10px] font-semibold ${exploreLayer === 'destinations' ? 'text-clay-500' : 'text-ink-300'}`}>
+            <span className={`text-sm font-semibold ${exploreLayer === 'destinations' ? 'text-clay-500' : 'text-ink-300'}`}>
               {destinationsCount}
             </span>
           </button>
@@ -66,7 +66,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('saved');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2.5 -mb-px border-b-2 text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'saved'
                 ? 'border-clay-600 text-clay-700'
                 : 'border-transparent text-ink-400 hover:text-ink-800'
@@ -75,7 +75,7 @@ export const ExploreFilterBar = ({
             <Heart className={`w-3.5 h-3.5 shrink-0 ${exploreLayer === 'saved' ? 'fill-current text-clay-600' : 'text-clay-500'}`} />
             <span className="hidden sm:inline">Địa điểm đã lưu</span>
             <span className="inline sm:hidden">Đã lưu</span>
-            <span className={`text-[10px] font-semibold ${exploreLayer === 'saved' ? 'text-clay-500' : 'text-ink-300'}`}>
+            <span className={`text-sm font-semibold ${exploreLayer === 'saved' ? 'text-clay-500' : 'text-ink-300'}`}>
               {savedCount}
             </span>
           </button>
@@ -86,7 +86,7 @@ export const ExploreFilterBar = ({
           <button
             onClick={() => setViewMode('split')}
             title="Chế độ chia đôi (Danh sách + Bản đồ)"
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               viewMode === 'split'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-900'
@@ -98,7 +98,7 @@ export const ExploreFilterBar = ({
           <button
             onClick={() => setViewMode('grid')}
             title="Chế độ lưới toàn cảnh"
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               viewMode === 'grid'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-900'
@@ -110,7 +110,7 @@ export const ExploreFilterBar = ({
           <button
             onClick={() => setViewMode('map')}
             title="Bản đồ tọa độ toàn cảnh"
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               viewMode === 'map'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-900'
@@ -135,7 +135,7 @@ export const ExploreFilterBar = ({
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-9 rounded-lg bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 focus:border-clay-600 text-xs font-medium text-slate-900 outline-none transition-colors placeholder:text-slate-400"
+            className="w-full h-9 pl-9 pr-9 rounded-lg bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 focus:border-clay-600 text-sm font-medium text-slate-900 outline-none transition-colors placeholder:text-slate-400"
           />
           {searchQuery && (
             <button
@@ -160,7 +160,7 @@ export const ExploreFilterBar = ({
           )}
           <button
             onClick={onOpenFilterDrawer}
-            className={`h-9 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-colors cursor-pointer shrink-0 ${
+            className={`h-9 px-3.5 rounded-lg text-sm font-bold flex items-center gap-1.5 border transition-colors cursor-pointer shrink-0 ${
               activeFilterCount > 0
                 ? 'bg-clay-50 text-clay-700 border-clay-400'
                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -169,7 +169,7 @@ export const ExploreFilterBar = ({
             <SlidersHorizontal className="w-3.5 h-3.5 text-clay-600" />
             <span className="hidden sm:inline">Bộ lọc</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-4 h-4 px-1 rounded bg-clay-600 text-white text-[10px] font-black flex items-center justify-center">
+              <span className="min-w-4 h-4 px-1 rounded bg-clay-600 text-white text-sm font-black flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
@@ -178,14 +178,14 @@ export const ExploreFilterBar = ({
       </div>
 
       {/* 3. Category chips */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
         {categories.map((cat) => {
           const active = selectedCategory === cat;
           return (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
                 active
                   ? 'bg-slate-900 text-white border-slate-900 font-bold'
                   : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-white hover:text-slate-900'

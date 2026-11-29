@@ -516,11 +516,11 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                 <h3 className="font-display font-extrabold text-base text-slate-900">
                   Xuất bản & Tải xuống Lịch trình
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold">
+                <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-sm font-extrabold">
                   Offline Ready
                 </span>
               </div>
-              <p className="text-xs text-slate-500 line-clamp-1">
+              <p className="text-sm text-slate-500 line-clamp-1">
                 {title} • {duration}
               </p>
             </div>
@@ -540,7 +540,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
           
           {/* Format Selector Tabs */}
           <div>
-            <label className="text-xs font-bold text-slate-700 block mb-2">
+            <label className="text-sm font-bold text-slate-700 block mb-2">
               Chọn định dạng tải xuống phù hợp:
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -565,14 +565,14 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   >
                     <div className="flex items-center justify-between">
                       <Icon className={`w-4 h-4 ${isSelected ? 'text-sky-600' : 'text-slate-400'}`} />
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                      <span className={`text-sm font-bold px-1.5 py-0.5 rounded-full ${
                         isSelected ? 'bg-sky-200 text-sky-800' : 'bg-slate-100 text-slate-500'
                       }`}>
                         {tab.badge}
                       </span>
                     </div>
                     <div>
-                      <span className={`block font-bold text-xs ${isSelected ? 'text-sky-950' : 'text-slate-700'}`}>
+                      <span className={`block font-bold text-sm ${isSelected ? 'text-sky-950' : 'text-slate-700'}`}>
                         {tab.label}
                       </span>
                     </div>
@@ -584,10 +584,10 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
 
           {/* Options Customization Box */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-            <span className="text-xs font-bold text-slate-700 block">
+            <span className="text-sm font-bold text-slate-700 block">
               Tùy chọn nội dung xuất bản:
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-700">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -641,7 +641,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   <h4 className="font-bold text-sm text-slate-900">
                     Cẩm nang Hành trình PDF / Bản in chuẩn A4
                   </h4>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-sm text-slate-600 mt-0.5">
                     Xuất cẩm nang có đầy đủ logo Wayfare, chi tiết lộ trình từng ngày, địa chỉ chính xác, mẹo hay và mã QR. Phù hợp để in ra giấy hoặc lưu thành file PDF mang theo khi không có sóng mạng.
                   </p>
                 </div>
@@ -652,7 +652,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   type="button"
                   onClick={handlePrintPDF}
                   disabled={isExporting}
-                  className="ocean-gradient text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md shadow-sky-500/20 hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  className="ocean-gradient text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-500/20 hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Mở Cửa Sổ In / Lưu PDF (A4)</span>
@@ -671,7 +671,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   <h4 className="font-bold text-sm text-slate-900">
                     Đồng bộ Lịch Điện Thoại (.ics - iCalendar)
                   </h4>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-sm text-slate-600 mt-0.5">
                     File lịch chuẩn quốc tế (.ics) tự động tạo các sự kiện theo từng mốc giờ và địa điểm. Tương thích trực tiếp với iPhone (Apple Calendar), Android (Google Calendar) và Outlook.
                   </p>
                 </div>
@@ -681,7 +681,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                 <button
                   type="button"
                   onClick={handleDownloadICS}
-                  className="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 cursor-pointer"
+                  className="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Tải file Lịch điện thoại (.ics)</span>
@@ -693,14 +693,14 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
           {activeTab === 'text' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">
+                <span className="text-sm font-bold text-slate-700">
                   Xem trước bản tóm tắt gửi nhóm:
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleCopyText}
-                    className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer border border-sky-200"
+                    className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer border border-sky-200"
                   >
                     {copiedText ? <Check className="w-3.5 h-3.5 text-sky-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedText ? 'Đã chép!' : 'Sao chép nhanh'}</span>
@@ -708,7 +708,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   <button
                     type="button"
                     onClick={handleDownloadTxt}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải file .txt</span>
@@ -720,7 +720,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                 readOnly
                 value={textSummary}
                 rows={8}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[11px] font-mono text-slate-700 outline-none select-all"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-mono text-slate-700 outline-none select-all"
               />
             </div>
           )}
@@ -735,7 +735,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   <h4 className="font-bold text-sm text-slate-900">
                     Xuất dữ liệu cấu trúc Wayfare (.json)
                   </h4>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-sm text-slate-600 mt-0.5">
                     {adminView
                       ? 'Lưu trữ dữ liệu các ngày, điểm dừng, chi phí và thông tin bổ sung để lưu trữ hoặc tích hợp vào hệ thống khác.'
                       : 'Lưu trữ trọn vẹn dữ liệu JSON các ngày, trạm dừng chân, chi phí và cấu hình AI để lưu trữ cá nhân hoặc tích hợp vào hệ thống khác.'}
@@ -747,7 +747,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                 <button
                   type="button"
                   onClick={handleDownloadJSON}
-                  className="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                  className="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Tải file JSON (.json)</span>
@@ -760,13 +760,13 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
 
         {/* Modal Footer */}
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] text-slate-500">
+          <span className="text-sm text-slate-500">
             Wayfare Offline Travel Export Utility v2.5
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition-colors cursor-pointer"
           >
             Đóng
           </button>
@@ -776,4 +776,3 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
     </div>
   );
 };
-

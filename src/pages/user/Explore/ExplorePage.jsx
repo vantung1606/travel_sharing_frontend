@@ -525,7 +525,7 @@ export const ExplorePage = () => {
       toast.success(
         <div>
           <p className="font-bold">Đã thêm vào lịch trình thành công! 🚀</p>
-          <p className="text-xs text-slate-100 mt-0.5">
+          <p className="text-sm text-slate-100 mt-0.5">
             "{targetItem.name}" • Ngày {dayNumber} ({timeSlotLabel}) của chuyến đi "{itin.title}"
           </p>
         </div>
@@ -775,7 +775,7 @@ export const ExplorePage = () => {
     if (totalPages <= 1) return null;
     return (
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 pb-1 border-t border-ink-200/70 mt-5">
-        <p className="text-[11px] text-ink-400 font-medium">
+        <p className="text-sm text-ink-400 font-medium">
           Hiển thị <strong className="text-ink-800 font-bold">{(currentPage - 1) * itemsPerPage + 1}</strong> - <strong className="text-ink-800 font-bold">{Math.min(currentPage * itemsPerPage, filteredItems.length)}</strong> trong số <strong className="text-ink-800 font-bold">{filteredItems.length}</strong> {exploreLayer === 'spots' ? 'tọa độ' : 'điểm đến'}
         </p>
 
@@ -787,7 +787,7 @@ export const ExplorePage = () => {
               setCurrentPage((p) => Math.max(p - 1, 1));
               window.scrollTo({ top: 120, behavior: 'smooth' });
             }}
-            className="h-8 px-2 sm:px-3 rounded-[5px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-[11px] font-bold text-ink-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 transition-colors"
+            className="h-8 px-2 sm:px-3 rounded-[5px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-sm font-bold text-ink-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Trước</span>
@@ -802,7 +802,7 @@ export const ExplorePage = () => {
                   setCurrentPage(p);
                   window.scrollTo({ top: 120, behavior: 'smooth' });
                 }}
-                className={`min-w-[30px] h-8 px-1.5 rounded-[5px] text-[11px] font-bold transition-colors cursor-pointer flex items-center justify-center border ${
+                className={`min-w-[30px] h-8 px-1.5 rounded-[5px] text-sm font-bold transition-colors cursor-pointer flex items-center justify-center border ${
                   currentPage === p
                     ? 'bg-clay-600 text-[#FFFDF8] border-clay-600'
                     : 'bg-[#FFFDF8] hover:bg-clay-50 text-ink-600 border-ink-200 hover:border-clay-300'
@@ -811,7 +811,7 @@ export const ExplorePage = () => {
                 {p}
               </button>
             ) : (
-              <span key={idx} className="px-1 text-ink-300 text-xs select-none">...</span>
+              <span key={idx} className="px-1 text-ink-300 text-sm select-none">...</span>
             )
           ))}
 
@@ -822,7 +822,7 @@ export const ExplorePage = () => {
               setCurrentPage((p) => Math.min(p + 1, totalPages));
               window.scrollTo({ top: 120, behavior: 'smooth' });
             }}
-            className="h-8 px-2 sm:px-3 rounded-[5px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-[11px] font-bold text-ink-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 transition-colors"
+            className="h-8 px-2 sm:px-3 rounded-[5px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-sm font-bold text-ink-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 transition-colors"
           >
             <span className="hidden sm:inline">Sau</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -912,7 +912,7 @@ export const ExplorePage = () => {
       />
 
       {/* 3. FILTER RESULTS META BAR */}
-      <div className="flex items-center justify-between gap-3 text-[11px] text-ink-400 font-medium px-0.5">
+      <div className="flex items-center justify-between gap-3 text-sm text-ink-400 font-medium px-0.5">
         <span>
           <strong className="text-ink-800 font-bold">{filteredItems.length}</strong>{' '}
           {exploreLayer === 'spots' ? 'địa điểm du lịch' : 'tỉnh thành & điểm đến'}
@@ -933,7 +933,7 @@ export const ExplorePage = () => {
       {/* 3.1 SERVER SEARCH / LOAD-MORE STATUS */}
       {exploreLayer === 'spots' && remotePool !== null && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-300/90 bg-white shadow-sm px-4 py-3">
-          <span className="text-[11px] sm:text-xs text-ink-400 text-center sm:text-left">
+          <span className="text-sm text-ink-500 text-center sm:text-left">
             {isRemoteSearching && !remotePool.length ? 'Đang tìm trên server...' : (
               <>
                 Tìm thấy <strong className="text-ink-800 font-bold">{remotePool.length}</strong> địa điểm trên toàn bộ hệ thống.
@@ -943,7 +943,7 @@ export const ExplorePage = () => {
           </span>
           <button
             onClick={() => { setSearchQuery(''); setSelectedCity('Tất cả'); }}
-            className="shrink-0 h-8 rounded-[5px] border border-ink-200 bg-[#F8F4EC] px-3.5 text-[11px] font-bold text-ink-700 transition-colors hover:border-clay-400 hover:text-clay-700 cursor-pointer"
+            className="shrink-0 h-8 rounded-[5px] border border-ink-200 bg-[#F8F4EC] px-3.5 text-sm font-bold text-ink-700 transition-colors hover:border-clay-400 hover:text-clay-700 cursor-pointer"
           >
             Nhìn lại toàn bộ địa điểm
           </button>
@@ -951,13 +951,13 @@ export const ExplorePage = () => {
       )}
       {exploreLayer === 'spots' && remotePool === null && hasMorePlaces && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-300/90 bg-white shadow-sm px-4 py-3">
-          <span className="text-[11px] sm:text-xs text-ink-400 text-center sm:text-left">
+          <span className="text-sm text-ink-500 text-center sm:text-left">
             Đang hiển thị <strong className="text-ink-800 font-bold">{places.length}</strong> / {placesTotal} địa điểm.
           </span>
           <button
             onClick={loadMorePlaces}
             disabled={loadingMorePlaces}
-            className="shrink-0 inline-flex items-center justify-center gap-2 h-8 rounded-[5px] bg-clay-600 px-4 text-[11px] font-bold text-[#FFFDF8] border border-clay-600 transition-colors hover:bg-clay-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 h-8 rounded-[5px] bg-clay-600 px-4 text-sm font-bold text-[#FFFDF8] border border-clay-600 transition-colors hover:bg-clay-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             {loadingMorePlaces ? (
               <>
@@ -982,12 +982,12 @@ export const ExplorePage = () => {
               <div className="bg-[#FFFDF8] p-10 rounded-[6px] text-center space-y-3 border border-ink-200">
                 <Compass className="w-10 h-10 text-ink-300 mx-auto" />
                 <h3 className="font-bold text-base text-ink-800">Không tìm thấy địa điểm phù hợp</h3>
-                <p className="text-xs text-ink-400 max-w-sm mx-auto leading-relaxed">
+                <p className="text-sm text-ink-400 max-w-sm mx-auto leading-relaxed">
                   Hãy thử đổi từ khóa tìm kiếm hoặc đăng một tọa độ mới để cộng đồng cùng khám phá.
                 </p>
                 <button
                   onClick={() => setIsAddPlaceModalOpen(true)}
-                  className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-xs font-bold transition-colors cursor-pointer"
+                  className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-sm font-bold transition-colors cursor-pointer"
                 >
                   Đăng địa điểm mới
                 </button>
@@ -1052,12 +1052,12 @@ export const ExplorePage = () => {
               <div className="bg-[#FFFDF8] p-10 sm:p-12 rounded-[6px] text-center space-y-3 border border-ink-200">
                 <Compass className="w-10 h-10 text-ink-300 mx-auto" />
                 <h3 className="font-bold text-base text-ink-800">Không tìm thấy địa điểm phù hợp</h3>
-                <p className="text-xs text-ink-400 max-w-sm mx-auto leading-relaxed">
+                <p className="text-sm text-ink-400 max-w-sm mx-auto leading-relaxed">
                   Thử đổi từ khóa, chọn tỉnh thành khác hoặc đặt lại bộ lọc.
                 </p>
                 <button
                   onClick={handleResetFilters}
-                  className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-xs font-bold transition-colors cursor-pointer"
+                  className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-sm font-bold transition-colors cursor-pointer"
                 >
                   Đặt lại bộ lọc
                 </button>
