@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   Plus,
@@ -23,9 +23,8 @@ import {
 import { itineraryApi, savedPlaceApi, postApi } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 
-function FormattedReplyText({ text }) {
-  if (!text) return null;
-  let safeText = String(text);
+function FormattedReplyText({ text, animate = false, animationKey, onComplete }) {
+  let safeText = String(text || '');
   // Bảo vệ cho cả các tin nhắn cũ lỡ chứa JSON thô bị cắt ngang
   if (safeText.includes('"reply"') && safeText.includes('{')) {
     const match = safeText.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)"/);
@@ -41,7 +40,40 @@ function FormattedReplyText({ text }) {
     }
   }
   const cleanedText = safeText.replace(/\s*\((?:placeId|itineraryId|detailId|postId)\s*:\s*\d+\)/gi, '');
-  const lines = cleanedText.split('\n');
+  const characters = useMemo(() => Array.from(cleanedText), [cleanedText]);
+  const [visibleLength, setVisibleLength] = useState(() => animate ? 0 : characters.length);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!animate) {
+      setVisibleLength(characters.length);
+      return undefined;
+    }
+
+    let currentLength = 0;
+    setVisibleLength(0);
+    if (characters.length === 0) {
+      onCompleteRef.current?.();
+      return undefined;
+    }
+
+    const step = Math.max(2, Math.ceil(characters.length / 120));
+    const timer = setInterval(() => {
+      currentLength = Math.min(characters.length, currentLength + step);
+      setVisibleLength(currentLength);
+      if (currentLength >= characters.length) {
+        clearInterval(timer);
+        onCompleteRef.current?.();
+      }
+    }, 18);
+
+    return () => clearInterval(timer);
+  }, [animate, animationKey, characters]);
+
+  const lines = characters.slice(0, visibleLength).join('').split('\n');
+  const isTyping = animate && visibleLength < characters.length;
+  if (!text) return null;
 
   return (
     <div className="space-y-1.5 text-[12.5px] leading-relaxed text-ink-800">
@@ -66,6 +98,9 @@ function FormattedReplyText({ text }) {
               }
               return <React.Fragment key={j}>{part.replace(/\*\*/g, '')}</React.Fragment>;
             })}
+            {isTyping && i === lines.length - 1 && (
+              <span className="ml-0.5 inline-block animate-pulse text-clay-600" aria-hidden="true">▍</span>
+            )}
           </p>
         );
       })}
@@ -732,7 +767,9 @@ export const AiRichMessageBubble = ({
   effectiveEmail,
   toast,
   navigate,
-  onQuickReply
+  onQuickReply,
+  animateReply = false,
+  onReplyAnimationComplete
 }) => {
   const { fetchItineraries, itineraries } = useApp();
   const [loadingIdx, setLoadingIdx] = useState(null);
@@ -1035,7 +1072,12 @@ export const AiRichMessageBubble = ({
 
   return (
     <div className="bg-[#FFFDF8] border border-ink-200/80 rounded-[8px] px-4 py-3 shadow-2xs space-y-3">
-      <FormattedReplyText text={replyText} />
+      <FormattedReplyText
+        text={replyText}
+        animate={animateReply}
+        animationKey={msg?.id}
+        onComplete={onReplyAnimationComplete}
+      />
 
       {/* Card Đề xuất Lịch trình chi tiết + Sửa nhanh + Lưu 1-Click */}
       {createItineraryActions.length > 0 && (
