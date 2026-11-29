@@ -6,6 +6,7 @@ import {
   Bookmark,
   CalendarDays,
   Check,
+  ChevronDown,
   Compass,
   Copy,
   Heart,
@@ -20,6 +21,67 @@ import './HomePage.css';
 const HERO_BG = '/images/hero/ninh-binh.jpg';
 const CTA_BG = '/images/login/travel_banner_2.jpg';
 const FALLBACK_CITIES = ['Hà Nội', 'Đà Nẵng', 'Hội An', 'Đà Lạt', 'Phú Quốc'];
+
+const REGIONS = [
+  {
+    id: 'north',
+    label: 'Miền Bắc',
+    lead: 'Núi đá vôi, đèo cao vùng biên và chiều sâu văn hóa nghìn năm.',
+    cities: [
+      { name: 'Hà Nội', note: 'Phố cổ, ẩm thực & bảo tàng' },
+      { name: 'Ninh Bình', note: 'Tràng An, Tam Cốc & Hang Múa' },
+      { name: 'Sa Pa', note: 'Fansipan & ruộng bậc thang' },
+      { name: 'Hà Giang', note: 'Cao nguyên đá & đèo Mã Pí Lèng' },
+    ],
+  },
+  {
+    id: 'central',
+    label: 'Miền Trung & Tây Nguyên',
+    lead: 'Biển xanh miền Trung, phố cổ đèn lồng và cao nguyên thông reo.',
+    cities: [
+      { name: 'Đà Nẵng', note: 'Biển Mỹ Khê, Sơn Trà & Bà Nà' },
+      { name: 'Hội An', note: 'Phố cổ, sông Hoài & làng nghề' },
+      { name: 'Huế', note: 'Đại Nội, lăng tẩm & nhã nhạc' },
+      { name: 'Đà Lạt', note: 'Đồi thông, quán cà phê & săn sương' },
+    ],
+  },
+  {
+    id: 'south',
+    label: 'Miền Nam',
+    lead: 'Đô thị năng động, đảo ngọc phương Nam và sông nước miệt vườn.',
+    cities: [
+      { name: 'TP. Hồ Chí Minh', note: 'Kiến trúc, cà phê & ẩm thực đêm' },
+      { name: 'Phú Quốc', note: 'Bãi Sao, hoàng hôn & đảo xanh' },
+      { name: 'Vũng Tàu', note: 'Biển gần phố & hải sản tươi' },
+      { name: 'Cần Thơ', note: 'Chợ nổi Cái Răng & miệt vườn' },
+    ],
+  },
+];
+
+const BUDGET_TIERS = [
+  { id: 'saver', label: 'Tiết kiệm', perDay: 650000, note: 'Homestay, xe máy/xe khách, quán địa phương' },
+  { id: 'standard', label: 'Tiêu chuẩn', perDay: 1350000, note: 'Khách sạn 3★, di chuyển tiện nghi, điểm nổi bật' },
+  { id: 'comfort', label: 'Thoải mái', perDay: 2600000, note: 'Resort/Boutique, trải nghiệm chọn lọc' },
+];
+
+const FAQS = [
+  {
+    q: 'Xem địa điểm và lập lịch trình trên Wayfare có mất phí không?',
+    a: 'Hoàn toàn miễn phí. Bạn có thể tìm kiếm địa điểm, đọc bài viết cộng đồng, lưu nơi muốn đến và tạo lịch trình cá nhân không giới hạn.',
+  },
+  {
+    q: 'Làm sao để đóng góp một địa điểm mới lên bản đồ?',
+    a: 'Sau khi đăng nhập, vào mục Khám phá và chọn Đề xuất địa điểm. Hệ thống sẽ kiểm tra thông tin, tọa độ GPS và chuyển Quản trị viên duyệt hiển thị.',
+  },
+  {
+    q: 'Có thể sao chép và chỉnh sửa lại lịch trình của người khác không?',
+    a: 'Có. Bạn chỉ cần bấm Sao chép trên bất kỳ lịch trình công khai nào để lưu về tài khoản riêng và tự do đổi ngày hoặc thêm bớt điểm dừng.',
+  },
+  {
+    q: 'Dữ liệu giữa bản Web và ứng dụng di động có đồng bộ không?',
+    a: 'Tất cả địa điểm đã lưu, bài viết cộng đồng và lịch trình đều dùng chung một cơ sở dữ liệu nên đồng bộ tức thời giữa Web và Mobile App.',
+  },
+];
 
 const money = value =>
   new Intl.NumberFormat('vi-VN', {
@@ -68,6 +130,11 @@ export const HomePage = () => {
   const [stories, setStories] = useState([]);
   const [journeys, setJourneys] = useState([]);
   const [placeFilter, setPlaceFilter] = useState('all');
+  const [activeRegion, setActiveRegion] = useState('north');
+  const [budgetDays, setBudgetDays] = useState(3);
+  const [budgetPeople, setBudgetPeople] = useState(2);
+  const [budgetTierId, setBudgetTierId] = useState('standard');
+  const [openFaq, setOpenFaq] = useState(0);
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [copied, setCopied] = useState({});
@@ -144,7 +211,8 @@ export const HomePage = () => {
   }, []);
 
   useEffect(() => {
-    document.title = 'Wayfare — Đi theo người đã đi';    const metaDesc = document.querySelector('meta[name="description"]');
+    document.title = 'Wayfare — Khám phá Việt Nam từ trải nghiệm thật';
+    const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
@@ -181,6 +249,14 @@ export const HomePage = () => {
               },
             ]
           : []),
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQS.map(item => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        },
       ],
     };
 
@@ -214,6 +290,21 @@ export const HomePage = () => {
     const fromData = [...new Set(places.map(p => p.city).filter(Boolean))].slice(0, 5);
     return fromData.length ? fromData : FALLBACK_CITIES;
   }, [places]);
+
+  const currentRegion = useMemo(
+    () => REGIONS.find(r => r.id === activeRegion) || REGIONS[0],
+    [activeRegion]
+  );
+
+  const currentTier = useMemo(
+    () => BUDGET_TIERS.find(t => t.id === budgetTierId) || BUDGET_TIERS[1],
+    [budgetTierId]
+  );
+
+  const estimatedBudget = useMemo(
+    () => budgetDays * budgetPeople * currentTier.perDay,
+    [budgetDays, budgetPeople, currentTier]
+  );
 
   const requireAuth = () => {
     if (isLoggedIn) return true;
@@ -311,9 +402,9 @@ export const HomePage = () => {
 
         <div className="wf-container wf-hero-inner">
           <div className="wf-hero-copy">
-            <h1 id="wf-hero-title">Đi theo người đã đi.</h1>
+            <h1 id="wf-hero-title">Khám phá Việt Nam từ trải nghiệm thật.</h1>
             <p>
-              Địa điểm có ảnh thật, bài viết thật và lịch trình từng ngày do cộng đồng chia sẻ.
+              Tìm điểm đến có tọa độ rõ ràng, đọc nhật ký từ người đã đi và lưu lịch trình chi tiết từng ngày.
             </p>
           </div>
 
@@ -565,6 +656,179 @@ export const HomePage = () => {
           </div>
         </section>
       )}
+
+      {/* =================================================================
+          3 MIỀN VIỆT NAM — GỢI Ý THEO VÙNG
+      ================================================================= */}
+      <section className="wf-section wf-section-alt" aria-labelledby="wf-regions-title">
+        <div className="wf-container">
+          <div className="wf-section-head">
+            <div>
+              <h2 id="wf-regions-title">Ba miền Việt Nam</h2>
+              <p>Chọn vùng miền để mở nhanh danh sách điểm đến thực tế theo từng địa phương.</p>
+            </div>
+            <div className="wf-filters" role="tablist" aria-label="Chọn vùng miền">
+              {REGIONS.map(region => (
+                <button
+                  key={region.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeRegion === region.id}
+                  className={`wf-filter ${activeRegion === region.id ? 'is-active' : ''}`}
+                  onClick={() => setActiveRegion(region.id)}
+                >
+                  {region.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="wf-region-box">
+            <div className="wf-region-summary">
+              <h3>{currentRegion.label}</h3>
+              <p>{currentRegion.lead}</p>
+              <Link
+                to={`/explore?keyword=${encodeURIComponent(currentRegion.cities[0].name)}`}
+                className="wf-text-link"
+              >
+                <span>Khám phá {currentRegion.label}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="wf-region-cities">
+              {currentRegion.cities.map((city, idx) => (
+                <Link
+                  key={city.name}
+                  to={`/explore?keyword=${encodeURIComponent(city.name)}`}
+                  className="wf-region-city"
+                >
+                  <span className="wf-region-num">0{idx + 1}</span>
+                  <div>
+                    <strong>{city.name}</strong>
+                    <span>{city.note}</span>
+                  </div>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================
+          ƯỚC TÍNH NGÂN SÁCH CHUYẾN ĐI
+      ================================================================= */}
+      <section className="wf-section" aria-labelledby="wf-budget-title">
+        <div className="wf-container wf-budget-layout">
+          <div className="wf-budget-controls">
+            <div className="wf-section-head">
+              <div>
+                <h2 id="wf-budget-title">Ước tính nhanh ngân sách</h2>
+                <p>Chọn số ngày, số người và mức chi tiêu để hình dung tổng chi phí trước khi lên lịch.</p>
+              </div>
+            </div>
+
+            <div className="wf-budget-row">
+              <span className="wf-budget-label">Thời lượng</span>
+              <div className="wf-filters">
+                {[2, 3, 4, 5].map(days => (
+                  <button
+                    key={days}
+                    type="button"
+                    className={`wf-filter ${budgetDays === days ? 'is-active' : ''}`}
+                    onClick={() => setBudgetDays(days)}
+                  >
+                    {days}N{days - 1}Đ
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="wf-budget-row">
+              <span className="wf-budget-label">Số người</span>
+              <div className="wf-filters">
+                {[1, 2, 4, 6].map(people => (
+                  <button
+                    key={people}
+                    type="button"
+                    className={`wf-filter ${budgetPeople === people ? 'is-active' : ''}`}
+                    onClick={() => setBudgetPeople(people)}
+                  >
+                    {people} người
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="wf-budget-row">
+              <span className="wf-budget-label">Mức chi tiêu</span>
+              <div className="wf-tier-list">
+                {BUDGET_TIERS.map(tier => (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    className={`wf-tier-btn ${budgetTierId === tier.id ? 'is-active' : ''}`}
+                    onClick={() => setBudgetTierId(tier.id)}
+                  >
+                    <strong>{tier.label}</strong>
+                    <span>{money(tier.perDay)}/người/ngày</span>
+                    <small>{tier.note}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <aside className="wf-budget-card" aria-label="Kết quả ước tính ngân sách">
+            <span className="wf-budget-kicker">Dự toán tham khảo</span>
+            <strong className="wf-budget-total">{money(estimatedBudget)}</strong>
+            <p className="wf-budget-desc">
+              Cho {budgetPeople} người trong {budgetDays} ngày {budgetDays - 1} đêm theo mức {currentTier.label} (~{money(estimatedBudget / budgetPeople)}/người).
+            </p>
+            <button
+              type="button"
+              className="wf-btn wf-btn-solid"
+              onClick={() => openAIGeneratorWithItem(null)}
+            >
+              <span>Lập lịch trình theo mức này</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      {/* =================================================================
+          CÂU HỎI THƯỜNG GẶP
+      ================================================================= */}
+      <section className="wf-section wf-section-alt" aria-labelledby="wf-faq-title">
+        <div className="wf-container wf-faq-layout">
+          <div className="wf-trips-intro">
+            <h2 id="wf-faq-title">Câu hỏi thường gặp</h2>
+            <p>Giải đáp nhanh về cách tìm địa điểm, đóng góp bài viết và đồng bộ lịch trình trên Wayfare.</p>
+          </div>
+
+          <div className="wf-faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className={`wf-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="wf-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown size={17} aria-hidden="true" />
+                  </button>
+                  {isOpen && <p className="wf-faq-answer">{item.a}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* =================================================================
           CTA CUỐI TRANG

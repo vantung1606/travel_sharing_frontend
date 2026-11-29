@@ -940,7 +940,7 @@
   }
 
   .wf-hero-copy h1 {
-    max-width: 12ch;
+    max-width: 18ch;
   }
 
   .wf-section-head {
@@ -952,4 +952,268 @@
   .wf-stories {
     gap: 1.5rem;
   }
+}
+
+/* ==========================================================================
+   3 MIỀN VIỆT NAM + DỰ TOÁN NGÂN SÁCH + FAQ
+   ========================================================================== */
+
+.wf-region-box {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: #ffffff;
+}
+
+@media (min-width: 960px) {
+  .wf-region-box {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 2.5rem;
+    padding: 2rem;
+    align-items: center;
+  }
+}
+
+.wf-region-summary h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.wf-region-summary p {
+  margin: 0 0 1.25rem;
+  color: var(--wf-ink-soft);
+  line-height: 1.6;
+}
+
+.wf-region-cities {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .wf-region-cities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wf-region-city {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: var(--wf-paper);
+  color: var(--wf-ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wf-region-city:hover {
+  border-color: var(--wf-clay);
+  transform: translateY(-1px);
+}
+
+.wf-region-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--wf-line);
+  color: var(--wf-clay);
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wf-region-city > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-region-city strong,
+.wf-region-city span {
+  display: block;
+}
+
+.wf-region-city strong {
+  font-size: 0.98rem;
+}
+
+.wf-region-city span {
+  font-size: 0.875rem;
+  color: var(--wf-ink-soft);
+}
+
+.wf-budget-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .wf-budget-layout {
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 2.5rem;
+  }
+}
+
+.wf-budget-controls .wf-section-head {
+  margin-bottom: 1.5rem;
+}
+
+.wf-budget-row {
+  margin-top: 1.25rem;
+}
+
+.wf-budget-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.wf-tier-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .wf-tier-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wf-tier-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wf-tier-btn strong {
+  font-size: 0.96rem;
+  color: var(--wf-ink);
+}
+
+.wf-tier-btn span {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--wf-clay);
+}
+
+.wf-tier-btn small {
+  font-size: 0.875rem;
+  color: var(--wf-ink-soft);
+  line-height: 1.45;
+}
+
+.wf-tier-btn.is-active {
+  border-color: var(--wf-clay);
+  background: #fff9f5;
+}
+
+.wf-budget-card {
+  padding: 1.75rem;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wf-budget-kicker {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--wf-clay);
+}
+
+.wf-budget-total {
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 800;
+  color: var(--wf-ink);
+  line-height: 1.15;
+}
+
+.wf-budget-desc {
+  margin: 0 0 0.5rem;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--wf-ink-soft);
+}
+
+.wf-faq-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .wf-faq-layout {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 3rem;
+  }
+}
+
+.wf-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wf-faq-item {
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: #ffffff;
+}
+
+.wf-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--wf-ink);
+  cursor: pointer;
+}
+
+.wf-faq-trigger svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.wf-faq-item.is-open .wf-faq-trigger svg {
+  transform: rotate(180deg);
+}
+
+.wf-faq-answer {
+  margin: 0;
+  padding: 0 1.2rem 1rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--wf-ink-soft);
 }
