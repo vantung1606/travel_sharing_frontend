@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
-import { Compass, Calendar, User, Shield, Bell, Menu, X, ChevronRight, LogOut, Heart } from 'lucide-react';
+import { Compass, Calendar, User, Shield, Bell, MessageSquare, Menu, X, ChevronRight, LogOut, Heart } from 'lucide-react';
 import { NotificationDropdown } from './NotificationDropdown';
 import { UserAvatar } from './UserAvatar';
 import { TopAnnouncementRibbon } from './TopAnnouncementRibbon';
@@ -62,29 +62,52 @@ export const Navbar = () => {
         <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
             
-            {/* 1. Brand Logo */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div
-                onClick={() => { setPortalMode('user'); setUserTab('home'); }}
-                className="flex items-center cursor-pointer group py-1"
-                title="Wayfare - Trang chủ"
-              >
-                <img
-                  src={isDarkHero ? (branding?.logoWhiteUrl || '/wayfare-logo-white.png') : (branding?.logoUrl || '/wayfare-logo.png')}
-                  alt={branding?.siteTitle || "Wayfare"}
-                  onError={(e) => { e.currentTarget.src = isDarkHero ? '/wayfare-logo-white.png' : '/wayfare-logo.png'; }}
-                  className="h-9 sm:h-10 w-auto object-contain transition-all duration-300 group-drop-shadow-sm"
-                />
+            <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+              {/* Brand and primary pages share the left side of the header. */}
+              <div className="flex shrink-0 items-center">
+                <div
+                  onClick={() => { setPortalMode('user'); setUserTab('home'); }}
+                  className="flex items-center cursor-pointer group py-1"
+                  title="Wayfare - Trang chủ"
+                >
+                  <img
+                    src={isDarkHero ? (branding?.logoWhiteUrl || '/wayfare-logo-white.png') : (branding?.logoUrl || '/wayfare-logo.png')}
+                    alt={branding?.siteTitle || "Wayfare"}
+                    onError={(e) => { e.currentTarget.src = isDarkHero ? '/wayfare-logo-white.png' : '/wayfare-logo.png'; }}
+                    className="h-9 sm:h-10 w-auto object-contain transition-all duration-300 group-drop-shadow-sm"
+                  />
+                </div>
               </div>
+
+              {portalMode === 'user' && (
+                <CoreNavigation isLoggedIn={isLoggedIn} unreadMessagesCount={unreadMessagesCount} />
+              )}
             </div>
 
-            {/* 2. Clean Borderless Navigation Bar */}
-            {portalMode === 'user' && (
-              <CoreNavigation isLoggedIn={isLoggedIn} unreadMessagesCount={unreadMessagesCount} />
-            )}
-
-            {/* 3. Right Action Bar */}
+            {/* Chat, notifications and account actions stay grouped on the right. */}
             <div className="flex items-center gap-2.5 shrink-0">
+              {portalMode === 'user' && isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPortalMode('user');
+                    setIsNotificationOpen(false);
+                    setIsProfileDropdownOpen(false);
+                    navigate('/messages');
+                  }}
+                  className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-200/50 text-slate-700 shadow-none transition-colors hover:bg-slate-200/80 hover:text-slate-900"
+                  title="Trò chuyện"
+                  aria-label={`Trò chuyện${unreadMessagesCount > 0 ? `, ${unreadMessagesCount} tin nhắn chưa đọc` : ''}`}
+                >
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  {unreadMessagesCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white shadow-2xs">
+                      {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
+                    </span>
+                  )}
+                </button>
+              )}
+
               {portalMode === 'user' && isLoggedIn && (
                 /* Notification Bell */
               <div className="relative shrink-0">

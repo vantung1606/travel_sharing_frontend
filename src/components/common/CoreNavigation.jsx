@@ -151,12 +151,6 @@ export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMess
           </details>
         );
       })}
-      {isLoggedIn && (
-        <CoreNavigationLink to="/messages" className="wf-core-nav-home">
-          <MessageSquare size={16} aria-hidden="true" /><span>Trò chuyện</span>
-          {unreadMessagesCount > 0 && <span className="wf-nav-unread">{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</span>}
-        </CoreNavigationLink>
-      )}
     </nav>
   );
 }
