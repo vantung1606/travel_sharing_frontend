@@ -10,6 +10,7 @@ import {
   EyeOff,
   User,
   ArrowLeft,
+  Check,
   KeyRound,
   ShieldCheck,
   CheckCircle2,
@@ -23,6 +24,9 @@ export const AuthModal = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [registerConfirmPassword, setRegisterConfirmPassword] = useState('');
+  const [registerPasswordTouched, setRegisterPasswordTouched] = useState(false);
+  const [registerConfirmTouched, setRegisterConfirmTouched] = useState(false);
   const [fullName, setFullName] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -37,6 +41,20 @@ export const AuthModal = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [countdown, setCountdown] = useState(0);
+
+  const registerPasswordChecks = [
+    { id: 'length', label: 'Mật khẩu từ 8 đến 25 ký tự', valid: password.length >= 8 && password.length <= 25 },
+    {
+      id: 'complexity',
+      label: 'Bao gồm chữ hoa, chữ thường và ký tự số',
+      valid: /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password),
+    },
+  ];
+  const isRegisterPasswordValid = registerPasswordChecks.every(rule => rule.valid);
+  const isRegisterConfirmMatch = registerConfirmPassword.length > 0 && registerConfirmPassword === password;
+  const registerPasswordError = password.length < 8 || password.length > 25
+    ? 'Mật khẩu phải từ 8 đến 25 ký tự'
+    : 'Mật khẩu cần có chữ hoa, chữ thường và ký tự số';
 
   useEffect(() => {
     let timer;
@@ -145,6 +163,20 @@ export const AuthModal = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (authMode === 'register') {
+      setRegisterPasswordTouched(true);
+      setRegisterConfirmTouched(true);
+      if (!isRegisterPasswordValid) {
+        toast.error(registerPasswordError);
+        return;
+      }
+      if (!isRegisterConfirmMatch) {
+        toast.error('Mật khẩu xác nhận không khớp!');
+        return;
+      }
+    }
+
     setIsLoading(true);
 
     try {
@@ -474,7 +506,11 @@ export const AuthModal = () => {
                 <div className="flex bg-slate-200/80 p-1 rounded-full mb-5 max-w-[260px] mx-auto">
                   <button
                     type="button"
-                    onClick={() => setAuthMode('login')}
+                    onClick={() => {
+                      setAuthMode('login');
+                      setRegisterPasswordTouched(false);
+                      setRegisterConfirmTouched(false);
+                    }}
                     className={`flex-1 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${
                       authMode === 'login'
                         ? 'bg-white text-[#3c4043] shadow-xs'
@@ -485,7 +521,13 @@ export const AuthModal = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAuthMode('register')}
+                    onClick={() => {
+                      setAuthMode('register');
+                      setPassword('');
+                      setRegisterConfirmPassword('');
+                      setRegisterPasswordTouched(false);
+                      setRegisterConfirmTouched(false);
+                    }}
                     className={`flex-1 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${
                       authMode === 'register'
                         ? 'bg-white text-[#3c4043] shadow-xs'
@@ -528,37 +570,123 @@ export const AuthModal = () => {
                   </div>
 
                   {/* Password */}
-                  <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Mật Khẩu"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full h-[52px] pl-12 pr-12 rounded-full bg-white border border-white text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3c4043] cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                  <div>
+                    {authMode === 'register' && (
+                      <label htmlFor="wayfare-register-password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                        Mật khẩu
+                      </label>
+                    )}
+                    <div className="relative">
+                      <Lock className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        id={authMode === 'register' ? 'wayfare-register-password' : undefined}
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={authMode === 'register' ? 8 : undefined}
+                        maxLength={authMode === 'register' ? 25 : undefined}
+                        autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                        placeholder="Mật khẩu"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          if (authMode === 'register') setRegisterPasswordTouched(true);
+                        }}
+                        onBlur={() => {
+                          if (authMode === 'register') setRegisterPasswordTouched(true);
+                        }}
+                        aria-invalid={authMode === 'register' && registerPasswordTouched && !isRegisterPasswordValid}
+                        aria-describedby={authMode === 'register' ? 'wayfare-register-password-rules' : undefined}
+                        style={authMode === 'register' && registerPasswordTouched
+                          ? { borderColor: isRegisterPasswordValid ? '#16a34a' : '#f87171' }
+                          : undefined}
+                        className={`w-full h-[52px] pl-12 pr-12 rounded-full bg-white border text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
+                          authMode === 'register'
+                            ? 'focus:ring-emerald-500/20'
+                            : 'border-white focus:ring-sky-500/20 focus:border-sky-500'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3c4043] cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {authMode === 'register' && (
+                      <div className="mt-1.5 space-y-1">
+                        {registerPasswordTouched && !isRegisterPasswordValid && (
+                          <p className="text-sm leading-5 text-rose-600" role="status">
+                            {registerPasswordError}
+                          </p>
+                        )}
+                        <ul id="wayfare-register-password-rules" className="space-y-1 rounded-lg bg-slate-50 px-3 py-2" aria-label="Điều kiện mật khẩu">
+                          {registerPasswordChecks.map(rule => (
+                            <li key={rule.id} className={`flex items-center gap-2 text-sm leading-5 transition-colors ${rule.valid ? 'text-emerald-700' : 'text-slate-500'}`}>
+                              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full transition-all duration-200 ${rule.valid ? 'scale-100 bg-emerald-600 text-white' : 'scale-90 bg-slate-200 text-transparent'}`} aria-hidden="true">
+                                {rule.valid ? <Check size={11} strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />}
+                              </span>
+                              <span>{rule.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
+                  {authMode === 'register' && (
+                    <div>
+                      <label htmlFor="wayfare-register-confirm-password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                        Xác nhận mật khẩu
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="wayfare-register-confirm-password"
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          minLength={8}
+                          maxLength={25}
+                          autoComplete="new-password"
+                          placeholder="Nhập lại mật khẩu"
+                          value={registerConfirmPassword}
+                          onChange={e => {
+                            setRegisterConfirmPassword(e.target.value);
+                            setRegisterConfirmTouched(true);
+                          }}
+                          onBlur={() => setRegisterConfirmTouched(true)}
+                          aria-invalid={registerConfirmTouched && !isRegisterConfirmMatch}
+                          aria-describedby={registerConfirmTouched && registerConfirmPassword ? 'wayfare-register-confirm-status' : undefined}
+                          style={registerConfirmTouched && registerConfirmPassword
+                            ? { borderColor: isRegisterConfirmMatch ? '#16a34a' : '#f87171' }
+                            : undefined}
+                          className="w-full h-[52px] pl-12 pr-5 rounded-full bg-white border border-white text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
+                        />
+                      </div>
+                      {registerConfirmTouched && registerConfirmPassword && (
+                        <p
+                          id="wayfare-register-confirm-status"
+                          className={`mt-1.5 text-sm leading-5 ${isRegisterConfirmMatch ? 'text-emerald-700' : 'text-rose-600'}`}
+                          role="status"
+                        >
+                          {isRegisterConfirmMatch ? 'Mật khẩu xác nhận khớp' : 'Mật khẩu xác nhận không khớp'}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   {/* Remember Me & Forgot Password Row */}
-                  <div className="flex items-center justify-between text-xs text-[#3c4043] pt-1 px-2">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300 cursor-pointer"
-                      />
-                      <span>Nhớ Mật Khẩu</span>
-                    </label>
-                    {authMode === 'login' && (
+                  {authMode === 'login' && (
+                    <div className="flex items-center justify-between text-xs text-[#3c4043] pt-1 px-2">
+                      <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                          className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300 cursor-pointer"
+                        />
+                        <span>Nhớ Mật Khẩu</span>
+                      </label>
                       <button
                         type="button"
                         onClick={() => {
@@ -570,8 +698,8 @@ export const AuthModal = () => {
                       >
                         Quên Mật Khẩu?
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <button
@@ -645,7 +773,7 @@ export const AuthModal = () => {
 
             {/* Footer Terms */}
             <p className="text-[11px] text-slate-400 mt-6">
-              Bằng việc đăng nhập, bạn đồng ý với{' '}
+              Bằng việc {authMode === 'login' ? 'đăng nhập' : 'đăng ký'}, bạn đồng ý với{' '}
               <a href="#" className="text-sky-600 underline">Điều khoản dịch vụ</a> và{' '}
               <a href="#" className="text-sky-600 underline">Chính sách bảo mật</a>.
             </p>
