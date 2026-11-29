@@ -1,7 +1,7 @@
 .wf-core-nav-desktop {
   display: none;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.25rem;
   min-width: 0;
 }
@@ -57,9 +57,14 @@
 .wf-core-nav-group > summary:hover,
 .wf-core-nav-desktop > a:focus-visible,
 .wf-core-nav-group > summary:focus-visible {
-  border-color: #e9dfd2;
-  background: #f7f3ec;
-  color: #1e1a15;
+  border-color: transparent;
+  background: transparent;
+  color: #93422a;
+}
+
+.wf-core-nav-desktop > a:focus-visible,
+.wf-core-nav-group > summary:focus-visible {
+  outline: none;
 }
 
 .wf-core-nav-desktop > a:hover::after,
@@ -67,7 +72,8 @@
 .wf-core-nav-desktop > a.is-active::after,
 .wf-core-nav-group > summary:hover::after,
 .wf-core-nav-group > summary:focus-visible::after,
-.wf-core-nav-group.is-active > summary::after {
+.wf-core-nav-group.is-active > summary::after,
+.wf-core-nav-group[open] > summary::after {
   transform: scaleX(1);
 }
 
@@ -80,8 +86,10 @@
 
 .wf-core-nav-desktop > a.is-active,
 .wf-core-nav-group.is-active > summary {
-  border-color: #ead2c4;
-  background: #fbf2ec;
+  color: #93422a;
+}
+
+.wf-core-nav-group[open] > summary {
   color: #93422a;
 }
 
