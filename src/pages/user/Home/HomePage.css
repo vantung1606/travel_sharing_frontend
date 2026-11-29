@@ -1239,7 +1239,7 @@
 
 @media (min-width: 1024px) {
   .wf-hub-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1291,7 +1291,7 @@
 }
 
 .wf-hub-card span {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--wf-ink-soft);
   white-space: nowrap;
   overflow: hidden;

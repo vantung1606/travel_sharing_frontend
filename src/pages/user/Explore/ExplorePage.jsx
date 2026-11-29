@@ -59,6 +59,7 @@ export const ExplorePage = () => {
   usePageSeo({
     title: 'Khám phá địa điểm du lịch Việt Nam — Wayfare',
     description: 'Tìm kiếm bản đồ điểm đến, quán cà phê, danh thắng, homestay và đánh giá thực tế tại các tỉnh thành Việt Nam trên Wayfare.',
+    image: '/images/hero/ninh-binh.jpg',
   });
   const {
     destinations = [],
@@ -80,7 +81,10 @@ export const ExplorePage = () => {
   const toast = useToast();
 
   // 1. Primary Discovery Layer: 'spots' (Tọa độ & Cơ sở bản địa) | 'destinations' (Cẩm nang Tỉnh thành)
-  const [exploreLayer, setExploreLayer] = useState('spots');
+  const [exploreLayer, setExploreLayer] = useState(() => {
+    const layer = new URLSearchParams(window.location.search).get('layer');
+    return ['saved', 'destinations'].includes(layer) ? layer : 'spots';
+  });
 
   // 2. View Mode: 'grid' (Mặc định: Lưới trực quan) | 'split' (Chia đôi) | 'map' (Toàn bản đồ)
   const [viewMode, setViewMode] = useState('grid');
@@ -142,6 +146,18 @@ export const ExplorePage = () => {
   const [detailModalItem, setDetailModalItem] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const lastOpenedPlaceIdRef = useRef(null);
+
+  const changeExploreLayer = (layer) => {
+    if (!['spots', 'destinations', 'saved'].includes(layer)) return;
+    setExploreLayer(layer);
+    setSelectedCategory('Tất cả');
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (layer === 'spots') next.delete('layer');
+      else next.set('layer', layer);
+      return next;
+    }, { replace: true });
+  };
 
   const handleOpenPlaceDetail = useCallback(async (targetPlaceId) => {
     if (!targetPlaceId) return;
@@ -357,32 +373,27 @@ export const ExplorePage = () => {
     );
   };
 
-  // Listen for navigation events and URL params for layer switching (e.g. ?layer=saved)
+  // Keep the Explore tabs addressable so links and browser history restore the active layer.
   useEffect(() => {
     const handleCustomLayerSwitch = (e) => {
-      if (e.detail) {
-        setExploreLayer(e.detail);
-        setSelectedCategory('Tất cả');
-      }
+      if (e.detail) changeExploreLayer(e.detail);
     };
     window.addEventListener('wayfare-switch-explore-layer', handleCustomLayerSwitch);
-
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const layer = params.get('layer') || params.get('tab');
-      if (layer === 'saved') {
-        setExploreLayer('saved');
-      } else if (layer === 'destinations') {
-        setExploreLayer('destinations');
-      }
-    } catch {
-      // ignore
-    }
-
     return () => {
       window.removeEventListener('wayfare-switch-explore-layer', handleCustomLayerSwitch);
     };
   }, []);
+
+  useEffect(() => {
+    const layer = searchParams.get('layer');
+    if (['spots', 'destinations', 'saved'].includes(layer) && layer !== exploreLayer) {
+      setExploreLayer(layer);
+      setSelectedCategory('Tất cả');
+    } else if (!layer && exploreLayer !== 'spots') {
+      setExploreLayer('spots');
+      setSelectedCategory('Tất cả');
+    }
+  }, [searchParams, exploreLayer]);
 
   // Toggle Save Wishlist (persists into localStorage & syncs across app)
   // Icon tim tự cập nhật ngay trên card -> không cần toast
@@ -435,7 +446,7 @@ export const ExplorePage = () => {
 
   // Smart Transition: Explore Spots in a specific City (from Destination Card)
   const handleExploreSpotsAtCity = (cityName) => {
-    setExploreLayer('spots');
+    changeExploreLayer('spots');
     setSearchQuery(cityName);
     setSelectedCategory('Tất cả');
   };
@@ -917,7 +928,7 @@ export const ExplorePage = () => {
       {/* 2. DUAL-LAYER FILTER & SEARCH TOOLBAR */}
       <ExploreFilterBar
         exploreLayer={exploreLayer}
-        setExploreLayer={setExploreLayer}
+        setExploreLayer={changeExploreLayer}
         placesCount={placesTotal || places.length}
         destinationsCount={destinations.length}
         savedCount={savedPlaces.length}

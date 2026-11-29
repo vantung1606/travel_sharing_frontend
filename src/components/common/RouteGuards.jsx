@@ -6,11 +6,11 @@ import { getStaffPageTitle, getStaffPresentation } from '../../utils/staffPresen
 
 // Title dictionary mapping routes to descriptive page titles
 export const PAGE_TITLES = {
-  '/': 'Wayfare - Khám phá Câu chuyện Du lịch & AI Planner',
-  '/home': 'Wayfare - Trang chủ & Bảng tin du lịch',
-  '/explore': 'Wayfare - Khám phá Điểm đến & Bản đồ Check-in',
-  '/community': 'Wayfare - Cộng đồng & Chia sẻ Nhật ký Phượt',
-  '/itineraries': 'Wayfare - Lịch trình của tôi',
+  '/': 'Wayfare — Cộng đồng du lịch Việt Nam | Điểm đến & lịch trình',
+  '/home': 'Wayfare — Cộng đồng du lịch Việt Nam | Điểm đến & lịch trình',
+  '/explore': 'Khám phá địa điểm du lịch Việt Nam | Wayfare',
+  '/community': 'Cộng đồng du lịch & nhật ký hành trình | Wayfare',
+  '/itineraries': 'Lịch trình du lịch của tôi | Wayfare',
   '/ai-planner': 'Wayfare - Lập lịch trình thông minh cùng WanderAI',
   '/messages': 'Wayfare - Trò chuyện & Nhóm chuyến đi',
   '/profile': 'Wayfare - Hồ sơ cá nhân người dùng',

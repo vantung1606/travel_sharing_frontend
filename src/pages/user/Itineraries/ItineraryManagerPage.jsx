@@ -15,6 +15,7 @@ export const ItineraryManagerPage = () => {
   usePageSeo({
     title: 'Quản lý & lập lịch trình du lịch từng ngày — Wayfare',
     description: 'Tạo, sao chép và tùy chỉnh lịch trình du lịch chi tiết từng ngày kèm dự toán ngân sách trên Wayfare.',
+    image: '/images/hero/nui-may.jpg',
   });
   const {
     currentUser,
@@ -60,6 +61,22 @@ export const ItineraryManagerPage = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const lastOpenedItineraryIdRef = useRef(null);
+  const itineraryTabs = ['upcoming', 'completed', 'drafts', 'cancelled'];
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (itineraryTabs.includes(tab) && tab !== activeTab) setActiveTab(tab);
+  }, [searchParams, activeTab]);
+
+  const changeItineraryTab = (tab) => {
+    if (!itineraryTabs.includes(tab)) return;
+    setActiveTab(tab);
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set('tab', tab);
+      return next;
+    }, { replace: true });
+  };
 
   const handleOpenItineraryDetail = useCallback((targetItinId) => {
     if (!targetItinId) return;
@@ -506,7 +523,7 @@ export const ItineraryManagerPage = () => {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => changeItineraryTab(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
                     isActive
                       ? 'bg-slate-900 text-white border-slate-900'

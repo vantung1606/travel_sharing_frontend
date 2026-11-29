@@ -1,0 +1,205 @@
+.wf-core-nav-desktop {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .wf-core-nav-desktop {
+    display: flex;
+  }
+}
+
+.wf-core-nav-desktop > a,
+.wf-core-nav-group > summary {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #50483e;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  list-style: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.wf-core-nav-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wf-core-nav-desktop > a:hover,
+.wf-core-nav-group > summary:hover {
+  border-color: #e9dfd2;
+  background: #f7f3ec;
+  color: #1e1a15;
+}
+
+.wf-core-nav-desktop > a.is-active,
+.wf-core-nav-group.is-active > summary {
+  border-color: #ead2c4;
+  background: #fbf2ec;
+  color: #93422a;
+}
+
+.wf-core-nav-group {
+  position: relative;
+}
+
+.wf-core-nav-chevron {
+  color: #84796d;
+  transition: transform 0.16s ease;
+}
+
+.wf-core-nav-group[open] .wf-core-nav-chevron,
+.wf-core-nav-mobile-group[open] .wf-core-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.wf-core-nav-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  width: 280px;
+  padding: 0.45rem;
+  border: 1px solid #e7dfd5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(30, 26, 21, 0.14);
+}
+
+.wf-core-nav-menu-link {
+  display: block;
+  padding: 0.65rem 0.7rem;
+  border-radius: 7px;
+  color: #2e2922;
+  text-decoration: none;
+}
+
+.wf-core-nav-menu-link:hover,
+.wf-core-nav-menu-link.is-active {
+  background: #f8f4ec;
+  color: #93422a;
+}
+
+.wf-core-nav-menu-link > span,
+.wf-core-nav-menu-link > small {
+  display: block;
+}
+
+.wf-core-nav-menu-link > span {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.wf-core-nav-menu-link > small {
+  margin-top: 0.12rem;
+  color: #70665b;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.wf-nav-unread {
+  display: inline-flex;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: #ae3b34;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.wf-core-nav-mobile {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.wf-core-nav-mobile-home,
+.wf-core-nav-mobile-group > summary {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #403a32;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  list-style: none;
+}
+
+.wf-core-nav-mobile-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wf-core-nav-mobile-home:hover,
+.wf-core-nav-mobile-group > summary:hover,
+.wf-core-nav-mobile-home.is-active,
+.wf-core-nav-mobile-group.is-active > summary {
+  border-color: #ead2c4;
+  background: #fbf2ec;
+  color: #93422a;
+}
+
+.wf-core-nav-mobile-group > summary > span:nth-child(2) {
+  flex: 1;
+}
+
+.wf-core-nav-mobile-group .wf-core-nav-chevron {
+  margin-left: auto;
+}
+
+.wf-core-nav-mobile-submenu {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0.35rem 1.15rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid #e4d9ca;
+}
+
+.wf-core-nav-mobile-subitem {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  color: #51493f;
+  font-size: 0.98rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.wf-core-nav-mobile-subitem:hover,
+.wf-core-nav-mobile-subitem.is-active {
+  background: #f7f3ec;
+  color: #93422a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-core-nav-desktop *,
+  .wf-core-nav-mobile * {
+    transition-duration: 0.01ms !important;
+  }
+}

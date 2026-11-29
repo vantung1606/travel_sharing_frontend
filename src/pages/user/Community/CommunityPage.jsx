@@ -30,6 +30,7 @@ const FEED_SCOPES = [
   { id: 'following', label: 'Đang theo dõi', icon: UserCheck },
   { id: 'saved', label: 'Bài viết đã lưu', icon: Bookmark }
 ];
+const VALID_FEED_SCOPES = new Set(FEED_SCOPES.map(scope => scope.id));
 
 const TOPIC_FILTERS = [
   { id: 'Tất cả', label: 'Tất cả', icon: Compass },
@@ -41,22 +42,11 @@ const TOPIC_FILTERS = [
   { id: 'beach', label: 'Biển đảo', icon: Globe }
 ];
 
-const COMMUNITY_STORIES = [
-  { id: 'dalat', location: 'Đà Lạt', tag: 'Đà Lạt', badge: '🌸', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=80' },
-  { id: 'danang', location: 'Đà Nẵng', tag: 'Đà Nẵng', badge: '🌊', image: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=300&q=80' },
-  { id: 'phuquoc', location: 'Phú Quốc', tag: 'Phú Quốc', badge: '🏖️', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80' },
-  { id: 'hagiang', location: 'Hà Giang', tag: 'Hà Giang', badge: '🏍️', image: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=300&q=80' },
-  { id: 'sapa', location: 'Sa Pa', tag: 'Sa Pa', badge: '🌾', image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=300&q=80' },
-  { id: 'ninhbinh', location: 'Ninh Bình', tag: 'Ninh Bình', badge: '🛶', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=80' },
-  { id: 'hoian', location: 'Hội An', tag: 'Hội An', badge: '🏮', image: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=300&q=80' }
-];
-
-
-
 export const CommunityPage = () => {
   usePageSeo({
     title: 'Cộng đồng nhật ký hành trình & review du lịch — Wayfare',
     description: 'Đọc chia sẻ thực tế từ du khách Việt Nam: kinh nghiệm ăn uống, check-in, chi phí và lịch trình cộng đồng.',
+    image: '/images/hero/saigon-sunset.jpg',
   });
   const {
     currentUser,
@@ -141,6 +131,42 @@ export const CommunityPage = () => {
   const postTextareaRef = useRef(null);
   const [postMentionState, setPostMentionState] = useState({ isOpen: false, query: '', cursorIndex: -1 });
   const [taggedUsersInPost, setTaggedUsersInPost] = useState([]);
+
+  const changeFeedScope = (scope) => {
+    if (!VALID_FEED_SCOPES.has(scope)) return;
+    if ((scope === 'following' || scope === 'saved') && !requireAuth(`xem mục "${scope === 'saved' ? 'Bài viết đã lưu' : 'Đang theo dõi'}"`)) return;
+    setFeedScope(scope);
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set('feed', scope);
+      return next;
+    }, { replace: true });
+  };
+
+  useEffect(() => {
+    const requestedFeed = searchParams.get('feed');
+    if (VALID_FEED_SCOPES.has(requestedFeed)) {
+      if ((requestedFeed === 'following' || requestedFeed === 'saved') && !isLoggedIn) {
+        requireAuth(`xem mục "${requestedFeed === 'saved' ? 'Bài viết đã lưu' : 'Đang theo dõi'}"`);
+        setSearchParams(previous => {
+          const next = new URLSearchParams(previous);
+          next.delete('feed');
+          return next;
+        }, { replace: true });
+      } else if (requestedFeed !== feedScope) {
+        setFeedScope(requestedFeed);
+      }
+    }
+
+    if (searchParams.get('compose') === '1') {
+      if (requireAuth('chia sẻ câu chuyện du lịch')) setIsCreateModalOpen(true);
+      setSearchParams(previous => {
+        const next = new URLSearchParams(previous);
+        next.delete('compose');
+        return next;
+      }, { replace: true });
+    }
+  }, [searchParams, isLoggedIn, setSearchParams]);
 
   // User Profile Modal State
   const [selectedUserIdForModal, setSelectedUserIdForModal] = useState(null);
@@ -1594,7 +1620,7 @@ export const CommunityPage = () => {
                     <span className="text-[10px] text-[#6B6154] font-semibold group-hover:text-sky-800">Đang follow</span>
                   </div>
                   <div
-                    onClick={() => setFeedScope(feedScope === 'saved' ? 'all' : 'saved')}
+                    onClick={() => changeFeedScope(feedScope === 'saved' ? 'all' : 'saved')}
                     className="p-1.5 rounded-md bg-white border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors group"
                     title="Bấm để xem bài viết đã lưu"
                   >
@@ -1801,7 +1827,7 @@ export const CommunityPage = () => {
                         requireAuth(`xem mục "${scope.label}"`);
                         return;
                       }
-                      setFeedScope(scope.id);
+                      changeFeedScope(scope.id);
                     }}
                     className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 border-b-2 -mb-px text-xs sm:text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
@@ -1978,7 +2004,7 @@ export const CommunityPage = () => {
                 {(feedScope !== 'all' || topicFilter !== 'Tất cả' || selectedHashtag !== 'all') && (
                   <button
                     onClick={() => {
-                      setFeedScope('all');
+                      changeFeedScope('all');
                       setTopicFilter('Tất cả');
                       setSelectedHashtag('all');
                     }}
