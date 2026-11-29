@@ -4,18 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/wayfare-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wayfare — Khám phá điểm đến, nhật ký hành trình &amp; lịch trình du lịch Việt Nam</title>
-    <meta name="description" content="Wayfare là nền tảng chia sẻ du lịch cộng đồng Việt Nam: tìm kiếm địa điểm bản địa xác thực, đọc nhật ký hành trình thực tế và lưu lịch trình chi tiết từng ngày." />
-    <meta name="keywords" content="du lịch Việt Nam, khám phá địa điểm, lịch trình du lịch, nhật ký hành trình, review quán cafe, Wayfare" />
+    <title>Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế | Địa điểm &amp; lịch trình</title>
+    <meta name="description" content="Khám phá địa điểm du lịch Việt Nam, đọc chia sẻ thực tế từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://travelsharingfrontend-production.up.railway.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="Wayfare" />
-    <meta property="og:title" content="Wayfare — Khám phá điểm đến &amp; lịch trình du lịch Việt Nam" />
-    <meta property="og:description" content="Tìm kiếm tọa độ du lịch bản địa, đọc kinh nghiệm thực tế từ cộng đồng và tạo lịch trình riêng cho chuyến đi của bạn." />
-    <meta property="og:image" content="https://travelsharingfrontend-production.up.railway.app/images/hero/ninh-binh.jpg" />
+    <meta property="og:title" content="Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế" />
+    <meta property="og:description" content="Khám phá địa điểm du lịch Việt Nam, đọc chia sẻ thực tế từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn." />
+    <meta property="og:url" content="https://travelsharingfrontend-production.up.railway.app/" />
+    <meta property="og:image" content="https://travelsharingfrontend-production.up.railway.app/images/login/travel_banner_3.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế" />
+    <meta name="twitter:description" content="Khám phá địa điểm du lịch Việt Nam, đọc chia sẻ thực tế từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn." />
+    <meta name="twitter:image" content="https://travelsharingfrontend-production.up.railway.app/images/login/travel_banner_3.jpg" />
+    <script id="wayfare-home-jsonld" type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebSite","name":"Wayfare","url":"https://travelsharingfrontend-production.up.railway.app/","inLanguage":"vi-VN","potentialAction":{"@type":"SearchAction","target":"https://travelsharingfrontend-production.up.railway.app/explore?keyword={search_term_string}","query-input":"required name=search_term_string"}}
+    </script>
     <!-- Mobile OAuth Redirect Bridge: Chuyển tiếp token từ Google OAuth về ứng dụng Wayfare Mobile -->
     <script>
       (function() {
@@ -57,7 +63,20 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body class="bg-slate-50 text-slate-900 font-sans subpixel-antialiased selection:bg-sky-500 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <main lang="vi">
+          <h1>Du lịch Việt Nam qua trải nghiệm thực tế</h1>
+          <p>Tìm địa điểm, đọc chia sẻ từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn.</p>
+          <nav aria-label="Nội dung du lịch Wayfare">
+            <a href="/explore">Địa điểm du lịch</a>
+            <a href="/community">Chia sẻ cộng đồng</a>
+            <a href="/itineraries">Lịch trình công khai</a>
+          </nav>
+          <img src="/images/login/travel_banner_3.jpg" alt="Vịnh biển xanh giữa những dãy núi đá vôi" width="1400" height="1015" />
+        </main>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

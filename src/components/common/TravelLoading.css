@@ -1,0 +1,95 @@
+.wf-travel-loading {
+  display: grid;
+  min-height: max(50vh, 19rem);
+  place-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  color: #1e1a15;
+  text-align: center;
+}
+
+.wf-travel-loader__scene {
+  position: relative;
+  width: 7.25rem;
+  height: 6.75rem;
+  perspective: 26rem;
+}
+
+.wf-travel-loader__globe {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.875rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 24%, #d6e7c7 0%, #83b69a 24%, #418b7a 57%, #20594f 82%, #163d39 100%);
+  box-shadow: inset -0.55rem -0.35rem 0.8rem rgb(12 47 43 / 28%), 0 0.4rem 1rem rgb(30 26 21 / 14%);
+}
+
+.wf-travel-loader__meridian,
+.wf-travel-loader__latitude {
+  position: absolute;
+  display: block;
+  border: 1px solid rgb(255 255 255 / 50%);
+  pointer-events: none;
+}
+
+.wf-travel-loader__meridian {
+  inset: 0.05rem 0.8rem;
+  border-radius: 50%;
+  transform: rotateY(61deg);
+}
+
+.wf-travel-loader__latitude {
+  inset: 0.95rem -0.1rem auto;
+  height: 1.25rem;
+  border-right-color: transparent;
+  border-left-color: transparent;
+  border-radius: 50%;
+}
+
+.wf-travel-loader__orbit {
+  position: absolute;
+  inset: 0.25rem 0.15rem 0.35rem;
+  border: 1px solid rgb(176 82 47 / 55%);
+  border-radius: 50%;
+  transform: rotateX(68deg) rotateZ(-18deg);
+  transform-style: preserve-3d;
+  animation: wf-travel-orbit 4.2s linear infinite;
+}
+
+.wf-travel-loader__plane {
+  position: absolute;
+  top: -0.55rem;
+  left: calc(50% - 0.65rem);
+  display: grid;
+  width: 1.3rem;
+  height: 1.3rem;
+  place-items: center;
+  border: 1px solid #ead2c4;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #93422a;
+  box-shadow: 0 2px 5px rgb(30 26 21 / 12%);
+}
+
+.wf-travel-loader__label {
+  margin: 0;
+  color: #51483e;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@keyframes wf-travel-orbit {
+  from { transform: rotateX(68deg) rotateZ(-18deg); }
+  to { transform: rotateX(68deg) rotateZ(342deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-travel-loader__orbit {
+    animation: none;
+  }
+}
