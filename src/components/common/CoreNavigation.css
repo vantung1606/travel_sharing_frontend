@@ -14,6 +14,7 @@
 
 .wf-core-nav-desktop > a,
 .wf-core-nav-group > summary {
+  position: relative;
   display: inline-flex;
   min-height: 42px;
   align-items: center;
@@ -30,7 +31,22 @@
   text-decoration: none;
   white-space: nowrap;
   list-style: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.wf-core-nav-desktop > a::after,
+.wf-core-nav-group > summary::after {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.24rem;
+  left: 0.8rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #b0522f;
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.18s ease;
 }
 
 .wf-core-nav-group > summary::-webkit-details-marker {
@@ -38,10 +54,28 @@
 }
 
 .wf-core-nav-desktop > a:hover,
-.wf-core-nav-group > summary:hover {
+.wf-core-nav-group > summary:hover,
+.wf-core-nav-desktop > a:focus-visible,
+.wf-core-nav-group > summary:focus-visible {
   border-color: #e9dfd2;
   background: #f7f3ec;
   color: #1e1a15;
+}
+
+.wf-core-nav-desktop > a:hover::after,
+.wf-core-nav-desktop > a:focus-visible::after,
+.wf-core-nav-desktop > a.is-active::after,
+.wf-core-nav-group > summary:hover::after,
+.wf-core-nav-group > summary:focus-visible::after,
+.wf-core-nav-group.is-active > summary::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .wf-core-nav-desktop > a:hover,
+  .wf-core-nav-group > summary:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .wf-core-nav-desktop > a.is-active,
@@ -78,18 +112,34 @@
   box-shadow: 0 12px 32px rgba(30, 26, 21, 0.14);
 }
 
+.wf-core-nav-group[open] > .wf-core-nav-menu {
+  animation: wf-nav-menu-in 160ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+
+@keyframes wf-nav-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .wf-core-nav-menu-link {
   display: block;
   padding: 0.65rem 0.7rem;
   border-radius: 7px;
   color: #2e2922;
   text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .wf-core-nav-menu-link:hover,
 .wf-core-nav-menu-link.is-active {
   background: #f8f4ec;
   color: #93422a;
+}
+
+@media (hover: hover) {
+  .wf-core-nav-menu-link:hover {
+    transform: translateX(2px);
+  }
 }
 
 .wf-core-nav-menu-link > span,
@@ -201,5 +251,6 @@
   .wf-core-nav-desktop *,
   .wf-core-nav-mobile * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

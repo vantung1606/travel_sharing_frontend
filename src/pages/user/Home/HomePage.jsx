@@ -18,7 +18,7 @@ import { useToast } from '../../../components/common/Toast';
 import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../services/api';
 import './HomePage.css';
 
-const HERO_BG = '/images/hero/ninh-binh.jpg';
+const HERO_BG = '/images/login/travel_banner_3.jpg';
 const CTA_BG = '/images/hero/saigon-sunset.jpg';
 const money = value =>
   new Intl.NumberFormat('vi-VN', {
@@ -300,15 +300,18 @@ export const HomePage = () => {
   return (
     <div className="wf-home">
       {/* =================================================================
-          HERO — ảnh tràn toàn màn hình, nằm dưới navbar trong suốt
+          HERO — ảnh du lịch rõ nét bên phải, nền tối tĩnh bên trái
       ================================================================= */}
       <section className="wf-hero" aria-labelledby="wf-hero-title">
         <div className="wf-hero-media">
           <img
             src={HERO_BG}
-            alt="Núi đá vôi và dòng sông ở Ninh Bình"
+            alt="Vịnh biển xanh giữa những dãy núi đá vôi"
             loading="eager"
             fetchpriority="high"
+            decoding="async"
+            width="1400"
+            height="1015"
           />
         </div>
         <div className="wf-hero-veil" aria-hidden="true" />
@@ -354,7 +357,7 @@ export const HomePage = () => {
           )}
         </div>
 
-        <p className="wf-hero-caption">Ninh Bình, Việt Nam</p>
+        <p className="wf-hero-caption">Một ngày bên vịnh biển</p>
       </section>
 
       {/* =================================================================
