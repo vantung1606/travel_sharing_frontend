@@ -133,6 +133,27 @@ export const HomePage = () => {
   }, [retry, currentUser?.email]);
 
   useEffect(() => {
+    const pendingReveal = document.querySelectorAll('.wf-home .wf-reveal:not(.is-visible)');
+    if (!pendingReveal.length) return undefined;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      pendingReveal.forEach(element => element.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+    pendingReveal.forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [loading, stories.length, places.length, journeys.length]);
+
+  useEffect(() => {
     document.title = 'Du lịch Việt Nam từ chuyện thật | Wayfare';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
@@ -404,16 +425,20 @@ export const HomePage = () => {
       {stories.length > 0 ? (
         <section className="wf-section wf-section-alt" id="home-community" aria-labelledby="wf-stories-title">
           <div className="wf-container">
-            <div className="wf-section-head">
+            <div className="wf-section-head wf-reveal">
               <div>
                 <h2 id="wf-stories-title">Người đi kể chuyện</h2>
                 <p>Bài viết công khai mới nhất từ cộng đồng Wayfare.</p>
               </div>
               <Link to="/community" className="wf-text-link"><span>Mở cộng đồng</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            <div className={`wf-stories ${stories.length === 1 ? 'is-single' : ''}`}>
-              {stories.map(story => (
-                <article key={story.id} className="wf-story">
+            <div className={`wf-stories ${stories.length === 1 ? 'is-single' : ''} ${stories.length >= 3 ? 'has-featured' : ''}`}>
+              {stories.map((story, index) => (
+                <article
+                  key={story.id}
+                  className={`wf-story wf-reveal ${index === 0 && stories.length >= 3 ? 'wf-story-featured' : ''}`}
+                  style={{ '--wf-reveal-delay': `${Math.min(index, 3) * 75}ms` }}
+                >
                   <Link to={`/community?post=${story.id}`} className="wf-story-media">
                     <Photo src={postImage(story)} alt={story.title || story.authorName || 'Bài viết du lịch'} />
                   </Link>
@@ -436,7 +461,7 @@ export const HomePage = () => {
         </section>
       ) : (
         <section className="wf-section wf-section-alt" id="home-community" aria-labelledby="wf-stories-title">
-          <div className="wf-container wf-home-community-empty">
+          <div className="wf-container wf-home-community-empty wf-reveal">
             <div>
               <h2 id="wf-stories-title">Câu chuyện của chuyến đi tiếp theo đang chờ bạn.</h2>
               <p>Khám phá chia sẻ mới nhất từ cộng đồng, hoặc đăng nhập để kể về hành trình của mình.</p>
@@ -451,7 +476,7 @@ export const HomePage = () => {
       ================================================================= */}
       <section className="wf-section" id="home-explore" aria-labelledby="wf-places-title">
         <div className="wf-container">
-          <div className="wf-section-head">
+            <div className="wf-section-head wf-reveal">
             <div>
               <h2 id="wf-places-title">Điểm đến</h2>
               <p>Địa điểm đang hoạt động trên Wayfare, kèm thông tin và đánh giá hiện có.</p>
@@ -479,12 +504,13 @@ export const HomePage = () => {
           )}
 
           {visiblePlaces.length ? (
-            <div className="wf-places">
-              {visiblePlaces.map((place, index) => (
+            <div className={`wf-places ${visiblePlaces.length >= 3 ? 'has-mosaic' : ''}`}>
+              {visiblePlaces.slice(0, 3).map((place, index) => (
                 <Link
                   key={place.id}
                   to={`/places/${place.id}`}
-                  className="wf-place"
+                  className={`wf-place wf-reveal ${index === 0 && visiblePlaces.length >= 3 ? 'wf-place-featured' : ''}`}
+                  style={{ '--wf-reveal-delay': `${index * 75}ms` }}
                 >
                   <Photo src={placeImage(place)} alt={`${place.name}${place.city ? `, ${place.city}` : ''}`} />
                   <span className="wf-place-veil" aria-hidden="true" />
@@ -523,7 +549,7 @@ export const HomePage = () => {
       {journeys.length > 0 && (
         <section className="wf-section" id="home-itineraries" aria-labelledby="wf-trips-title">
           <div className="wf-container wf-trips-layout">
-            <div className="wf-trips-intro">
+            <div className="wf-trips-intro wf-reveal">
               <h2 id="wf-trips-title">Lịch trình có sẵn</h2>
               <p>Sao chép một lịch trình, đổi ngày và thêm bớt điểm dừng theo ý bạn.</p>
               <Link to="/itineraries" className="wf-text-link">
@@ -533,8 +559,8 @@ export const HomePage = () => {
             </div>
 
             <div className="wf-trips">
-              {journeys.map(journey => (
-                <article key={journey.id} className="wf-trip">
+              {journeys.map((journey, index) => (
+                <article key={journey.id} className="wf-trip wf-reveal" style={{ '--wf-reveal-delay': `${Math.min(index, 3) * 75}ms` }}>
                   <Link to={`/itineraries?id=${journey.id}`} className="wf-trip-thumb">
                     <Photo src={journey.coverImageUrl} alt={journey.title} />
                   </Link>
@@ -575,7 +601,7 @@ export const HomePage = () => {
       {/* =================================================================
           CTA CUỐI TRANG
       ================================================================= */}
-      <section className="wf-cta" aria-labelledby="wf-cta-title">
+      <section className="wf-cta wf-reveal" aria-labelledby="wf-cta-title">
         <div className="wf-container wf-cta-inner">
           <h2 id="wf-cta-title">Bạn sẽ kể gì sau chuyến đi?</h2>
           <div className="wf-cta-actions">

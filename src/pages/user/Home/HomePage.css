@@ -427,6 +427,11 @@
   gap: 1rem;
 }
 
+.wf-places.has-mosaic {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(12rem, 1fr));
+}
+
 .wf-place {
   position: relative;
   display: block;
@@ -436,6 +441,12 @@
   background: var(--wf-paper-deep);
   text-decoration: none;
   isolation: isolate;
+}
+
+.wf-places.has-mosaic .wf-place-featured {
+  grid-row: 1 / 3;
+  aspect-ratio: auto;
+  min-height: 26rem;
 }
 
 .wf-place img,
@@ -507,6 +518,19 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
+@media (max-width: 759px) {
+  .wf-places.has-mosaic {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .wf-places.has-mosaic .wf-place-featured {
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+  }
+}
+
 /* Every destination uses the same restrained card layout. */
 
 /* ==========================================================================
@@ -525,6 +549,11 @@
   margin-inline: auto;
 }
 
+.wf-stories.has-featured {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  grid-template-rows: repeat(2, minmax(11rem, 1fr));
+}
+
 .wf-story {
   display: flex;
   flex-direction: column;
@@ -539,6 +568,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+.wf-stories.has-featured .wf-story-featured {
+  grid-row: 1 / 3;
+}
+
+.wf-stories.has-featured .wf-story-featured .wf-story-media {
+  flex: 1;
+  min-height: 18rem;
+  aspect-ratio: auto;
 }
 
 .wf-story-media {
@@ -572,6 +611,23 @@
   .wf-stories.is-single .wf-story-meta {
     grid-column: 2;
     align-self: start;
+  }
+}
+
+@media (max-width: 759px) {
+  .wf-stories.has-featured {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .wf-stories.has-featured .wf-story-featured {
+    grid-row: auto;
+  }
+
+  .wf-stories.has-featured .wf-story-featured .wf-story-media {
+    flex: initial;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -1345,4 +1401,27 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Scroll reveal: only opacity and transform animate, once per visible block. */
+.wf-reveal {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    opacity 420ms ease var(--wf-reveal-delay, 0ms),
+    transform 420ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--wf-reveal-delay, 0ms);
+}
+
+.wf-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-reveal,
+  .wf-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
