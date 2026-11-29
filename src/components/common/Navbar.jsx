@@ -31,8 +31,8 @@ export const Navbar = () => {
     };
   }, []);
 
-  // When on homepage and NOT scrolled, navbar is transparent over the dark photo hero:
-  const isDarkHero = isHomePage && !isScrolled;
+  // Home uses the light editorial canvas; keep the brand and navigation crisp over it.
+  const isDarkHero = false;
 
   const {
     portalMode,

@@ -19,7 +19,12 @@ import { useToast } from '../../../components/common/Toast';
 import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../services/api';
 import './HomePage.css';
 
-const HERO_IMAGE = '/images/hero/ninh-binh.jpg';
+const HERO_PHOTO_FALLBACKS = [
+  { city: 'Ninh Bình', name: 'Dòng sông qua núi đá', image: '/images/hero/ninh-binh.jpg' },
+  { city: 'Đà Nẵng', name: 'Cầu Vàng giữa mây', image: '/images/login/travel_banner_2.jpg' },
+  { city: 'Miền cao', name: 'Đường qua biển mây', image: '/images/hero/nui-may.jpg' },
+  { city: 'Sài Gòn', name: 'Một chiều bên sông', image: '/images/hero/saigon-sunset.jpg' },
+];
 
 const money = value =>
   new Intl.NumberFormat('vi-VN', {
@@ -263,131 +268,80 @@ export const HomePage = () => {
     navigate(q ? `/explore?keyword=${encodeURIComponent(q)}` : '/explore');
   };
 
-  const heroSpot = places[0];
-  const secondarySpot = places[1];
   const leadStory = stories[0];
   const sideStories = stories.slice(1);
   const leadJourney = journeys[0];
   const restJourneys = journeys.slice(1);
   const quickDestinations = [...new Set(places.map(place => place.city).filter(Boolean))].slice(0, 5);
+  const heroPhotos = (() => {
+    const selected = [];
+    const seenImages = new Set();
+    for (const place of places) {
+      const image = placeImage(place);
+      if (!image || seenImages.has(image)) continue;
+      seenImages.add(image);
+      selected.push({
+        city: place.city || 'Việt Nam',
+        name: place.name,
+        image,
+        rating: Number(place.averageRating) > 0 ? Number(place.averageRating).toFixed(1) : null,
+        to: `/places/${place.id}`,
+      });
+      if (selected.length === 4) break;
+    }
+    for (const place of HERO_PHOTO_FALLBACKS) {
+      if (selected.length === 4) break;
+      if (seenImages.has(place.image)) continue;
+      seenImages.add(place.image);
+      selected.push({ ...place, to: `/explore?keyword=${encodeURIComponent(place.city)}` });
+    }
+    return selected;
+  })();
 
   return (
     <div className="home-shell">
-      {/* FULL-BLEED DARK ATMOSPHERIC HERO (Ensures crisp Navbar contrast) */}
-      <section className="home-hero" aria-label="Khám phá Việt Nam cùng Wayfare">
-        <div className="home-hero-backdrop">
-          <img
-            src={HERO_IMAGE}
-            alt="Thuyền trên dòng nước giữa núi đá vôi ở Ninh Bình"
-            className="home-hero-bg-img"
-            loading="eager"
-            fetchpriority="high"
-          />
-          <div className="home-hero-scrim" aria-hidden="true" />
-        </div>
-
+      {/* LIGHT EDITORIAL HERO WITH A CLEAR FOUR-PHOTO DESTINATION GRID */}
+      <section className="home-hero" aria-label="Khám phá điểm đến cùng Wayfare">
         <div className="home-container home-hero-inner">
           <motion.div
             className="home-hero-left"
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 0.61, 0.36, 1] }}
+            transition={{ duration: 0.56, ease: [0.22, 0.61, 0.36, 1] }}
           >
-            <p className="home-hero-kicker">
-              <Compass size={16} aria-hidden="true" />
-              <span>Cẩm nang du lịch cộng đồng Việt Nam</span>
-            </p>
-            <h1>Đi xa một chút.<br />Nhớ lâu một đời.</h1>
-            <p className="home-hero-lead">
-              Tìm một nơi đáng đến, nghe chuyện từ người đã đi, rồi gom những điều mình thích thành hành trình riêng.
-            </p>
-
-            {/* Glassmorphic Discovery Search Bar */}
+            <p className="home-hero-kicker"><span className="home-hero-kicker-line" />ĐI THEO CÁCH CỦA BẠN</p>
+            <h1>Việt Nam,<br /><em>qua mắt bạn.</em></h1>
+            <p className="home-hero-lead">Tìm một nơi đáng đến. Nghe người đã đi. Lên đường theo nhịp riêng.</p>
             <form className="home-hero-search" onSubmit={handleSearch} role="search">
               <div className="home-hero-search-input">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  placeholder="Tên địa điểm hoặc tỉnh thành bạn muốn đến"
-                  aria-label="Tìm địa điểm muốn đến"
-                />
+                <Search size={19} aria-hidden="true" />
+                <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Bạn muốn đến đâu?" aria-label="Tìm địa điểm muốn đến" />
               </div>
-              <button type="submit" className="home-btn-primary">
-                <span>Khám phá</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
+              <button type="submit" className="home-btn-primary"><span>Tìm điểm đến</span><ArrowRight size={18} aria-hidden="true" /></button>
             </form>
-
-            {/* Quick destination pills */}
-            {quickDestinations.length > 0 && <div className="home-hero-tags" aria-label="Điểm đến đang có trên Wayfare">
-              <span className="home-hero-tags-label">Đang được khám phá</span>
-              {quickDestinations.map(city => (
-                <button
-                  key={city}
-                  type="button"
-                  className="home-hero-tag"
-                  onClick={() => navigate(`/explore?keyword=${encodeURIComponent(city)}`)}
-                >
-                  {city}
-                </button>
-              ))}
+            {quickDestinations.length > 0 && <div className="home-hero-tags" aria-label="Tỉnh thành trong địa điểm cộng đồng">
+              <MapPin size={15} aria-hidden="true" />
+              {quickDestinations.slice(0, 3).map(city => <button key={city} type="button" className="home-hero-tag" onClick={() => navigate(`/explore?keyword=${encodeURIComponent(city)}`)}>{city}</button>)}
             </div>}
           </motion.div>
 
-          {/* Right: Editorial Layered Photo Cards */}
           <motion.div
-            className="home-hero-right"
-            initial={reduceMotion ? false : { opacity: 0, y: 26, scale: 0.985 }}
-            animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.86, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }}
+            className="home-hero-gallery"
+            aria-label="Bốn khung cảnh du lịch Việt Nam"
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.66, delay: 0.08, ease: [0.22, 0.61, 0.36, 1] }}
           >
-            {heroSpot ? (
-              <Link to={`/places/${heroSpot.id}`} className="home-hero-feature-card">
-                <Photo src={placeImage(heroSpot)} alt={heroSpot.name} eager />
-                <div className="home-hero-feature-overlay">
-                  <div className="home-hero-feature-top">
-                    <span className="home-pill-glass">
-                      <MapPin size={13} aria-hidden="true" />
-                      {heroSpot.city || 'Việt Nam'}
-                    </span>
-                    {Number(heroSpot.averageRating) > 0 && (
-                      <span className="home-pill-rating">
-                        <Star size={13} fill="currentColor" aria-hidden="true" />
-                        {Number(heroSpot.averageRating).toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="home-hero-feature-bottom">
-                    <span>Điểm đến nổi bật</span>
-                    <strong>{heroSpot.name}</strong>
-                  </div>
-                </div>
+            {heroPhotos.map((photo, index) => (
+              <Link to={photo.to} key={`${photo.image}-${index}`} className={`home-hero-gallery-card home-hero-gallery-card-${index + 1}`}>
+                <Photo src={photo.image} alt={`${photo.name}, ${photo.city}`} eager={index === 0} />
+                <span className="home-hero-gallery-caption"><span>{photo.city}</span><strong>{photo.name}</strong></span>
+                {photo.rating && <span className="home-hero-gallery-rating"><Star size={13} fill="currentColor" aria-hidden="true" />{photo.rating}</span>}
               </Link>
-            ) : (
-              <div className="home-hero-feature-card is-static">
-                <Photo src={HERO_IMAGE} alt="Việt Nam" eager />
-              </div>
-            )}
-
-            {secondarySpot && (
-              <Link to={`/places/${secondarySpot.id}`} className="home-hero-floating-card">
-                <div className="home-hero-floating-thumb">
-                  <Photo src={placeImage(secondarySpot)} alt={secondarySpot.name} eager />
-                </div>
-                <div className="home-hero-floating-meta">
-                  <span>{secondarySpot.city || 'Điểm dừng chân'}</span>
-                  <strong>{secondarySpot.name}</strong>
-                </div>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            )}
+            ))}
+            <span className="home-hero-gallery-mark" aria-hidden="true">01—04 <span>VIỆT NAM</span></span>
           </motion.div>
         </div>
-        <a className="home-scroll-cue" href="#home-destinations" aria-label="Cuộn tới các điểm đến">
-          <span>CUỘN XUỐNG ĐỂ BẮT ĐẦU</span><span className="home-scroll-cue-line" aria-hidden="true" />
-        </a>
       </section>
 
       {/* SECTION 01: BENTO GRID DESTINATIONS */}
