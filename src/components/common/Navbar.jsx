@@ -34,6 +34,13 @@ export const Navbar = () => {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const profileDropdownRef = useRef(null);
 
+  const goToHome = () => {
+    setPortalMode('user');
+    setUserTab('home');
+    setIsMobileMenuOpen(false);
+    navigate('/');
+  };
+
   // RBAC checks for Navbar
   const userRoles = Array.isArray(currentUser?.roles) ? currentUser.roles : [];
   const isAdmin = isLoggedIn && userRoles.includes('ROLE_ADMIN');
@@ -65,10 +72,12 @@ export const Navbar = () => {
             <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
               {/* Brand and primary pages share the left side of the header. */}
               <div className="flex shrink-0 items-center">
-                <div
-                  onClick={() => { setPortalMode('user'); setUserTab('home'); }}
-                  className="flex items-center cursor-pointer group py-1"
+                <button
+                  type="button"
+                  onClick={goToHome}
+                  className="flex cursor-pointer items-center border-0 bg-transparent p-0 group py-1"
                   title="Wayfare - Trang chủ"
+                  aria-label="Wayfare - Trang chủ"
                 >
                   <img
                     src={isDarkHero ? (branding?.logoWhiteUrl || '/wayfare-logo-white.png') : (branding?.logoUrl || '/wayfare-logo.png')}
@@ -76,7 +85,7 @@ export const Navbar = () => {
                     onError={(e) => { e.currentTarget.src = isDarkHero ? '/wayfare-logo-white.png' : '/wayfare-logo.png'; }}
                     className="h-9 sm:h-10 w-auto object-contain transition-all duration-300 group-drop-shadow-sm"
                   />
-                </div>
+                </button>
               </div>
 
               {portalMode === 'user' && (
@@ -295,9 +304,11 @@ export const Navbar = () => {
             <div className="space-y-6">
               
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <div
-                  onClick={() => { setPortalMode('user'); setUserTab('home'); setIsMobileMenuOpen(false); }}
-                  className="cursor-pointer"
+                <button
+                  type="button"
+                  onClick={goToHome}
+                  className="cursor-pointer border-0 bg-transparent p-0 text-left"
+                  aria-label="Wayfare - Trang chủ"
                 >
                   <img
                     src={branding?.logoUrl || "/wayfare-logo.png"}
@@ -308,7 +319,7 @@ export const Navbar = () => {
                   <span className="block text-[9px] uppercase tracking-wider font-semibold text-slate-400 mt-1">
                     Điều hướng hệ thống
                   </span>
-                </div>
+                </button>
 
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}

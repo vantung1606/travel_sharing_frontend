@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, SlidersHorizontal, List, Grid, Map as MapIcon, Store, Compass, RotateCcw, Heart, Send } from 'lucide-react';
+import { Search, X, SlidersHorizontal, RotateCcw } from 'lucide-react';
 
 export const ExploreFilterBar = ({
   exploreLayer = 'spots',
@@ -36,7 +36,6 @@ export const ExploreFilterBar = ({
                 : 'border-transparent text-ink-400 hover:text-ink-800'
             }`}
           >
-            <Store className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Tọa độ bản địa</span>
             <span className="inline sm:hidden">Tọa độ</span>
             <span className={`text-sm font-semibold ${exploreLayer === 'spots' ? 'text-clay-500' : 'text-ink-300'}`}>
@@ -55,7 +54,6 @@ export const ExploreFilterBar = ({
                 : 'border-transparent text-ink-400 hover:text-ink-800'
             }`}
           >
-            <Compass className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Cẩm nang tỉnh thành</span>
             <span className="inline sm:hidden">Tỉnh thành</span>
             <span className={`text-sm font-semibold ${exploreLayer === 'destinations' ? 'text-clay-500' : 'text-ink-300'}`}>
@@ -74,7 +72,6 @@ export const ExploreFilterBar = ({
                 : 'border-transparent text-ink-400 hover:text-ink-800'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 shrink-0 ${exploreLayer === 'saved' ? 'fill-current text-clay-600' : 'text-clay-500'}`} />
             <span className="hidden sm:inline">Địa điểm đã lưu</span>
             <span className="inline sm:hidden">Đã lưu</span>
             <span className={`text-sm font-semibold ${exploreLayer === 'saved' ? 'text-clay-500' : 'text-ink-300'}`}>
@@ -94,7 +91,6 @@ export const ExploreFilterBar = ({
                   : 'border-transparent text-ink-400 hover:text-ink-800'
               }`}
             >
-              <Send className={`w-3.5 h-3.5 shrink-0 ${exploreLayer === 'submitted' ? 'text-clay-600' : 'text-ink-400'}`} />
               <span className="hidden sm:inline">Đề xuất của tôi</span>
               <span className="inline sm:hidden">Đề xuất</span>
               <span className={`text-sm font-semibold ${exploreLayer === 'submitted' ? 'text-clay-500' : 'text-ink-300'}`}>
@@ -115,8 +111,7 @@ export const ExploreFilterBar = ({
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <List className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Chia đôi</span>
+            <span>Chia đôi</span>
           </button>
           <button
             onClick={() => setViewMode('grid')}
@@ -127,8 +122,7 @@ export const ExploreFilterBar = ({
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Grid className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Lưới card</span>
+            <span>Lưới</span>
           </button>
           <button
             onClick={() => setViewMode('map')}
@@ -139,8 +133,7 @@ export const ExploreFilterBar = ({
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <MapIcon className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Bản đồ</span>
+            <span>Bản đồ</span>
           </button>
         </div>
       </div>
@@ -189,8 +182,7 @@ export const ExploreFilterBar = ({
                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-clay-600" />
-            <span className="hidden sm:inline">Bộ lọc</span>
+            <span>Bộ lọc</span>
             {activeFilterCount > 0 && (
               <span className="min-w-4 h-4 px-1 rounded bg-clay-600 text-white text-sm font-black flex items-center justify-center">
                 {activeFilterCount}

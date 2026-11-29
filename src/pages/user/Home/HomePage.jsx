@@ -134,12 +134,12 @@ export const HomePage = () => {
   }, [retry, currentUser?.email]);
 
   useEffect(() => {
-    document.title = 'Wayfare — Du lịch Việt Nam qua trải nghiệm thực tế | Địa điểm & lịch trình';
+    document.title = 'Du lịch Việt Nam từ chuyện thật | Wayfare';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Khám phá địa điểm du lịch Việt Nam, đọc chia sẻ thực tế từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn.'
+        'Tìm điểm đến du lịch Việt Nam, nghe trải nghiệm từ người đã đi và tham khảo lịch trình thực tế do cộng đồng chia sẻ.'
       );
     }
 
@@ -305,9 +305,9 @@ export const HomePage = () => {
           <div className="wf-hero-content">
             <div className="wf-hero-copy">
               <p className="wf-hero-kicker">WAYFARE · CỘNG ĐỒNG DU LỊCH VIỆT NAM</p>
-              <h1 id="wf-hero-title">Du lịch Việt Nam qua trải nghiệm thực tế.</h1>
+              <h1 id="wf-hero-title">Du lịch Việt Nam bắt đầu từ chuyện thật.</h1>
               <p>
-                Tìm địa điểm, đọc chia sẻ từ cộng đồng và tham khảo lịch trình công khai cho chuyến đi của bạn.
+                Tìm nơi đáng đến, nghe người đã đi kể lại, rồi chọn hành trình vừa với bạn.
               </p>
 
               <nav className="wf-hero-links" aria-label="Lối vào các nội dung du lịch">

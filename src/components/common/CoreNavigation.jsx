@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, CalendarDays, ChevronDown, Home, MapPin, MessageSquare } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronDown, MapPin, MessageSquare } from 'lucide-react';
 
 const groups = [
   {
@@ -41,7 +41,6 @@ const groups = [
 ];
 
 function routeActive(pathname, groupId) {
-  if (groupId === 'home') return pathname === '/' || pathname === '/home';
   if (groupId === 'explore') return pathname.startsWith('/explore') || pathname.startsWith('/places/');
   return pathname.startsWith(`/${groupId}`);
 }
@@ -74,9 +73,6 @@ export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMess
   if (mobile) {
     return (
       <nav className="wf-core-nav-mobile" aria-label="Điều hướng chính">
-        <CoreNavigationLink to="/" onSelect={onSelect} className="wf-core-nav-mobile-home">
-          <Home size={19} aria-hidden="true" /><span>Trang chủ</span>
-        </CoreNavigationLink>
         {groups.map(group => {
           const Icon = group.icon;
           const active = routeActive(pathname, group.id);
@@ -109,9 +105,6 @@ export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMess
 
   return (
     <nav className="wf-core-nav-desktop" aria-label="Điều hướng chính">
-      <CoreNavigationLink to="/" className="wf-core-nav-home">
-        <Home size={16} aria-hidden="true" /><span>Trang chủ</span>
-      </CoreNavigationLink>
       {groups.map(group => {
         const Icon = group.icon;
         const active = routeActive(pathname, group.id);
