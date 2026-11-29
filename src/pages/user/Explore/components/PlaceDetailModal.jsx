@@ -38,7 +38,10 @@ export const PlaceDetailModal = ({
   onOpenGoogleMaps = () => {},
   onCopyGPS = () => {},
   onAddToTrip = () => {},
-  onPlanWithAI = () => {}
+  onPlanWithAI = () => {},
+  canDelete = false,
+  isDeleting = false,
+  onDeletePlace = null
 }) => {
   const [liveWeather, setLiveWeather] = useState(null);
   const [isWeatherLoading, setIsWeatherLoading] = useState(false);
@@ -181,21 +184,36 @@ export const PlaceDetailModal = ({
           />
           <div className="absolute inset-0 bg-ink-900/45" />
           
-          {/* Report Place Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setReportTargetType('PLACE');
-              setReportTargetId(Number(item.rawId || item.id));
-              setReportTargetTitle(item.name);
-              setIsReportModalOpen(true);
-            }}
-            className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-black/50 hover:bg-rose-900/80 text-white flex items-center gap-1.5 transition-colors cursor-pointer text-sm font-bold border border-white/20 z-10 backdrop-blur-xs"
-            title="Báo cáo vi phạm địa điểm này"
-          >
-            <Flag className="w-3.5 h-3.5 text-rose-400" />
-            <span>Báo cáo vi phạm</span>
-          </button>
+          {/* Top-left actions: Report & Owner Delete */}
+          <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+            <button
+              type="button"
+              onClick={() => {
+                setReportTargetType('PLACE');
+                setReportTargetId(Number(item.rawId || item.id));
+                setReportTargetTitle(item.name);
+                setIsReportModalOpen(true);
+              }}
+              className="px-3 py-1.5 rounded-full bg-black/50 hover:bg-rose-900/80 text-white flex items-center gap-1.5 transition-colors cursor-pointer text-sm font-bold border border-white/20 backdrop-blur-xs"
+              title="Báo cáo vi phạm địa điểm này"
+            >
+              <Flag className="w-3.5 h-3.5 text-rose-400" />
+              <span>Báo cáo vi phạm</span>
+            </button>
+
+            {canDelete && onDeletePlace && (
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => onDeletePlace(item)}
+                className="px-3 py-1.5 rounded-full bg-rose-600/90 hover:bg-rose-700 disabled:opacity-60 text-white flex items-center gap-1.5 transition-colors cursor-pointer text-sm font-bold border border-rose-300/30 backdrop-blur-xs"
+                title="Xóa địa điểm này khỏi hệ thống"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeleting ? 'Đang xóa...' : 'Xóa địa điểm'}</span>
+              </button>
+            )}
+          </div>
 
           {/* Close Button */}
           <button

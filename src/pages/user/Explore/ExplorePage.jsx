@@ -7,7 +7,7 @@ import { reviewApi, itineraryApi, placeApi } from '../../../services/api';
 import { resolvePlaceImage, fixImageUrl, pickFallbackImage } from '../../../utils/placeImages';
 import { mapApiSpot } from '../../../utils/placeMap';
 import { fetchLiveWeatherBatch } from '../../../utils/weatherUtils';
-import { Compass, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Compass, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react';
 
 // Subcomponents
 import { ExploreHeader } from './components/ExploreHeader';
@@ -64,6 +64,7 @@ export const ExplorePage = () => {
   const {
     destinations = [],
     places = [],
+    setPlaces = () => {},
     placesTotal = 0,
     hasMorePlaces = false,
     loadMorePlaces = () => {},
@@ -80,10 +81,10 @@ export const ExplorePage = () => {
   } = useApp();
   const toast = useToast();
 
-  // 1. Primary Discovery Layer: 'spots' (Tọa độ & Cơ sở bản địa) | 'destinations' (Cẩm nang Tỉnh thành)
+  // 1. Primary Discovery Layer: 'spots' | 'destinations' | 'saved' | 'submitted'
   const [exploreLayer, setExploreLayer] = useState(() => {
     const layer = new URLSearchParams(window.location.search).get('layer');
-    return ['saved', 'destinations'].includes(layer) ? layer : 'spots';
+    return ['saved', 'destinations', 'submitted'].includes(layer) ? layer : 'spots';
   });
 
   // 2. View Mode: 'grid' (Mặc định: Lưới trực quan) | 'split' (Chia đôi) | 'map' (Toàn bản đồ)
@@ -147,8 +148,28 @@ export const ExplorePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const lastOpenedPlaceIdRef = useRef(null);
 
+  // 5.1 Địa điểm do chính người dùng đã đăng / đề xuất
+  const [myPlaces, setMyPlaces] = useState([]);
+  const [deleteTargetPlace, setDeleteTargetPlace] = useState(null);
+  const [deletingPlaceId, setDeletingPlaceId] = useState(null);
+
+  useEffect(() => {
+    if (!currentUser?.email) {
+      setMyPlaces([]);
+      return undefined;
+    }
+    let alive = true;
+    placeApi.getMyPlaces(currentUser.email).then(data => {
+      if (!alive) return;
+      setMyPlaces(Array.isArray(data) ? data : []);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [currentUser?.email]);
+
   const changeExploreLayer = (layer) => {
-    if (!['spots', 'destinations', 'saved'].includes(layer)) return;
+    if (!['spots', 'destinations', 'saved', 'submitted'].includes(layer)) return;
     setExploreLayer(layer);
     setSelectedCategory('Tất cả');
     setSearchParams(previous => {
@@ -599,6 +620,9 @@ export const ExplorePage = () => {
       };
 
       const created = await addNewPlace(payload);
+      if (created?.id) {
+        setMyPlaces(prev => [created, ...prev.filter(p => p.id !== created.id)]);
+      }
       if (created.status === 'ACTIVE') {
         toast.success(`🎉 Tuyệt vời! Địa điểm "${created.name}" đã được AI thẩm định thành công và hiển thị ngay trên hệ thống!`);
       } else {
@@ -641,6 +665,14 @@ export const ExplorePage = () => {
       }));
     }
 
+    // User Submitted Places
+    if (exploreLayer === 'submitted') {
+      return (myPlaces || []).map(p => ({
+        ...mapApiSpot(p),
+        region: getRegionByCity(p.city),
+      })).filter(Boolean);
+    }
+
     // Destinations
     return (destinations || []).map((d, index) => ({
       ...d,
@@ -656,7 +688,43 @@ export const ExplorePage = () => {
       reviewsCount: d.reviewCount || d.reviewsCount || 0,
       amenities: d.specialties || (typeof d.amenities === 'string' ? d.amenities.split(',').map(s => s.trim()) : d.amenities) || []
     }));
-  }, [exploreLayer, places, destinations, savedPlaces, remotePool]);
+  }, [exploreLayer, places, destinations, savedPlaces, myPlaces, remotePool]);
+
+  const canDeleteSpot = useCallback((item) => {
+    if (!item || !currentUser?.email) return false;
+    if (currentUser?.role === 'ROLE_ADMIN') return true;
+    if (exploreLayer === 'submitted') return true;
+    if (item.ownerId != null && currentUser?.id != null) {
+      return Number(item.ownerId) === Number(currentUser.id);
+    }
+    return false;
+  }, [currentUser?.email, currentUser?.id, currentUser?.role, exploreLayer]);
+
+  const handleConfirmDeletePlace = async () => {
+    if (!deleteTargetPlace) return;
+    const rawId = Number(deleteTargetPlace.rawId || deleteTargetPlace.id);
+    if (!rawId || Number.isNaN(rawId)) return;
+
+    setDeletingPlaceId(rawId);
+    try {
+      await placeApi.deletePlace(rawId, currentUser?.email);
+      setMyPlaces(prev => prev.filter(p => Number(p.id) !== rawId));
+      setPlaces(prev => prev.filter(p => Number(p.id) !== rawId));
+      setRemotePool(prev => (Array.isArray(prev) ? prev.filter(p => Number(p.id) !== rawId) : prev));
+      if (detailModalItem && Number(detailModalItem.rawId || detailModalItem.id) === rawId) {
+        setDetailModalItem(null);
+      }
+      if (activeItem && Number(activeItem.rawId || activeItem.id) === rawId) {
+        setActiveItem(null);
+      }
+      toast.success(`Đã xóa địa điểm "${deleteTargetPlace.name}" khỏi hệ thống.`);
+      setDeleteTargetPlace(null);
+    } catch (err) {
+      toast.error('Không thể xóa địa điểm: ' + (err?.message || 'Lỗi máy chủ'));
+    } finally {
+      setDeletingPlaceId(null);
+    }
+  };
 
   // Thống kê THẬT từ dữ liệu đang có (places đã lưu + pool truy vấn server)
   const provincesCount = useMemo(
@@ -932,6 +1000,8 @@ export const ExplorePage = () => {
         placesCount={placesTotal || places.length}
         destinationsCount={destinations.length}
         savedCount={savedPlaces.length}
+        submittedCount={myPlaces.length}
+        isAuthenticated={Boolean(currentUser?.email)}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         categories={currentCategories}
@@ -948,7 +1018,13 @@ export const ExplorePage = () => {
       <div className="flex items-center justify-between gap-3 text-sm text-ink-400 font-medium px-0.5">
         <span>
           <strong className="text-ink-800 font-bold">{filteredItems.length}</strong>{' '}
-          {exploreLayer === 'spots' ? 'địa điểm du lịch' : 'tỉnh thành & điểm đến'}
+          {exploreLayer === 'spots'
+            ? 'địa điểm du lịch'
+            : exploreLayer === 'saved'
+              ? 'địa điểm đã lưu'
+              : exploreLayer === 'submitted'
+                ? 'địa điểm bạn đã đề xuất'
+                : 'tỉnh thành & điểm đến'}
           {searchQuery && ` cho từ khóa "${searchQuery}"`}
           {selectedRegion !== 'Tất cả' && ` tại ${selectedRegion}`}
         </span>
@@ -1046,9 +1122,13 @@ export const ExplorePage = () => {
                           isActive={activeItem?.id === item.id}
                           isSaved={isPlaceSaved(item.id)}
                           liveWeather={weatherByPoint[`${Number(item.latitude).toFixed(2)},${Number(item.longitude).toFixed(2)}`]}
+                          showStatus={exploreLayer === 'submitted'}
+                          canDelete={canDeleteSpot(item)}
+                          isDeleting={deletingPlaceId === Number(item.rawId || item.id)}
                           onSelect={setActiveItem}
                           onToggleSave={handleToggleSave}
                           onOpenDetail={setDetailModalItem}
+                          onDeletePlace={(place) => setDeleteTargetPlace(place)}
                           onAddToTrip={(place) => {
                             setActiveItem(place);
                             setIsAddToTripModalOpen(true);
@@ -1116,9 +1196,13 @@ export const ExplorePage = () => {
                         isActive={activeItem?.id === item.id}
                         isSaved={isPlaceSaved(item.id)}
                         liveWeather={weatherByPoint[`${Number(item.latitude).toFixed(2)},${Number(item.longitude).toFixed(2)}`]}
+                        showStatus={exploreLayer === 'submitted'}
+                        canDelete={canDeleteSpot(item)}
+                        isDeleting={deletingPlaceId === Number(item.rawId || item.id)}
                         onSelect={setActiveItem}
                         onToggleSave={handleToggleSave}
                         onOpenDetail={setDetailModalItem}
+                        onDeletePlace={(place) => setDeleteTargetPlace(place)}
                         onAddToTrip={(place) => {
                           setActiveItem(place);
                           setIsAddToTripModalOpen(true);
@@ -1203,6 +1287,9 @@ export const ExplorePage = () => {
             handlePlanWithAI(place, e);
             setDetailModalItem(null);
           }}
+          canDelete={canDeleteSpot(detailModalItem)}
+          isDeleting={deletingPlaceId === Number(detailModalItem?.rawId || detailModalItem?.id)}
+          onDeletePlace={(place) => setDeleteTargetPlace(place)}
         />
       )}
 
@@ -1266,6 +1353,62 @@ export const ExplorePage = () => {
           }
         }}
       />
+      {/* Delete Submitted Place Confirmation Modal */}
+      {deleteTargetPlace && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
+          onClick={() => !deletingPlaceId && setDeleteTargetPlace(null)}
+        >
+          <div
+            className="bg-[#FFFDF8] rounded-xl max-w-md w-full border border-ink-200 shadow-xl p-5 sm:p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5 text-rose-600" />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-lg text-ink-800">Xóa địa điểm này?</h3>
+                  <p className="text-sm text-ink-400">Hành động này không thể hoàn tác</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={Boolean(deletingPlaceId)}
+                onClick={() => setDeleteTargetPlace(null)}
+                className="w-8 h-8 rounded-full hover:bg-slate-100 text-ink-400 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-sm text-ink-600 leading-relaxed">
+              Địa điểm <strong className="text-ink-800">"{deleteTargetPlace.name}"</strong> cùng các đánh giá và ảnh đính kèm sẽ bị xóa vĩnh viễn khỏi hệ thống.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={Boolean(deletingPlaceId)}
+                onClick={() => setDeleteTargetPlace(null)}
+                className="h-9 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-bold text-ink-700 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Giữ lại
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(deletingPlaceId)}
+                onClick={handleConfirmDeletePlace}
+                className="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{deletingPlaceId ? 'Đang xóa...' : 'Xóa địa điểm'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       </div>
       <CrossPageHub currentPage="explore" />
     </div>

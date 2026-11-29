@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, SlidersHorizontal, List, Grid, Map as MapIcon, Store, Compass, RotateCcw, Heart } from 'lucide-react';
+import { Search, X, SlidersHorizontal, List, Grid, Map as MapIcon, Store, Compass, RotateCcw, Heart, Send } from 'lucide-react';
 
 export const ExploreFilterBar = ({
   exploreLayer = 'spots',
@@ -7,6 +7,8 @@ export const ExploreFilterBar = ({
   placesCount = 0,
   destinationsCount = 0,
   savedCount = 0,
+  submittedCount = 0,
+  isAuthenticated = false,
   searchQuery = '',
   setSearchQuery = () => {},
   categories = [],
@@ -79,6 +81,27 @@ export const ExploreFilterBar = ({
               {savedCount}
             </span>
           </button>
+
+          {isAuthenticated && (
+            <button
+              onClick={() => {
+                setExploreLayer('submitted');
+                setSelectedCategory('Tất cả');
+              }}
+              className={`pb-2.5 -mb-px border-b-2 text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+                exploreLayer === 'submitted'
+                  ? 'border-clay-600 text-clay-700'
+                  : 'border-transparent text-ink-400 hover:text-ink-800'
+              }`}
+            >
+              <Send className={`w-3.5 h-3.5 shrink-0 ${exploreLayer === 'submitted' ? 'text-clay-600' : 'text-ink-400'}`} />
+              <span className="hidden sm:inline">Đề xuất của tôi</span>
+              <span className="inline sm:hidden">Đề xuất</span>
+              <span className={`text-sm font-semibold ${exploreLayer === 'submitted' ? 'text-clay-500' : 'text-ink-300'}`}>
+                {submittedCount}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* View mode: segmented, crisp */}

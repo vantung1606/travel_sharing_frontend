@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, MapPin, Navigation, Heart, Plus, Compass, BadgeCheck } from 'lucide-react';
+import { Star, MapPin, Navigation, Heart, Plus, Compass, BadgeCheck, Trash2 } from 'lucide-react';
 import { pickFallbackImage, SHARED_PLACEHOLDER_IMAGE } from '../../../../utils/placeImages';
 
 // Ảnh lỗi (404 do sai mã hoá '%') tự đổi sang ảnh thật dự phòng từ kho Wayfare
@@ -30,15 +30,24 @@ export const ExploreSpotCard = ({
   isActive = false,
   isSaved = false,
   liveWeather = null,
+  showStatus = false,
+  canDelete = false,
+  isDeleting = false,
   onSelect = () => {},
   onToggleSave = () => {},
   onOpenDetail = () => {},
-  onAddToTrip = () => {}
+  onAddToTrip = () => {},
+  onDeletePlace = () => {}
 }) => {
   // Thời tiết THẬT theo toạ độ GPS (prop từ ExplorePage, batch Open-Meteo).
   // Không có dữ liệu thật -> KHÔNG hiện chip (tuyệt đối không ước lượng).
   const weather = liveWeather;
   const priceInfo = formatShortPrice(item.priceEstimate || item.priceRange);
+  const statusMeta = item.status === 'PENDING'
+    ? { label: 'Chờ duyệt', className: 'bg-amber-50 text-amber-700 border-amber-200' }
+    : item.status === 'REJECTED'
+      ? { label: 'Từ chối', className: 'bg-rose-50 text-rose-700 border-rose-200' }
+      : { label: 'Đã duyệt', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
 
   return (
     <div
@@ -61,7 +70,12 @@ export const ExploreSpotCard = ({
 
         {/* Top badges */}
         <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2 pointer-events-none">
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+            {showStatus && (
+              <span className={`px-2 py-0.5 rounded-[3px] text-xs font-bold border shadow-2xs shrink-0 ${statusMeta.className}`}>
+                {statusMeta.label}
+              </span>
+            )}
             {item.isFeatured && (
               <span
                 title={item.featuredBadge || 'Ghim Nổi Bật bởi Wayfare'}
@@ -155,6 +169,25 @@ export const ExploreSpotCard = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {canDelete && (
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeletePlace(item, e);
+                }}
+                title="Xóa địa điểm này"
+                className="w-8 h-8 rounded-[5px] bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+              >
+                {isDeleting ? (
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-rose-400 border-t-transparent animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+              </button>
+            )}
+
             <button
               onClick={(e) => {
                 e.stopPropagation();
