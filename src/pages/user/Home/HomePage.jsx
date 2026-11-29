@@ -299,8 +299,21 @@ export const HomePage = () => {
 
   return (
     <div className="wf-home">
-      {/* Semantic landing hero: visible page copy and crawlable links sit beside an actual image. */}
+      {/* Full-photo landing hero; image remains semantic HTML for search and accessibility. */}
       <section className="wf-hero" aria-labelledby="wf-hero-title">
+        <figure className="wf-hero-backdrop">
+          <img
+            src={HERO_BG}
+            alt="Vịnh biển xanh giữa những dãy núi đá vôi"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="1400"
+            height="1015"
+          />
+          <figcaption>Vịnh biển · Việt Nam</figcaption>
+        </figure>
+        <div className="wf-hero-veil" aria-hidden="true" />
         <div className="wf-container wf-hero-inner">
           <div className="wf-hero-content">
             <div className="wf-hero-copy">
@@ -349,19 +362,6 @@ export const HomePage = () => {
               </nav>
             )}
           </div>
-
-          <figure className="wf-hero-media">
-            <img
-              src={HERO_BG}
-              alt="Vịnh biển xanh giữa những dãy núi đá vôi"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              width="1400"
-              height="1015"
-            />
-            <figcaption>Gợi ý hành trình bên vịnh biển</figcaption>
-          </figure>
         </div>
       </section>
 

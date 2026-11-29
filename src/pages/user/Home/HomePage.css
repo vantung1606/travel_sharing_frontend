@@ -42,49 +42,67 @@
    ========================================================================== */
 
 .wf-hero {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
-  color: var(--wf-ink);
-  background: var(--wf-paper);
+  position: relative;
+  display: flex;
+  min-height: clamp(36rem, 78svh, 48rem);
+  overflow: hidden;
+  color: #ffffff;
+  background: #20211f;
 }
 
 .wf-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 2rem;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding-block: clamp(2.25rem, 7vh, 5rem);
+}
+
+.wf-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+}
+
+.wf-hero-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 53%;
+}
+
+.wf-hero-backdrop figcaption {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: 1.5rem;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.95rem;
+}
+
+.wf-hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(20 22 20 / 78%) 0%, rgb(20 22 20 / 55%) 42%, rgb(20 22 20 / 12%) 100%),
+    linear-gradient(0deg, rgb(20 22 20 / 42%) 0%, transparent 64%);
 }
 
 .wf-hero-content {
   display: grid;
-  min-width: 0;
-  gap: 1.3rem;
-}
-
-.wf-hero-media {
-  min-width: 0;
-  margin: 0;
-}
-
-.wf-hero-media img {
-  display: block;
   width: 100%;
-  aspect-ratio: 1.38 / 1;
-  border-radius: var(--wf-radius);
-  background: var(--wf-paper-deep);
-  object-fit: cover;
-  object-position: center;
-}
-
-.wf-hero-media figcaption {
-  margin-top: 0.6rem;
-  color: var(--wf-ink-soft);
-  font-size: 0.95rem;
-  line-height: 1.45;
+  max-width: 54rem;
+  min-width: 0;
+  gap: 1.25rem;
 }
 
 .wf-hero-copy .wf-hero-kicker {
   margin: 0 0 0.65rem;
-  color: var(--wf-clay-dark);
+  color: rgb(255 255 255 / 84%);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -95,7 +113,7 @@
   width: 1.75rem;
   height: 1px;
   margin: 0 0.65rem 0.25rem 0;
-  background: var(--wf-line);
+  background: rgb(255 255 255 / 56%);
   content: '';
 }
 
@@ -110,27 +128,27 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.35rem;
-  color: var(--wf-ink);
+  color: #ffffff;
   font-size: 1rem;
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: var(--wf-line);
+  text-decoration-color: rgb(255 255 255 / 48%);
   text-underline-offset: 0.25rem;
 }
 
 .wf-hero-links a:hover {
-  color: var(--wf-clay-dark);
+  color: #ffffff;
   text-decoration-color: currentColor;
 }
 
 .wf-hero-copy h1 {
   margin: 0;
-  max-width: 20ch;
+  max-width: 18ch;
   font-size: clamp(2.15rem, 3.4vw, 3.05rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.025em;
-  color: var(--wf-ink);
+  color: #ffffff;
 }
 
 .wf-hero-copy p {
@@ -138,7 +156,7 @@
   max-width: 46ch;
   font-size: 1rem;
   line-height: 1.6;
-  color: var(--wf-ink-soft);
+  color: rgb(255 255 255 / 88%);
 }
 
 /* Search ------------------------------------------------------------------ */
@@ -265,7 +283,7 @@
   align-items: center;
   gap: 0.35rem 0.9rem;
   font-size: 0.95rem;
-  color: var(--wf-ink-soft);
+  color: rgb(255 255 255 / 78%);
 }
 
 .wf-quick a {
@@ -274,9 +292,9 @@
   align-items: center;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--wf-line);
+  border-bottom: 1px solid rgb(255 255 255 / 44%);
   background: transparent;
-  color: var(--wf-ink);
+  color: #ffffff;
   font: inherit;
   font-size: 0.95rem;
   text-decoration: none;
@@ -284,16 +302,11 @@
 }
 
 .wf-quick a:hover {
-  border-bottom-color: var(--wf-clay);
-  color: var(--wf-clay-dark);
+  border-bottom-color: #ffffff;
+  color: #ffffff;
 }
 
 @media (min-width: 960px) {
-  .wf-hero-inner {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: clamp(2rem, 4.5vw, 4rem);
-  }
-
   .wf-hero-copy h1 {
     max-width: 20ch;
     font-size: clamp(2.15rem, 3.4vw, 3.05rem);
@@ -953,10 +966,6 @@
    ========================================================================== */
 
 @media (max-width: 639px) {
-  .wf-hero {
-    padding-block: 1.5rem;
-  }
-
   .wf-hero-content {
     gap: 0.95rem;
   }
