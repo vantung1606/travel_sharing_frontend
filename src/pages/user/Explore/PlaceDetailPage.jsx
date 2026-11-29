@@ -12,6 +12,7 @@ import { fetchLiveWeather } from '../../../utils/weatherUtils';
 import { mapApiSpot } from '../../../utils/placeMap';
 import { AddToTripModal } from './components/AddToTripModal';
 import { UniversalReportModal } from '../../../components/common/UniversalReportModal';
+import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 
 export const PlaceDetailPage = () => {
   const { placeId } = useParams();
@@ -33,6 +34,13 @@ export const PlaceDetailPage = () => {
   const [reportTargetId, setReportTargetId] = useState(null);
   const [reportTargetTitle, setReportTargetTitle] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  usePageSeo({
+    title: place?.name ? `${place.name}${place.city ? ` (${place.city})` : ''} — Wayfare` : 'Chi tiết địa điểm — Wayfare',
+    description: place?.description
+      ? String(place.description).slice(0, 155)
+      : 'Xem thông tin địa chỉ, tọa độ bản đồ, đánh giá thực tế và bài viết cộng đồng về địa điểm du lịch trên Wayfare.',
+  });
   const [failedImageUrls, setFailedImageUrls] = useState(() => new Set());
 
   // Review states
@@ -1161,6 +1169,7 @@ export const PlaceDetailPage = () => {
           )}
         </div>
       )}
+      <CrossPageHub currentPage="place-detail" city={place?.city || ''} placeName={place?.name || ''} />
     </div>
   );
 };

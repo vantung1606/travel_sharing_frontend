@@ -7,10 +7,15 @@ import { itineraryApi, uploadApi } from '../../../services/api';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
 import { EditItineraryModal } from '../../../components/itinerary/EditItineraryModal';
+import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { computeItineraryStatus } from '../../../utils/itineraryUtils';
 import { MapPin, Calendar, Clock, DollarSign, Users, Search, SlidersHorizontal, ChevronRight, Share2, Plus, Compass, X, ArrowRight, Layers, Trash2, Check, Filter, Navigation, Download, Upload, Camera, Globe, Lock, Edit3, Sparkles } from 'lucide-react';
 
 export const ItineraryManagerPage = () => {
+  usePageSeo({
+    title: 'Quản lý & lập lịch trình du lịch từng ngày — Wayfare',
+    description: 'Tạo, sao chép và tùy chỉnh lịch trình du lịch chi tiết từng ngày kèm dự toán ngân sách trên Wayfare.',
+  });
   const {
     currentUser,
     itineraries,
@@ -1157,6 +1162,7 @@ export const ItineraryManagerPage = () => {
           }
         }}
       />
+      <CrossPageHub currentPage="itineraries" />
     </div>
   );
 };

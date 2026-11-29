@@ -18,6 +18,7 @@ import { ExploreDestinationCard } from './components/ExploreDestinationCard';
 import { PlaceDetailModal } from './components/PlaceDetailModal';
 import { AddPlaceModal } from './components/AddPlaceModal';
 import { AddToTripModal } from './components/AddToTripModal';
+import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 
 // Chuẩn hóa chuỗi tiếng Việt không dấu để tìm kiếm thông minh
 const removeVietnameseTones = (str = '') => {
@@ -55,6 +56,10 @@ const matchBudget = (priceVND, budget) => {
 };
 
 export const ExplorePage = () => {
+  usePageSeo({
+    title: 'Khám phá địa điểm du lịch Việt Nam — Wayfare',
+    description: 'Tìm kiếm bản đồ điểm đến, quán cà phê, danh thắng, homestay và đánh giá thực tế tại các tỉnh thành Việt Nam trên Wayfare.',
+  });
   const {
     destinations = [],
     places = [],
@@ -1251,6 +1256,7 @@ export const ExplorePage = () => {
         }}
       />
       </div>
+      <CrossPageHub currentPage="explore" />
     </div>
   );
 };

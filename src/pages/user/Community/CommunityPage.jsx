@@ -20,6 +20,7 @@ import { MentionSuggestionsDropdown, renderTextWithMentions } from '../../../com
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RichPostContent } from '../../../components/community/RichTextToolbar';
 import { ProposePlaceModal } from '../../../components/community/ProposePlaceModal';
+import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { getUserTier } from '../../../utils/tierSystem';
 import { formatDisplayDateTime, formatDisplayTimeAgo } from '../../../utils/dateUtils';
 import { AtSign, Heart, MessageCircle, MessageSquare, Share2, Bookmark, MapPin, Award, TrendingUp, Compass, Route, Copy, DollarSign, Camera, Image as ImageIcon, CheckCircle2, Send, Search, SlidersHorizontal, Filter, Plus, PlusCircle, X, Loader2, Eye, MoreHorizontal, ChevronLeft, ChevronRight, ArrowRight, Flame, Check, UserCheck, ShieldCheck, AlertCircle, AlertTriangle, ShieldAlert, Lock, Globe, Upload, Video, Trash2, Edit, UserPlus, CornerDownRight, Flag, EyeOff, BookOpen } from 'lucide-react';
@@ -53,6 +54,10 @@ const COMMUNITY_STORIES = [
 
 
 export const CommunityPage = () => {
+  usePageSeo({
+    title: 'Cộng đồng nhật ký hành trình & review du lịch — Wayfare',
+    description: 'Đọc chia sẻ thực tế từ du khách Việt Nam: kinh nghiệm ăn uống, check-in, chi phí và lịch trình cộng đồng.',
+  });
   const {
     currentUser,
     isLoggedIn,
@@ -4190,6 +4195,7 @@ export const CommunityPage = () => {
         currentUser={currentUser}
       />
 
+      <CrossPageHub currentPage="community" />
     </div>
   );
 };

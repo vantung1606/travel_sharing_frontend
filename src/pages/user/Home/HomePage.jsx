@@ -10,6 +10,8 @@ import {
   Compass,
   Copy,
   Heart,
+  MapPin,
+  MessageSquare,
   Search,
   Star
 } from 'lucide-react';
@@ -466,6 +468,57 @@ export const HomePage = () => {
         </div>
 
         <p className="wf-hero-caption">Ninh Bình, Việt Nam</p>
+      </section>
+
+      {/* =================================================================
+          CỔNG LIÊN KẾT HỆ SINH THÁI WAYFARE (KHÁM PHÁ · CỘNG ĐỒNG · LỊCH TRÌNH · KẾT NỐI)
+      ================================================================= */}
+      <section className="wf-hub-strip" aria-label="Điều hướng nhanh các tính năng Wayfare">
+        <div className="wf-container wf-hub-grid">
+          <Link to="/explore" className="wf-hub-card">
+            <span className="wf-hub-icon" aria-hidden="true">
+              <MapPin size={18} />
+            </span>
+            <div>
+              <strong>Bản đồ Khám phá</strong>
+              <span>{places.length ? `${places.length}+ tọa độ nổi bật đang mở` : 'Tra cứu địa điểm & GPS'}</span>
+            </div>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+
+          <Link to="/community" className="wf-hub-card">
+            <span className="wf-hub-icon" aria-hidden="true">
+              <Compass size={18} />
+            </span>
+            <div>
+              <strong>Nhật ký Cộng đồng</strong>
+              <span>{stories.length ? 'Bài viết thực tế mới nhất' : 'Đọc review & chia sẻ ảnh'}</span>
+            </div>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+
+          <Link to="/itineraries" className="wf-hub-card">
+            <span className="wf-hub-icon" aria-hidden="true">
+              <CalendarDays size={18} />
+            </span>
+            <div>
+              <strong>Lịch trình &amp; Ngân sách</strong>
+              <span>{journeys.length ? `${journeys.length} hành trình mẫu công khai` : 'Lập kế hoạch từng ngày'}</span>
+            </div>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+
+          <Link to="/messages" className="wf-hub-card">
+            <span className="wf-hub-icon" aria-hidden="true">
+              <MessageSquare size={18} />
+            </span>
+            <div>
+              <strong>Trò chuyện Du khách</strong>
+              <span>Kết nối &amp; chia sẻ lịch trình nhóm</span>
+            </div>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       {/* =================================================================
