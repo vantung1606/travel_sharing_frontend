@@ -30,7 +30,7 @@ export const Footer = () => {
 
             <p className="text-stone-400 text-xs sm:text-sm leading-relaxed max-w-md">
               {branding?.tagline ||
-                'Nền tảng lập lịch trình thông minh cùng AI, khám phá tọa độ bản địa và kết nối cộng đồng yêu du lịch Việt Nam.'}
+                'Khám phá những tọa độ bản địa, đọc chuyện đường xa và kết nối cộng đồng yêu du lịch Việt Nam.'}
             </p>
 
             {contact.address && (
@@ -138,7 +138,7 @@ export const Footer = () => {
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link to="/itineraries" className="text-stone-400 hover:text-white transition-colors">
-                  Lập lịch trình AI
+                  Lập lịch trình riêng
                 </Link>
               </li>
               <li>

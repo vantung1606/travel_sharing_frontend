@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,10 +19,7 @@ import { useToast } from '../../../components/common/Toast';
 import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../services/api';
 import './HomePage.css';
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1920&q=85';
-
-const QUICK_DESTINATIONS = ['Đà Lạt', 'Phú Quốc', 'Hà Giang', 'Hội An', 'Ninh Bình'];
+const HERO_IMAGE = '/images/hero/ninh-binh.jpg';
 
 const money = value =>
   new Intl.NumberFormat('vi-VN', {
@@ -98,10 +96,26 @@ function EmptyState({ loading, onRetry }) {
   );
 }
 
+function Reveal({ children, className = '', delay = 0 }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.68, delay, ease: [0.22, 0.61, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export const HomePage = () => {
   const navigate = useNavigate();
   const toast = useToast();
-  const { isLoggedIn, currentUser, setIsAuthModalOpen, openAIGeneratorWithItem } = useApp();
+  const { isLoggedIn, currentUser, setIsAuthModalOpen } = useApp();
+  const reduceMotion = useReducedMotion();
 
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState([]);
@@ -246,7 +260,7 @@ export const HomePage = () => {
   const handleSearch = event => {
     event.preventDefault();
     const q = query.trim();
-    navigate(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
+    navigate(q ? `/explore?keyword=${encodeURIComponent(q)}` : '/explore');
   };
 
   const heroSpot = places[0];
@@ -255,6 +269,7 @@ export const HomePage = () => {
   const sideStories = stories.slice(1);
   const leadJourney = journeys[0];
   const restJourneys = journeys.slice(1);
+  const quickDestinations = [...new Set(places.map(place => place.city).filter(Boolean))].slice(0, 5);
 
   return (
     <div className="home-shell">
@@ -263,7 +278,7 @@ export const HomePage = () => {
         <div className="home-hero-backdrop">
           <img
             src={HERO_IMAGE}
-            alt="Cảnh quan thiên nhiên Việt Nam lúc bình minh"
+            alt="Thuyền trên dòng nước giữa núi đá vôi ở Ninh Bình"
             className="home-hero-bg-img"
             loading="eager"
             fetchpriority="high"
@@ -272,14 +287,19 @@ export const HomePage = () => {
         </div>
 
         <div className="home-container home-hero-inner">
-          <div className="home-hero-left">
+          <motion.div
+            className="home-hero-left"
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, ease: [0.22, 0.61, 0.36, 1] }}
+          >
             <p className="home-hero-kicker">
               <Compass size={16} aria-hidden="true" />
               <span>Cẩm nang du lịch cộng đồng Việt Nam</span>
             </p>
-            <h1>Khám phá những cung đường đáng nhớ theo cách của riêng bạn.</h1>
+            <h1>Đi xa một chút.<br />Nhớ lâu một đời.</h1>
             <p className="home-hero-lead">
-              Tìm kiếm địa điểm chân thực từ người bản địa, đọc nhật ký hành trình thực tế và lưu lại lịch trình cho chuyến đi tiếp theo.
+              Tìm một nơi đáng đến, nghe chuyện từ người đã đi, rồi gom những điều mình thích thành hành trình riêng.
             </p>
 
             {/* Glassmorphic Discovery Search Bar */}
@@ -290,7 +310,7 @@ export const HomePage = () => {
                   type="search"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
-                  placeholder="Bạn muốn đi đâu? (Đà Lạt, Phú Quốc, Hà Giang…)"
+                  placeholder="Tên địa điểm hoặc tỉnh thành bạn muốn đến"
                   aria-label="Tìm địa điểm muốn đến"
                 />
               </div>
@@ -301,23 +321,28 @@ export const HomePage = () => {
             </form>
 
             {/* Quick destination pills */}
-            <div className="home-hero-tags" aria-label="Điểm đến gợi ý">
-              <span className="home-hero-tags-label">Gợi ý nhanh:</span>
-              {QUICK_DESTINATIONS.map(city => (
+            {quickDestinations.length > 0 && <div className="home-hero-tags" aria-label="Điểm đến đang có trên Wayfare">
+              <span className="home-hero-tags-label">Đang được khám phá</span>
+              {quickDestinations.map(city => (
                 <button
                   key={city}
                   type="button"
                   className="home-hero-tag"
-                  onClick={() => navigate(`/explore?q=${encodeURIComponent(city)}`)}
+                  onClick={() => navigate(`/explore?keyword=${encodeURIComponent(city)}`)}
                 >
                   {city}
                 </button>
               ))}
-            </div>
-          </div>
+            </div>}
+          </motion.div>
 
           {/* Right: Editorial Layered Photo Cards */}
-          <div className="home-hero-right">
+          <motion.div
+            className="home-hero-right"
+            initial={reduceMotion ? false : { opacity: 0, y: 26, scale: 0.985 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.86, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }}
+          >
             {heroSpot ? (
               <Link to={`/places/${heroSpot.id}`} className="home-hero-feature-card">
                 <Photo src={placeImage(heroSpot)} alt={heroSpot.name} eager />
@@ -358,13 +383,16 @@ export const HomePage = () => {
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             )}
-          </div>
+          </motion.div>
         </div>
+        <a className="home-scroll-cue" href="#home-destinations" aria-label="Cuộn tới các điểm đến">
+          <span>CUỘN XUỐNG ĐỂ BẮT ĐẦU</span><span className="home-scroll-cue-line" aria-hidden="true" />
+        </a>
       </section>
 
       {/* SECTION 01: BENTO GRID DESTINATIONS */}
-      <section className="home-section">
-        <div className="home-container">
+      <section className="home-section" id="home-destinations">
+        <Reveal className="home-container">
           <SectionHeading
             index="01"
             eyebrow="Điểm đến tuyển chọn"
@@ -429,14 +457,43 @@ export const HomePage = () => {
           ) : (
             <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
           )}
-        </div>
+        </Reveal>
       </section>
 
-      {/* SECTION 02: EDITORIAL COMMUNITY JOURNAL */}
+      {/* SECTION 02: THE WAY YOU LIKE TO TRAVEL */}
+      <section className="home-section home-route-section">
+        <Reveal className="home-container">
+          <div className="home-route-panel">
+            <div className="home-route-copy">
+              <span className="home-section-eyebrow"><span className="home-section-num">02</span> Mỗi người một nhịp đi</span>
+              <h2>Không cần đi thật xa.<br /><em>Chỉ cần đi đúng điều mình thích.</em></h2>
+              <p>Wayfare nối địa điểm, trải nghiệm và lịch trình trên cùng một hành trình. Bạn bắt đầu từ nơi muốn đến; phần còn lại được góp nhặt từ những chuyến đi có thật.</p>
+              <Link to="/explore" className="home-btn-route">Tìm nơi muốn đến <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            </div>
+            <div className="home-route-steps" aria-label="Ba bước khám phá cùng Wayfare">
+              <div className="home-route-line" aria-hidden="true"><span /></div>
+              <Link to="/explore" className="home-route-step">
+                <span className="home-route-step-index">01</span><span className="home-route-step-icon"><Compass size={19} /></span>
+                <span><strong>Tìm một nơi</strong><small>Địa điểm và góc nhìn cộng đồng</small></span><ArrowUpRight className="home-route-step-arrow" size={17} />
+              </Link>
+              <Link to="/community" className="home-route-step">
+                <span className="home-route-step-index">02</span><span className="home-route-step-icon"><Heart size={18} /></span>
+                <span><strong>Nghe chuyện đường xa</strong><small>Kinh nghiệm từ người đã đi</small></span><ArrowUpRight className="home-route-step-arrow" size={17} />
+              </Link>
+              <Link to="/itineraries" className="home-route-step">
+                <span className="home-route-step-index">03</span><span className="home-route-step-icon"><CalendarDays size={18} /></span>
+                <span><strong>Gom thành hành trình</strong><small>Lịch trình do bạn chủ động</small></span><ArrowUpRight className="home-route-step-arrow" size={17} />
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* SECTION 03: EDITORIAL COMMUNITY JOURNAL */}
       <section className="home-section home-section-tinted">
-        <div className="home-container">
+        <Reveal className="home-container">
           <SectionHeading
-            index="02"
+            index="03"
             eyebrow="Nhật ký hành trình"
             title="Câu chuyện thực tế từ những người đã đi"
             description="Chia sẻ kinh nghiệm, chi phí, góc chụp và những lưu ý nhỏ cho chuyến đi trọn vẹn hơn."
@@ -579,14 +636,14 @@ export const HomePage = () => {
           ) : (
             <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
           )}
-        </div>
+        </Reveal>
       </section>
 
-      {/* SECTION 03: CURATED ITINERARIES */}
+      {/* SECTION 04: CURATED ITINERARIES */}
       <section className="home-section">
-        <div className="home-container">
+        <Reveal className="home-container">
           <SectionHeading
-            index="03"
+            index="04"
             eyebrow="Lịch trình sẵn sàng"
             title="Lên kế hoạch nhanh từ các hành trình mẫu"
             description="Tham khảo lịch trình chi tiết từng ngày và sao chép về tài khoản để tùy biến lại theo ý bạn."
@@ -688,12 +745,30 @@ export const HomePage = () => {
           ) : (
             <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
           )}
-        </div>
+        </Reveal>
       </section>
 
-      {/* SECTION 04: ARCHITECTURAL FINALE BANNER */}
+      {/* SECTION 05: A PAUSE BETWEEN PLACES */}
+      <section className="home-fieldnote-section">
+        <Reveal className="home-container">
+          <article className="home-fieldnote-card">
+            <div className="home-fieldnote-image">
+              <img src="/images/hero/saigon-sunset.jpg" alt="Hoàng hôn buông trên bờ sông Sài Gòn" loading="lazy" />
+              <span className="home-fieldnote-location"><MapPin size={14} />Sài Gòn, lúc chiều buông</span>
+            </div>
+            <div className="home-fieldnote-copy">
+              <span className="home-section-eyebrow"><span className="home-section-num">05</span> Một khoảng dừng</span>
+              <blockquote>“Có những nơi mình đến một lần. Có những nơi khiến mình muốn sống chậm thêm một ngày.”</blockquote>
+              <p>Một chuyến đi không chỉ là danh sách điểm đến. Đôi khi, điều ở lại lâu nhất là một buổi chiều không cần vội.</p>
+              <Link to="/community" className="home-ghost-link"><span>Đọc thêm chuyện hành trình</span><ArrowUpRight size={17} /></Link>
+            </div>
+          </article>
+        </Reveal>
+      </section>
+
+      {/* SECTION 06: FINAL INVITATION */}
       <section className="home-section home-finale-section">
-        <div className="home-container">
+        <Reveal className="home-container">
           <div className="home-finale-card">
             <div className="home-finale-text">
               <span className="home-finale-eyebrow">Sẵn sàng cho hành trình mới</span>
@@ -706,18 +781,14 @@ export const HomePage = () => {
                   <span>Mở bản đồ khám phá</span>
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <button
-                  type="button"
-                  className="home-btn-glass"
-                  onClick={() => openAIGeneratorWithItem(null)}
-                >
+                <Link to="/itineraries" className="home-btn-glass">
                   <CalendarDays size={17} aria-hidden="true" />
                   <span>Lập lịch trình mới</span>
-                </button>
+                </Link>
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
