@@ -577,7 +577,7 @@ export const ExplorePage = () => {
       if (created.status === 'ACTIVE') {
         toast.success(`🎉 Tuyệt vời! Địa điểm "${created.name}" đã được AI thẩm định thành công và hiển thị ngay trên hệ thống!`);
       } else {
-        toast.info(`📍 Địa điểm "${created.name}" đã được chuyển tới Ban Quản Trị để thẩm định thêm: ${created.aiModerationNote || 'Chờ duyệt'}`);
+        toast.info(`📍 Đã gửi địa điểm "${created.name}" đến Ban Quản Trị phê duyệt: ${created.aiModerationNote || 'Đang chờ duyệt'}`);
       }
       setIsAddPlaceModalOpen(false);
       setNewPlaceForm(defaultPlaceForm);

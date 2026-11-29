@@ -139,9 +139,10 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
-        serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
-        display: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
+        sans: ['Arimo', 'sans-serif'],
+        serif: ['Arimo', 'sans-serif'],
+        display: ['Arimo', 'sans-serif'],
+        mono: ['Arimo', 'sans-serif'],
       }
     },
   },

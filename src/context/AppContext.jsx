@@ -9,8 +9,7 @@ export const DEFAULT_MODERATOR_PERMISSIONS = [
   'PLACES_VIEW', 'PLACES_APPROVE', 'PLACES_REJECT',
   'REVIEWS_VIEW', 'REVIEWS_HIDE', 'REVIEWS_RESTORE',
   'REPORTS_VIEW', 'REPORTS_RESOLVE', 'REPORTS_DISMISS',
-  'POSTS_VIEW', 'POSTS_HIDE', 'POSTS_RESTORE',
-  'AUDIT_VIEW'
+  'POSTS_VIEW', 'POSTS_APPROVE', 'POSTS_HIDE', 'POSTS_RESTORE'
 ];
 
 const DEFAULT_APP_STATE = {
@@ -451,7 +450,7 @@ export const AppProvider = ({ children }) => {
         if (parsed && (parsed.id || parsed.email || parsed.token)) {
           const uRoles = Array.isArray(parsed.roles) ? parsed.roles : [];
           const isMod = uRoles.includes('ROLE_MODERATOR');
-          if (isMod && (!Array.isArray(parsed.permissions) || parsed.permissions.length === 0)) {
+          if (isMod && !Array.isArray(parsed.permissions)) {
             parsed.permissions = DEFAULT_MODERATOR_PERMISSIONS;
           }
           return parsed;
@@ -530,7 +529,7 @@ export const AppProvider = ({ children }) => {
       roles: Array.isArray(userData.roles) && userData.roles.length > 0
         ? userData.roles
         : ['ROLE_USER'],
-      permissions: Array.isArray(userData.permissions) && userData.permissions.length > 0
+      permissions: Array.isArray(userData.permissions)
         ? userData.permissions
         : (Array.isArray(userData.roles) && userData.roles.includes('ROLE_MODERATOR')
             ? DEFAULT_MODERATOR_PERMISSIONS
@@ -576,7 +575,7 @@ export const AppProvider = ({ children }) => {
   };
 
   // Cập nhật profile của CHÍNH user đang đăng nhập (đồng bộ cả State và localStorage)
-  const updateCurrentUser = (updates) => {
+  const updateCurrentUser = useCallback((updates) => {
     if (!updates) return;
     setCurrentUser(prev => {
       const updated = { ...prev, ...updates };
@@ -587,7 +586,42 @@ export const AppProvider = ({ children }) => {
       }
       return updated;
     });
-  };
+  }, []);
+
+  const permissionRoleKey = Array.isArray(currentUser?.roles) ? currentUser.roles.join('|') : '';
+  useEffect(() => {
+    const roles = permissionRoleKey ? permissionRoleKey.split('|') : [];
+    const isStaff = roles.includes('ROLE_ADMIN') || roles.includes('ROLE_MODERATOR');
+    if (!isLoggedIn || !isStaff || !currentUser?.token) return undefined;
+
+    let alive = true;
+    let refreshing = false;
+    const refreshPermissions = async () => {
+      if (!alive || refreshing || document.visibilityState === 'hidden') return;
+      refreshing = true;
+      try {
+        const permissions = await authApi.getMyPermissions();
+        if (!alive || !permissions) return;
+        updateCurrentUser({
+          permissions: Array.from(permissions.effectivePermissions || []),
+          roles: Array.from(permissions.roles || []),
+        });
+      } catch {
+        // Keep the last known permissions while offline.
+      } finally {
+        refreshing = false;
+      }
+    };
+
+    void refreshPermissions();
+    const interval = window.setInterval(refreshPermissions, 30000);
+    document.addEventListener('visibilitychange', refreshPermissions);
+    return () => {
+      alive = false;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshPermissions);
+    };
+  }, [currentUser?.id, currentUser?.token, isLoggedIn, permissionRoleKey, updateCurrentUser]);
 
   // Tự động bắt sự kiện 401/403 từ API client: reset session và hiển thị modal đăng nhập
   useEffect(() => {

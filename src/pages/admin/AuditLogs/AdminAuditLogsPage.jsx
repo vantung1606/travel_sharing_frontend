@@ -259,21 +259,25 @@ export const AdminAuditLogsPage = () => {
   const formatRelativeTime = (dateStr) => formatVietnamRelativeTime(dateStr);
 
   const parseDevice = (userAgent) => {
-    if (!userAgent) return 'Thiết bị Web';
+    if (!userAgent || userAgent === 'Unknown') return 'Chưa xác định';
     const ua = userAgent.toLowerCase();
-    let os = 'Windows';
+    if (ua.includes('wayfare android app')) return 'Ứng dụng Android';
+    if (ua.includes('wayfare ios app')) return 'Ứng dụng iOS';
+    let os = '';
     if (ua.includes('iphone')) os = 'iPhone';
     else if (ua.includes('ipad')) os = 'iPad';
     else if (ua.includes('macintosh') || ua.includes('mac os')) os = 'macOS';
     else if (ua.includes('android')) os = 'Android';
     else if (ua.includes('linux')) os = 'Linux';
+    else if (ua.includes('windows')) os = 'Windows';
 
-    let browser = 'Chrome';
+    let browser = '';
     if (ua.includes('edg')) browser = 'Edge';
     else if (ua.includes('safari') && !ua.includes('chrome')) browser = 'Safari';
     else if (ua.includes('firefox')) browser = 'Firefox';
+    else if (ua.includes('chrome') || ua.includes('chromium')) browser = 'Chrome';
 
-    return `${os} • ${browser}`;
+    return [os, browser].filter(Boolean).join(' • ') || 'Chưa xác định';
   };
 
   // Safe selected user lookup (avoids TypeError: usersList.find is not a function)

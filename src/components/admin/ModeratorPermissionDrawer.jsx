@@ -15,11 +15,14 @@ const MODULE_DISPLAY_NAMES = {
   REPORTS: 'Xử lý Tố cáo Vi phạm',
   POSTS: 'Bài viết & Cộng đồng',
   USERS: 'Người dùng & Tài khoản',
+  ITINERARIES: 'Lịch trình & hành trình',
   MODERATORS: 'Người giám sát & Phân quyền',
   THEME: 'Giao diện & Thương hiệu',
   SETTINGS: 'Cấu hình Hệ thống',
   AUDIT: 'Nhật ký Hệ thống (Audit)'
 };
+const ADMIN_ONLY_MODULES = new Set(['MODERATORS', 'SETTINGS']);
+const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_LOCK', 'USERS_UNLOCK', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
 
 export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdated }) => {
   const toast = useToast();
@@ -67,6 +70,7 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
 
   // Handle setting 3-way state
   const handleSetState = (code, state) => {
+    if (ADMIN_ONLY_CODES.has(code)) return;
     setOverrides(prev => {
       const next = { ...prev };
       if (state === 'INHERIT') {
@@ -130,6 +134,7 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
     setOverrides(prev => {
       const next = { ...prev };
       permsInModule.forEach(p => {
+        if (ADMIN_ONLY_MODULES.has(moduleKey) || ADMIN_ONLY_CODES.has(p.code)) return;
         if (effect === 'INHERIT') {
           delete next[p.code];
         } else {
@@ -300,18 +305,21 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
                     <div className="flex items-center gap-1 text-[10px] font-sans">
                       <button
                         onClick={() => handleBulkModule(moduleKey, 'ALLOW')}
+                        disabled={ADMIN_ONLY_MODULES.has(moduleKey) || permissions.every(p => ADMIN_ONLY_CODES.has(p.code))}
                         className="px-2 py-0.5 rounded text-emerald-700 hover:bg-emerald-100 border border-emerald-300 font-medium transition-colors"
                       >
                         Bật hết
                       </button>
                       <button
                         onClick={() => handleBulkModule(moduleKey, 'DENY')}
+                        disabled={ADMIN_ONLY_MODULES.has(moduleKey) || permissions.every(p => ADMIN_ONLY_CODES.has(p.code))}
                         className="px-2 py-0.5 rounded text-rose-700 hover:bg-rose-100 border border-rose-300 font-medium transition-colors"
                       >
                         Chặn hết
                       </button>
                       <button
                         onClick={() => handleBulkModule(moduleKey, 'INHERIT')}
+                        disabled={ADMIN_ONLY_MODULES.has(moduleKey) || permissions.every(p => ADMIN_ONLY_CODES.has(p.code))}
                         className="px-2 py-0.5 rounded text-ink-600 hover:bg-ink-200 border border-ink-300 font-medium transition-colors"
                       >
                         Mặc định
@@ -322,6 +330,7 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
                   {/* Permissions rows */}
                   <div className="divide-y divide-ink-100">
                     {permissions.map(p => {
+                      const adminOnly = ADMIN_ONLY_MODULES.has(moduleKey) || ADMIN_ONLY_CODES.has(p.code);
                       const currentOverride = overrides[p.code];
                       const isInherited = effectiveData?.inheritedPermissions?.includes(p.code);
                       const currentState = currentOverride || (isInherited ? 'INHERITED_ALLOW' : 'INHERITED_DENY');
@@ -345,7 +354,9 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
                           </div>
 
                           {/* 3-State Toggle Switch */}
-                          <div className="flex items-center rounded-[5px] p-0.5 bg-ink-100/70 border border-ink-200/80 shrink-0">
+                          {adminOnly ? (
+                            <span className="shrink-0 text-[10px] text-ink-400">Chỉ quản trị viên</span>
+                          ) : <div className="flex items-center rounded-[5px] p-0.5 bg-ink-100/70 border border-ink-200/80 shrink-0">
                             {/* Inherit (Default from Role) */}
                             <button
                               type="button"
@@ -387,7 +398,7 @@ export const ModeratorPermissionDrawer = ({ isOpen, onClose, targetUser, onUpdat
                             >
                               <Ban className="w-3 h-3" /> Từ chối
                             </button>
-                          </div>
+                          </div>}
                         </div>
                       );
                     })}

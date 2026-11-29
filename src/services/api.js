@@ -161,6 +161,15 @@ export const authApi = {
     }
   },
 
+  async getMyPermissions() {
+    const response = await fetch(`${BASE_URL}/auth/me/permissions`, {
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
+    });
+    if (!response.ok) throw new Error('Không thể làm mới quyền tài khoản');
+    const json = await response.json();
+    return json.data || null;
+  },
+
   // Google OAuth Login API Call
   async loginWithGoogle(idToken) {
     let response;

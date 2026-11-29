@@ -12,7 +12,7 @@ export const PermissionProvider = ({ children }) => {
   }, [currentUser?.roles]);
 
   const permissions = useMemo(() => {
-    if (Array.isArray(currentUser?.permissions) && currentUser.permissions.length > 0) {
+    if (Array.isArray(currentUser?.permissions)) {
       return new Set(currentUser.permissions);
     }
     if (roles.includes('ROLE_MODERATOR')) {

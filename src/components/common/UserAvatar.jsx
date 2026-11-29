@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getUserTier } from '../../utils/tierSystem';
 
 /**
@@ -15,7 +15,7 @@ export const UserAvatar = ({
   onClick,
   title
 }) => {
-  const [imageError, setImageError] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
 
   // Kích thước chuẩn cho container và avatar
   const sizeMap = {
@@ -34,14 +34,14 @@ export const UserAvatar = ({
     md: {
       box: 'w-11 h-11 min-w-11',
       img: 'w-10 h-10',
-      badge: 'w-4.5 h-4.5 text-[10px] bottom-0 right-0',
-      verified: 'w-3.5 h-3.5 text-[9px] bottom-0 right-0'
+      badge: 'w-[18px] h-[18px] text-[10px] bottom-0 right-0',
+      verified: 'w-[14px] h-[14px] text-[9px] bottom-0 right-0'
     },
     lg: {
       box: 'w-14 h-14 min-w-14',
-      img: 'w-13 h-13',
-      badge: 'w-5.5 h-5.5 text-xs bottom-0 right-0',
-      verified: 'w-4.5 h-4.5 text-[10px] bottom-0 right-0'
+      img: 'w-12 h-12',
+      badge: 'w-[22px] h-[22px] text-xs bottom-0 right-0',
+      verified: 'w-[18px] h-[18px] text-[10px] bottom-0 right-0'
     },
     xl: {
       box: 'w-20 h-20 min-w-20',
@@ -59,7 +59,7 @@ export const UserAvatar = ({
       box: 'w-28 h-28 sm:w-32 sm:h-32 min-w-28',
       img: 'w-[102px] h-[102px] sm:w-[118px] sm:h-[118px]',
       badge: 'w-8 h-8 sm:w-9 sm:h-9 text-lg bottom-1.5 right-1.5',
-      verified: 'w-6.5 h-6.5 text-xs bottom-1.5 right-1.5'
+      verified: 'w-[26px] h-[26px] text-xs bottom-1.5 right-1.5'
     }
   };
 
@@ -68,6 +68,9 @@ export const UserAvatar = ({
 
   // Xử lý avatar fallback
   const rawAvatarUrl = user?.avatarUrl || user?.avatar || user?.profileImageUrl || user?.picture;
+  useEffect(() => {
+    setFailedAvatarUrl(null);
+  }, [rawAvatarUrl]);
   const displayName = user?.fullName || user?.name || user?.username || 'Wayfarer';
   const firstLetter = displayName.trim().charAt(0).toUpperCase() || 'W';
   const tooltipText = title || `${displayName} • ${currentTier.name} (${currentTier.icon})`;
@@ -84,11 +87,11 @@ export const UserAvatar = ({
           currentTier.avatarEffect || ''
         } ${currentTier.avatarRing || 'ring-2 ring-ink-200/80'}`}
       >
-        {rawAvatarUrl && !imageError ? (
+        {rawAvatarUrl && failedAvatarUrl !== rawAvatarUrl ? (
           <img
             src={rawAvatarUrl}
             alt={displayName}
-            onError={() => setImageError(true)}
+            onError={() => setFailedAvatarUrl(rawAvatarUrl)}
             className={`rounded-full object-cover bg-ink-100 ${currentSize.img} ${avatarClassName}`}
           />
         ) : (

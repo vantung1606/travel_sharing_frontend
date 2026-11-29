@@ -58,7 +58,7 @@ export const ROUTE_PERMISSION_MAP = {
   '/admin': 'DASHBOARD_VIEW',
   '/admin/dashboard': 'DASHBOARD_VIEW',
   '/admin/places': 'PLACES_VIEW',
-  '/admin/itineraries': 'PLACES_VIEW',
+  '/admin/itineraries': 'ITINERARIES_VIEW',
   '/admin/reviews': 'REVIEWS_VIEW',
   '/admin/reports': 'REPORTS_VIEW',
   '/admin/users': 'USERS_VIEW',
@@ -79,9 +79,8 @@ export const AdminRouteGuard = ({ children }) => {
   const isAdmin = isLoggedIn && roles.includes('ROLE_ADMIN');
   const isModerator = isLoggedIn && !isAdmin && roles.includes('ROLE_MODERATOR');
 
-  const rawPermissions = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
-  const permissions = rawPermissions.length > 0 
-    ? rawPermissions 
+  const permissions = Array.isArray(currentUser?.permissions)
+    ? currentUser.permissions
     : (isModerator ? DEFAULT_MODERATOR_PERMISSIONS : []);
 
   const requiredPermission = ROUTE_PERMISSION_MAP[location.pathname];

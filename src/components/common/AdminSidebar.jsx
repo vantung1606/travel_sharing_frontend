@@ -30,7 +30,7 @@ export const AdminSidebar = ({ onNavigate }) => {
   const isAdminUser = presentation.role === 'admin';
   const isModeratorUser = presentation.role === 'moderator';
   const rawPerms = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
-  const userPerms = rawPerms.length > 0 ? rawPerms : (isModeratorUser ? DEFAULT_MODERATOR_PERMISSIONS : []);
+  const userPerms = Array.isArray(currentUser?.permissions) ? rawPerms : (isModeratorUser ? DEFAULT_MODERATOR_PERMISSIONS : []);
 
   const pendingPlacesCount = stats?.pendingPlaces || 0;
   const hiddenReviewsCount = stats?.hiddenReviews || 0;
@@ -74,7 +74,7 @@ export const AdminSidebar = ({ onNavigate }) => {
           label: getStaffPageTitle('itineraries', currentUser),
           icon: Route,
           description: 'Lộ trình và kế hoạch chuyến đi',
-          permission: 'PLACES_VIEW'
+          permission: 'ITINERARIES_VIEW'
         },
         { 
           id: 'reviews', 

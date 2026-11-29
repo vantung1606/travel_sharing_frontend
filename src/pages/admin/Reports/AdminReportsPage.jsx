@@ -373,11 +373,13 @@ export const AdminReportsPage = () => {
   const formatAuditRelative = (dateStr) => formatVietnamRelativeTime(dateStr);
 
   const parseClientDevice = (userAgent) => {
-    if (!userAgent) return 'Web Client';
+    if (!userAgent || userAgent === 'Unknown') return 'Chưa xác định';
     const ua = userAgent.toLowerCase();
-    if (ua.includes('console')) return 'Admin Console';
-    if (ua.includes('iphone') || ua.includes('ipad') || ua.includes('android') || ua.includes('mobile')) return 'Mobile App';
-    return 'Web Browser';
+    if (ua.includes('wayfare android app')) return 'Ứng dụng Android';
+    if (ua.includes('wayfare ios app')) return 'Ứng dụng iOS';
+    if (ua.includes('android') || ua.includes('iphone') || ua.includes('ipad') || ua.includes('mobile')) return 'Trình duyệt di động';
+    if (ua.includes('mozilla') || ua.includes('chrome') || ua.includes('safari') || ua.includes('firefox')) return 'Trình duyệt web';
+    return 'Chưa xác định';
   };
 
   // Export CSV
@@ -1334,7 +1336,7 @@ export const AdminReportsPage = () => {
                           <td className="py-3.5 px-4 whitespace-nowrap text-ink-500">
                             <div className="flex items-center gap-1 font-mono text-[11px] text-ink-700 font-bold">
                               <Globe className="w-3 h-3 text-ink-400" />
-                              <span>{log.ipAddress || '118.69.190.10'}</span>
+                              <span>{log.ipAddress || 'Chưa xác định'}</span>
                             </div>
                             <div className="flex items-center gap-1 text-[10px] text-ink-400 mt-0.5">
                               <Laptop className="w-3 h-3 text-ink-400" />

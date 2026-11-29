@@ -272,7 +272,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
           }
           * {
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: "Arimo", sans-serif;
           }
           body {
             color: #1e293b;
@@ -294,7 +294,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
             font-size: 18pt;
             font-weight: 900;
             color: #0284c7;
-            letter-spacing: -0.5px;
+            letter-spacing: 0;
           }
           .brand-sub {
             font-size: 9pt;

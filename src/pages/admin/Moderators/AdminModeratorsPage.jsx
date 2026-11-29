@@ -1,122 +1,25 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  ShieldCheck, 
-  Shield, 
-  Users, 
-  MapPin, 
-  Star, 
-  MessageSquare, 
-  FileText, 
-  BarChart3, 
-  Palette, 
-  History, 
-  Check, 
-  X, 
-  Save, 
-  RotateCcw, 
-  Search, 
-  AlertCircle, 
-  CheckCircle2, 
-  ChevronDown, 
-  ChevronRight, 
-  Lock,
-  UserCheck
-} from 'lucide-react';
+import { Activity, BarChart3, Check, CheckCircle2, ChevronDown, ChevronRight, FileText, History, Lock, Map, MapPin, MessageSquare, Palette, RotateCcw, Save, Search, Shield, ShieldCheck, Star, Users, UserCheck, X } from 'lucide-react';
 import { adminPermissionApi } from '../../../services/api';
 import { useToast } from '../../../components/common/Toast';
 import { UserAvatar } from '../../../components/common/UserAvatar';
 
-// Định nghĩa các module nghiệp vụ và danh sách quyền tương ứng
-const MODULE_CONFIGS = [
-  {
-    key: 'REPORTS',
-    label: 'Xử lý Báo cáo & Tố cáo',
-    description: 'Cho phép Người giám sát truy cập phân hệ Báo cáo, xem các bài viết/đánh giá bị tố cáo và đưa ra quyết định xử lý hoặc bác bỏ.',
-    icon: MessageSquare,
-    badgeColor: 'rose',
-    accentBorder: 'border-rose-200',
-    accentBg: 'bg-rose-50/70',
-    accentText: 'text-rose-700',
-    permissionCodes: ['REPORTS_VIEW', 'REPORTS_RESOLVE', 'REPORTS_DISMISS']
-  },
-  {
-    key: 'PLACES',
-    label: 'Quản lý Địa điểm & Check-in',
-    description: 'Cho phép duyệt hoặc từ chối các địa điểm mới do người dùng gửi lên bản đồ du lịch.',
-    icon: MapPin,
-    badgeColor: 'clay',
-    accentBorder: 'border-clay-200',
-    accentBg: 'bg-clay-50/70',
-    accentText: 'text-clay-700',
-    permissionCodes: ['PLACES_VIEW', 'PLACES_APPROVE', 'PLACES_REJECT']
-  },
-  {
-    key: 'REVIEWS',
-    label: 'Kiểm duyệt Đánh giá Du khách',
-    description: 'Cho phép kiểm duyệt và xử lý các đánh giá vi phạm thuần phong mỹ tục, ẩn hoặc khôi phục đánh giá.',
-    icon: Star,
-    badgeColor: 'amber',
-    accentBorder: 'border-amber-200',
-    accentBg: 'bg-amber-50/70',
-    accentText: 'text-amber-800',
-    permissionCodes: ['REVIEWS_VIEW', 'REVIEWS_HIDE', 'REVIEWS_RESTORE']
-  },
-  {
-    key: 'POSTS',
-    label: 'Bài viết & Nhật ký Cộng đồng',
-    description: 'Cho phép kiểm duyệt bài viết du lịch của cộng đồng người dùng, ẩn các nội dung sai lệch hoặc vi phạm.',
-    icon: FileText,
-    badgeColor: 'indigo',
-    accentBorder: 'border-indigo-200',
-    accentBg: 'bg-indigo-50/70',
-    accentText: 'text-indigo-700',
-    permissionCodes: ['POSTS_VIEW', 'POSTS_HIDE', 'POSTS_RESTORE']
-  },
-  {
-    key: 'STATISTICS',
-    label: 'Thống kê & Phân tích Tăng trưởng',
-    description: 'Cho phép xem bảng điều khiển thống kê tăng trưởng thành viên, lượt tương tác và số liệu hệ thống.',
-    icon: BarChart3,
-    badgeColor: 'emerald',
-    accentBorder: 'border-emerald-200',
-    accentBg: 'bg-emerald-50/70',
-    accentText: 'text-emerald-700',
-    permissionCodes: ['STATISTICS_VIEW']
-  },
-  {
-    key: 'THEME',
-    label: 'Giao diện & Thương hiệu',
-    description: 'Cho phép xem và tùy biến bảng màu hệ thống, logo, tiêu đề SEO và nhận diện thương hiệu.',
-    icon: Palette,
-    badgeColor: 'purple',
-    accentBorder: 'border-purple-200',
-    accentBg: 'bg-purple-50/70',
-    accentText: 'text-purple-700',
-    permissionCodes: ['THEME_VIEW', 'THEME_EDIT', 'THEME_PUBLISH', 'THEME_RESET']
-  },
-  {
-    key: 'USERS',
-    label: 'Tra cứu Người dùng & Tài khoản',
-    description: 'Cho phép xem danh sách thành viên trong hệ thống (chỉ Quản trị viên tối cao mới được đổi quyền hoặc xóa).',
-    icon: Users,
-    badgeColor: 'sky',
-    accentBorder: 'border-sky-200',
-    accentBg: 'bg-sky-50/70',
-    accentText: 'text-sky-700',
-    permissionCodes: ['USERS_VIEW']
-  },
-  {
-    key: 'AUDIT',
-    label: 'Nhật ký Kiểm duyệt (Audit Logs)',
-    description: 'Cho phép tra cứu lịch sử các thao tác phê duyệt, xử lý vi phạm trong hệ thống.',
-    icon: History,
-    badgeColor: 'slate',
-    accentBorder: 'border-slate-200',
-    accentBg: 'bg-slate-50/70',
-    accentText: 'text-slate-700',
-    permissionCodes: ['AUDIT_VIEW']
-  }
-];
+const MODULE_PRESENTATION = {
+  DASHBOARD: { label: 'Tổng quan', icon: Activity, badgeColor: 'slate', accentBorder: 'border-slate-200', accentBg: 'bg-slate-50/70', accentText: 'text-slate-700' },
+  STATISTICS: { label: 'Thống kê', icon: BarChart3, badgeColor: 'emerald', accentBorder: 'border-emerald-200', accentBg: 'bg-emerald-50/70', accentText: 'text-emerald-700' },
+  PLACES: { label: 'Địa điểm', icon: MapPin, badgeColor: 'clay', accentBorder: 'border-clay-200', accentBg: 'bg-clay-50/70', accentText: 'text-clay-700' },
+  REVIEWS: { label: 'Đánh giá', icon: Star, badgeColor: 'amber', accentBorder: 'border-amber-200', accentBg: 'bg-amber-50/70', accentText: 'text-amber-800' },
+  REPORTS: { label: 'Báo cáo', icon: MessageSquare, badgeColor: 'rose', accentBorder: 'border-rose-200', accentBg: 'bg-rose-50/70', accentText: 'text-rose-700' },
+  POSTS: { label: 'Bài viết', icon: FileText, badgeColor: 'clay', accentBorder: 'border-clay-200', accentBg: 'bg-clay-50/70', accentText: 'text-clay-700' },
+  USERS: { label: 'Tài khoản', icon: Users, badgeColor: 'sky', accentBorder: 'border-sky-200', accentBg: 'bg-sky-50/70', accentText: 'text-sky-700' },
+  ITINERARIES: { label: 'Lịch trình', icon: Map, badgeColor: 'emerald', accentBorder: 'border-emerald-200', accentBg: 'bg-emerald-50/70', accentText: 'text-emerald-700' },
+  MODERATORS: { label: 'Giám sát viên', icon: UserCheck, badgeColor: 'amber', accentBorder: 'border-amber-200', accentBg: 'bg-amber-50/70', accentText: 'text-amber-800' },
+  THEME: { label: 'Giao diện', icon: Palette, badgeColor: 'rose', accentBorder: 'border-rose-200', accentBg: 'bg-rose-50/70', accentText: 'text-rose-700' },
+  SETTINGS: { label: 'Cấu hình', icon: Lock, badgeColor: 'slate', accentBorder: 'border-slate-200', accentBg: 'bg-slate-50/70', accentText: 'text-slate-700' },
+  AUDIT: { label: 'Nhật ký', icon: History, badgeColor: 'slate', accentBorder: 'border-slate-200', accentBg: 'bg-slate-50/70', accentText: 'text-slate-700' },
+};
+const ADMIN_ONLY_MODULES = new Set(['MODERATORS', 'SETTINGS']);
+const ADMIN_ONLY_CODES = new Set(['MODERATORS_VIEW', 'MODERATORS_MANAGE_PERMISSIONS', 'USERS_LOCK', 'USERS_UNLOCK', 'USERS_ASSIGN_ROLE', 'AUDIT_EXPORT']);
 
 export const AdminModeratorsPage = () => {
   const toast = useToast();
@@ -132,7 +35,21 @@ export const AdminModeratorsPage = () => {
   const [expandedDetails, setExpandedDetails] = useState({});
 
   // Module state: moduleKey -> boolean (true = được phép, false = bị chặn)
-  const [moduleStates, setModuleStates] = useState({});
+  const [permissionStates, setPermissionStates] = useState({});
+  const modules = useMemo(() => {
+    const grouped = catalog.reduce((result, permission) => {
+      if (!result[permission.module]) result[permission.module] = [];
+      result[permission.module].push(permission);
+      return result;
+    }, {});
+    return Object.entries(grouped).map(([key, permissions]) => ({
+      key,
+      permissions: [...permissions].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
+      ...MODULE_PRESENTATION[key],
+      label: MODULE_PRESENTATION[key]?.label || key,
+      description: MODULE_PRESENTATION[key] ? undefined : `Quyền do backend đăng ký trong phân hệ ${key}.`,
+    })).sort((a, b) => Math.min(...a.permissions.map(p => p.sortOrder ?? 0)) - Math.min(...b.permissions.map(p => p.sortOrder ?? 0)));
+  }, [catalog]);
 
   // Tải danh sách người giám sát và danh mục quyền hệ thống
   const loadInitialData = useCallback(async () => {
@@ -172,22 +89,14 @@ export const AdminModeratorsPage = () => {
 
       const effectivePerms = new Set(eff?.effectivePermissions || []);
 
-      // Tính trạng thái bật/tắt của từng module dựa trên effective permissions
-      const initialModuleStates = {};
-      MODULE_CONFIGS.forEach(mod => {
-        // Module được xem là BẬT nếu có ít nhất quyền VIEW hoặc phần lớn quyền của module đó
-        const primaryCode = mod.permissionCodes[0];
-        initialModuleStates[mod.key] = effectivePerms.has(primaryCode);
-      });
-
-      setModuleStates(initialModuleStates);
+      setPermissionStates(Object.fromEntries(catalog.map(permission => [permission.code, effectivePerms.has(permission.code)])));
     } catch (err) {
       console.error('Lỗi khi tính toán quyền hiệu lực:', err);
       toast.error('Không thể tải quyền của người giám sát: ' + err.message);
     } finally {
       setLoadingEffective(false);
     }
-  }, [toast]);
+  }, [catalog, toast]);
 
   useEffect(() => {
     if (selectedMod?.id) {
@@ -201,10 +110,20 @@ export const AdminModeratorsPage = () => {
       toast.info('Quản trị viên tối cao (Admin) luôn có toàn quyền trong toàn bộ hệ thống.');
       return;
     }
-    setModuleStates(prev => ({
-      ...prev,
-      [moduleKey]: !prev[moduleKey]
-    }));
+    const modulePermissions = modules.find(module => module.key === moduleKey)?.permissions || [];
+    const canEnable = modulePermissions.some(permission => !permissionStates[permission.code] && !ADMIN_ONLY_CODES.has(permission.code));
+    setPermissionStates(prev => {
+      const next = { ...prev };
+      modulePermissions.forEach(permission => {
+        if (!ADMIN_ONLY_CODES.has(permission.code)) next[permission.code] = canEnable;
+      });
+      return next;
+    });
+  };
+
+  const handleTogglePermission = code => {
+    if (isSuperAdmin || ADMIN_ONLY_CODES.has(code)) return;
+    setPermissionStates(prev => ({ ...prev, [code]: !prev[code] }));
   };
 
   // Toggle xem chi tiết từng quyền con
@@ -226,19 +145,9 @@ export const AdminModeratorsPage = () => {
     try {
       setSaving(true);
 
-      const allowList = [];
-      const denyList = [];
-
-      MODULE_CONFIGS.forEach(mod => {
-        const isEnabled = !!moduleStates[mod.key];
-        mod.permissionCodes.forEach(code => {
-          if (isEnabled) {
-            allowList.push(code);
-          } else {
-            denyList.push(code);
-          }
-        });
-      });
+      const inherited = new Set(effectiveData?.inheritedPermissions || []);
+      const allowList = catalog.filter(permission => permissionStates[permission.code] && !inherited.has(permission.code)).map(permission => permission.code);
+      const denyList = catalog.filter(permission => !permissionStates[permission.code] && inherited.has(permission.code)).map(permission => permission.code);
 
       await adminPermissionApi.updateUserPermissions(selectedMod.id, {
         allow: allowList,
@@ -330,7 +239,7 @@ export const AdminModeratorsPage = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm người giám sát theo tên, email..."
-                  className="w-full pl-8.5 pr-3 py-1.5 text-xs bg-[#FFFDF8] border border-ink-200 rounded-[4px] focus:outline-hidden focus:border-clay-600 focus:ring-1 focus:ring-clay-600 font-sans"
+                  className="w-full pl-10 pr-3 py-2 text-xs bg-[#FFFDF8] border border-ink-200 rounded-[4px] focus:outline-hidden focus:border-clay-600 focus:ring-1 focus:ring-clay-600 font-sans"
                 />
               </div>
             </div>
@@ -442,7 +351,7 @@ export const AdminModeratorsPage = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-serif text-ink-500">Trạng thái phân hệ:</span>
                   <span className="text-xs font-mono font-bold text-clay-700 bg-clay-50 px-2 py-0.5 rounded-[4px] border border-clay-200">
-                    {Object.values(moduleStates).filter(Boolean).length} / {MODULE_CONFIGS.length} Cho phép
+                    {Object.values(permissionStates).filter(Boolean).length} / {catalog.length} quyền
                   </span>
                 </div>
               )}
@@ -464,9 +373,12 @@ export const AdminModeratorsPage = () => {
 
           {/* Module Cards Grid */}
           <div className="space-y-3">
-            {MODULE_CONFIGS.map((mod) => {
-              const Icon = mod.icon;
-              const isChecked = isSuperAdmin ? true : !!moduleStates[mod.key];
+            {modules.map((mod) => {
+              const Icon = mod.icon || Shield;
+              const enabledCount = mod.permissions.filter(permission => permissionStates[permission.code]).length;
+              const isChecked = enabledCount === mod.permissions.length;
+              const isPartial = enabledCount > 0 && !isChecked;
+              const moduleHasEditablePermissions = mod.permissions.some(permission => !ADMIN_ONLY_MODULES.has(mod.key) && !ADMIN_ONLY_CODES.has(permission.code));
               const isExpanded = !!expandedDetails[mod.key];
 
               return (
@@ -497,16 +409,16 @@ export const AdminModeratorsPage = () => {
                             {mod.label}
                           </h3>
                           <span className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-[2px] uppercase ${
-                            isChecked
+                            isChecked || isPartial
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-ink-100 text-ink-500 border border-ink-200'
                           }`}>
-                            {isChecked ? 'Được phép' : 'Bị chặn'}
+                            {isChecked ? 'Được phép' : isPartial ? 'Một phần' : 'Bị chặn'}
                           </span>
                         </div>
 
                         <p className="text-xs text-ink-500 font-sans mt-1 leading-relaxed">
-                          {mod.description}
+                          {mod.description || `Danh mục quyền của phân hệ ${mod.key}, lấy từ backend.`}
                         </p>
                       </div>
                     </div>
@@ -517,12 +429,12 @@ export const AdminModeratorsPage = () => {
                         <input
                           type="checkbox"
                           checked={isChecked}
-                          disabled={isSuperAdmin}
+                          disabled={isSuperAdmin || !moduleHasEditablePermissions}
                           onChange={() => handleToggleModule(mod.key)}
                           className="w-5 h-5 rounded-[4px] border-ink-300 text-clay-700 focus:ring-clay-600 focus:ring-offset-0 cursor-pointer accent-clay-700"
                         />
                         <span className="text-xs font-serif font-bold text-ink-800 hidden sm:inline">
-                          {isChecked ? 'Đang cấp quyền' : 'Chặn quyền'}
+                          {moduleHasEditablePermissions ? `${enabledCount}/${mod.permissions.length} quyền` : 'Chỉ quản trị viên'}
                         </span>
                       </label>
                     </div>
@@ -544,7 +456,7 @@ export const AdminModeratorsPage = () => {
                       ) : (
                         <>
                           <ChevronRight className="w-3.5 h-3.5" />
-                          <span>Xem {mod.permissionCodes.length} quyền hệ thống chi tiết</span>
+                          <span>Xem {mod.permissions.length} quyền hệ thống chi tiết</span>
                         </>
                       )}
                     </button>
@@ -557,24 +469,24 @@ export const AdminModeratorsPage = () => {
                   {/* Sub-Permissions Detail List */}
                   {isExpanded && (
                     <div className="p-3 bg-[#FFFDF8] border-t border-ink-100 space-y-1.5 animate-in fade-in duration-150">
-                      {mod.permissionCodes.map((code) => {
-                        const permSpec = catalog.find(p => p.code === code);
+                      {mod.permissions.map((permSpec) => {
+                        const code = permSpec.code;
+                        const permissionIsAdminOnly = ADMIN_ONLY_MODULES.has(mod.key) || ADMIN_ONLY_CODES.has(code);
+                        const isPermissionEnabled = Boolean(permissionStates[code]);
                         return (
-                          <div 
+                          <label
                             key={code}
-                            className="flex items-center justify-between p-2 rounded-[4px] bg-[#F8F4EC]/50 text-xs font-sans"
+                            className="flex items-center justify-between gap-3 p-2 rounded-[4px] bg-[#F8F4EC]/50 text-xs font-sans"
                           >
-                            <div className="flex items-center gap-2">
-                              <span className={`w-2 h-2 rounded-full ${isChecked ? 'bg-emerald-500' : 'bg-ink-300'}`} />
+                            <span className="flex min-w-0 flex-1 items-center gap-2">
+                              <input type="checkbox" checked={isPermissionEnabled} disabled={isSuperAdmin || permissionIsAdminOnly} onChange={() => handleTogglePermission(code)} className="h-4 w-4 shrink-0 rounded accent-clay-700" />
                               <span className="font-mono font-bold text-ink-700 text-[11px]">{code}</span>
-                              <span className="text-ink-500 text-[11px]">
-                                — {permSpec?.name || 'Quyền thao tác hệ thống'}
+                              <span className="min-w-0 text-ink-500 text-[11px]">
+                                {permSpec.name || 'Quyền thao tác hệ thống'}
                               </span>
-                            </div>
-                            <span className="text-[10px] font-mono text-ink-400">
-                              {isChecked ? 'Hoạt động' : 'Vô hiệu hóa'}
                             </span>
-                          </div>
+                            <span className="shrink-0 text-[10px] text-ink-400">{permissionIsAdminOnly ? 'Chỉ quản trị viên' : isPermissionEnabled ? 'Cho phép' : 'Từ chối'}</span>
+                          </label>
                         );
                       })}
                     </div>
