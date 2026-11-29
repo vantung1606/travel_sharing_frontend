@@ -19,7 +19,6 @@ import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../ser
 import './HomePage.css';
 
 const HERO_BG = '/images/login/travel_banner_3.jpg';
-const CTA_BG = '/images/hero/saigon-sunset.jpg';
 const money = value =>
   new Intl.NumberFormat('vi-VN', {
     style: 'currency',
@@ -317,7 +316,7 @@ export const HomePage = () => {
         <div className="wf-container wf-hero-inner">
           <div className="wf-hero-content">
             <div className="wf-hero-copy">
-              <p className="wf-hero-kicker">WAYFARE · CỘNG ĐỒNG DU LỊCH VIỆT NAM</p>
+              <p className="wf-hero-kicker">WAYFARE · CỘNG ĐỒNG DU LỊCH</p>
               <h1 id="wf-hero-title">Du lịch Việt Nam bắt đầu từ chuyện thật.</h1>
               <p>
                 Tìm nơi đáng đến, nghe người đã đi kể lại, rồi chọn hành trình vừa với bạn.
@@ -412,7 +411,7 @@ export const HomePage = () => {
               </div>
               <Link to="/community" className="wf-text-link"><span>Mở cộng đồng</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            <div className="wf-stories">
+            <div className={`wf-stories ${stories.length === 1 ? 'is-single' : ''}`}>
               {stories.map(story => (
                 <article key={story.id} className="wf-story">
                   <Link to={`/community?post=${story.id}`} className="wf-story-media">
@@ -485,7 +484,7 @@ export const HomePage = () => {
                 <Link
                   key={place.id}
                   to={`/places/${place.id}`}
-                  className={`wf-place ${index === 0 ? 'is-lead' : ''}`}
+                  className="wf-place"
                 >
                   <Photo src={placeImage(place)} alt={`${place.name}${place.city ? `, ${place.city}` : ''}`} />
                   <span className="wf-place-veil" aria-hidden="true" />
@@ -577,10 +576,8 @@ export const HomePage = () => {
           CTA CUỐI TRANG
       ================================================================= */}
       <section className="wf-cta" aria-labelledby="wf-cta-title">
-        <img src={CTA_BG} alt="Hoàng hôn trên bờ sông Sài Gòn" loading="lazy" />
-        <span className="wf-cta-veil" aria-hidden="true" />
         <div className="wf-container wf-cta-inner">
-          <h2 id="wf-cta-title">Một chuyến đi hay thường bắt đầu từ một câu chuyện.</h2>
+          <h2 id="wf-cta-title">Bạn sẽ kể gì sau chuyến đi?</h2>
           <div className="wf-cta-actions">
             <Link to="/community" className="wf-btn wf-btn-solid">
               <span>Vào cộng đồng</span>
