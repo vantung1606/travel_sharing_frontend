@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Activity, BarChart3, Check, CheckCircle2, ChevronDown, ChevronRight, FileText, History, Lock, Map, MapPin, MessageSquare, Palette, RotateCcw, Save, Search, Shield, ShieldCheck, Star, Users, UserCheck, X } from 'lucide-react';
+import { Activity, AlertCircle, BarChart3, Check, CheckCircle2, ChevronDown, ChevronRight, FileText, History, Lock, Map, MapPin, MessageSquare, Palette, RotateCcw, Save, Search, Shield, ShieldCheck, Star, Users, UserCheck, X } from 'lucide-react';
 import { adminPermissionApi } from '../../../services/api';
 import { useToast } from '../../../components/common/Toast';
 import { UserAvatar } from '../../../components/common/UserAvatar';
