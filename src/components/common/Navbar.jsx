@@ -239,10 +239,11 @@ export const Navbar = () => {
               {!isLoggedIn ? (
                 <button
                   onClick={() => { setAuthMode('login'); setIsAuthModalOpen(true); }}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-clay-600 hover:bg-clay-700 text-white text-xs font-bold shadow-xs hover:shadow-clay-600/30 transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-2.5 py-2 sm:px-4 rounded-full bg-clay-600 hover:bg-clay-700 text-white text-xs font-bold shadow-xs hover:shadow-clay-600/30 transition-all cursor-pointer shrink-0"
+                  aria-label="Đăng nhập"
                 >
                   <User className="w-3.5 h-3.5 text-white" />
-                  <span>Đăng nhập</span>
+                  <span className="hidden sm:inline">Đăng nhập</span>
                 </button>
               ) : (
                 <div ref={profileDropdownRef} className="relative group ml-1">
