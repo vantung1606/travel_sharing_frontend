@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  BookOpen,
   CalendarDays,
   Check,
   Compass,
@@ -19,27 +18,30 @@ import { useToast } from '../../../components/common/Toast';
 import { itineraryApi, normalizeMediaUrl, placeApi, postApi } from '../../../services/api';
 import './HomePage.css';
 
-const HERO_PHOTO_FALLBACKS = [
-  { city: 'Ninh Bình', name: 'Tràng An & Tam Cốc', image: '/images/hero/ninh-binh.jpg' },
-  { city: 'Đà Nẵng', name: 'Bà Nà & Cầu Vàng', image: '/images/login/travel_banner_2.jpg' },
-  { city: 'Miền cao', name: 'Săn mây vùng núi phía Bắc', image: '/images/hero/nui-may.jpg' },
-];
-
-const VALUE_PILLARS = [
+const HERO_SLIDES_FALLBACK = [
   {
-    icon: MapPin,
-    title: 'Tọa độ bản địa xác thực',
-    desc: 'Địa điểm có hình ảnh, vị trí GPS và đánh giá thực tế từ du khách.',
+    id: 'fallback-nb',
+    city: 'Ninh Bình',
+    name: 'Tràng An & Hang Múa',
+    category: 'Di sản & Thiên nhiên',
+    image: '/images/hero/ninh-binh.jpg',
+    to: '/explore?keyword=Ninh%20B%C3%ACnh',
   },
   {
-    icon: BookOpen,
-    title: 'Nhật ký hành trình thực tế',
-    desc: 'Góc nhìn chân thực về chi phí, thời điểm đẹp và lưu ý trên đường đi.',
+    id: 'fallback-dn',
+    city: 'Đà Nẵng',
+    name: 'Bà Nà & Cầu Vàng',
+    category: 'Kiến trúc & Mây núi',
+    image: '/images/login/travel_banner_2.jpg',
+    to: '/explore?keyword=%C4%90%C3%A0%20N%E1%BA%B5ng',
   },
   {
-    icon: CalendarDays,
-    title: 'Lịch trình chi tiết từng ngày',
-    desc: 'Tham khảo và sao chép lịch trình mẫu về hồ sơ để tùy chỉnh theo ý bạn.',
+    id: 'fallback-mc',
+    city: 'Tây Bắc',
+    name: 'Săn mây đỉnh núi',
+    category: 'Phượt & Khám phá',
+    image: '/images/hero/nui-may.jpg',
+    to: '/explore',
   },
 ];
 
@@ -50,7 +52,7 @@ const money = value =>
     maximumFractionDigits: 0
   }).format(Number(value));
 
-const excerpt = (text, length = 140) => {
+const excerpt = (text, length = 130) => {
   const plain = String(text || '').replace(/<[^>]*>/g, '').trim();
   return plain.length > length ? `${plain.slice(0, length).trimEnd()}…` : plain;
 };
@@ -77,43 +79,9 @@ function Photo({ src, alt, className = '', eager = false }) {
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
       aria-hidden={!alt || undefined}
-      className={`home-photo-placeholder ${className}`}
+      className={`hm-photo-fallback ${className}`}
     >
       <Compass aria-hidden="true" />
-    </div>
-  );
-}
-
-function SectionHeading({ index, eyebrow, title, description, to, linkText }) {
-  return (
-    <div className="home-section-head">
-      <div className="home-section-title-wrap">
-        <p className="home-section-eyebrow">
-          <span className="home-section-num">{index}</span>
-          <span>{eyebrow}</span>
-        </p>
-        <h2>{title}</h2>
-        {description && <p className="home-section-desc">{description}</p>}
-      </div>
-      <Link to={to} className="home-ghost-link">
-        <span>{linkText}</span>
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </Link>
-    </div>
-  );
-}
-
-function EmptyState({ loading, onRetry }) {
-  return (
-    <div className={`home-empty ${loading ? 'is-loading' : ''}`} role="status">
-      <Compass size={22} aria-hidden="true" />
-      <p>{loading ? 'Đang tải dữ liệu khám phá từ cộng đồng…' : 'Chưa có dữ liệu để hiển thị lúc này.'}</p>
-      {!loading && (
-        <button type="button" className="home-ghost-link" onClick={onRetry}>
-          <span>Tải lại</span>
-          <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      )}
     </div>
   );
 }
@@ -127,6 +95,8 @@ export const HomePage = () => {
   const [places, setPlaces] = useState([]);
   const [stories, setStories] = useState([]);
   const [journeys, setJourneys] = useState([]);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [placeFilter, setPlaceFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [copied, setCopied] = useState({});
@@ -139,8 +109,9 @@ export const HomePage = () => {
 
     const loadPlaces = async () => {
       const featured = await placeApi.getFeaturedPlaces();
-      if (featured.length) return featured;
-      return (await placeApi.getPlacesPaged({ page: 0, size: 32, status: 'ACTIVE' }))?.items || [];
+      if (featured.length >= 4) return featured;
+      const paged = (await placeApi.getPlacesPaged({ page: 0, size: 32, status: 'ACTIVE' }))?.items || [];
+      return [...featured, ...paged.filter(p => !featured.some(f => f.id === p.id))];
     };
 
     Promise.allSettled([
@@ -157,18 +128,18 @@ export const HomePage = () => {
 
       const seenCities = new Set();
       const seenImages = new Set();
-      const diversePlaces = [];
+      const diverse = [];
       for (const place of livePlaces) {
         const cityKey = place.city || place.id;
         const imgKey = placeImage(place) || place.id;
         if (!seenCities.has(cityKey) && !seenImages.has(imgKey)) {
           seenCities.add(cityKey);
           seenImages.add(imgKey);
-          diversePlaces.push(place);
+          diverse.push(place);
         }
       }
-      const remaining = livePlaces.filter(place => !diversePlaces.includes(place));
-      setPlaces([...diversePlaces, ...remaining].slice(0, 4));
+      const rest = livePlaces.filter(p => !diverse.includes(p));
+      setPlaces([...diverse, ...rest].slice(0, 8));
 
       setStories(
         postResult.status === 'fulfilled' && Array.isArray(postResult.value)
@@ -193,7 +164,7 @@ export const HomePage = () => {
     };
   }, [retry, currentUser?.email]);
 
-  // Technical SEO: Page title, description & Schema.org JSON-LD (WebSite + ItemList)
+  // SEO Title, Meta Description & Schema.org JSON-LD
   useEffect(() => {
     document.title = 'Wayfare — Khám phá điểm đến, nhật ký hành trình & lịch trình du lịch Việt Nam';
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -224,7 +195,7 @@ export const HomePage = () => {
               {
                 '@type': 'ItemList',
                 name: 'Điểm đến du lịch nổi bật trên Wayfare',
-                itemListElement: places.map((place, index) => ({
+                itemListElement: places.slice(0, 4).map((place, index) => ({
                   '@type': 'ListItem',
                   position: index + 1,
                   name: place.name,
@@ -251,6 +222,46 @@ export const HomePage = () => {
       if (existing) existing.remove();
     };
   }, [places]);
+
+  const heroSlides = useMemo(() => {
+    const picked = [];
+    const seen = new Set();
+    for (const p of places) {
+      const img = placeImage(p);
+      if (!img || seen.has(img)) continue;
+      seen.add(img);
+      picked.push({
+        id: p.id,
+        city: p.city || 'Việt Nam',
+        name: p.name,
+        category: p.category || 'Điểm đến nổi bật',
+        rating: Number(p.averageRating) > 0 ? Number(p.averageRating).toFixed(1) : null,
+        image: img,
+        to: `/places/${p.id}`,
+      });
+      if (picked.length === 3) break;
+    }
+    for (const fb of HERO_SLIDES_FALLBACK) {
+      if (picked.length === 3) break;
+      if (!seen.has(fb.image)) {
+        seen.add(fb.image);
+        picked.push(fb);
+      }
+    }
+    return picked;
+  }, [places]);
+
+  const activeSlide = heroSlides[activeSlideIdx] || heroSlides[0];
+
+  const placeCategories = useMemo(() => {
+    const cats = [...new Set(places.map(p => p.category).filter(Boolean))].slice(0, 4);
+    return ['all', ...cats];
+  }, [places]);
+
+  const filteredPlaces = useMemo(() => {
+    const list = placeFilter === 'all' ? places : places.filter(p => p.category === placeFilter);
+    return list.slice(0, 4);
+  }, [places, placeFilter]);
 
   const requireAuth = () => {
     if (isLoggedIn) return true;
@@ -327,237 +338,191 @@ export const HomePage = () => {
     navigate(q ? `/explore?keyword=${encodeURIComponent(q)}` : '/explore');
   };
 
-  const quickDestinations = useMemo(
-    () => [...new Set(places.map(place => place.city).filter(Boolean))].slice(0, 5),
-    [places]
-  );
-
-  const heroTriptych = useMemo(() => {
-    const selected = [];
-    const seenImages = new Set();
-    for (const place of places) {
-      const image = placeImage(place);
-      if (!image || seenImages.has(image)) continue;
-      seenImages.add(image);
-      selected.push({
-        city: place.city || 'Việt Nam',
-        name: place.name,
-        image,
-        rating: Number(place.averageRating) > 0 ? Number(place.averageRating).toFixed(1) : null,
-        to: `/places/${place.id}`,
-      });
-      if (selected.length === 3) break;
-    }
-    for (const item of HERO_PHOTO_FALLBACKS) {
-      if (selected.length === 3) break;
-      if (seenImages.has(item.image)) continue;
-      seenImages.add(item.image);
-      selected.push({ ...item, to: `/explore?keyword=${encodeURIComponent(item.city)}` });
-    }
-    return selected;
-  }, [places]);
-
   const leadStory = stories[0];
-  const sideStories = stories.slice(1);
-  const leadJourney = journeys[0];
-  const restJourneys = journeys.slice(1);
+  const restStories = stories.slice(1);
 
   return (
-    <main className="home-root">
-      {/* 1. ARCHITECTURAL LIGHT EDITORIAL HERO */}
-      <section className="home-hero" aria-labelledby="home-hero-title">
-        <div className="home-container home-hero-grid">
-          <div className="home-hero-copy">
-            <p className="home-hero-eyebrow">
-              <span className="home-eyebrow-rule" aria-hidden="true" />
-              <span>Cẩm nang du lịch cộng đồng Việt Nam</span>
-            </p>
-            <h1 id="home-hero-title">
-              Khám phá Việt Nam qua góc nhìn của <em>người đã đi.</em>
-            </h1>
-            <p className="home-hero-subtitle">
-              Tìm tọa độ bản địa đáng ghé, đọc nhật ký hành trình thực tế và lưu lại lịch trình chi tiết cho chuyến đi tiếp theo.
-            </p>
-
-            <form className="home-search-pill" onSubmit={handleSearch} role="search" aria-label="Tìm kiếm điểm đến du lịch">
-              <label htmlFor="home-destination-search" className="sr-only">
-                Tìm địa điểm hoặc tỉnh thành
-              </label>
-              <div className="home-search-field">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  id="home-destination-search"
-                  type="search"
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                  placeholder="Bạn muốn đi đâu? (Đà Lạt, Phú Quốc, Đà Nẵng…)"
-                />
+    <main className="hm-root">
+      {/* 1. MODERN PANORAMIC SHOWCASE HERO */}
+      <section className="hm-hero" aria-labelledby="hm-hero-title">
+        <div className="hm-container">
+          <div className="hm-hero-top">
+            <div className="hm-hero-headline">
+              <span className="hm-pill-tag">Khám phá du lịch Việt Nam</span>
+              <h1 id="hm-hero-title">Chọn điểm đến, đọc trải nghiệm thật và lên lịch trình gọn nhẹ.</h1>
+            </div>
+            <div className="hm-hero-sub">
+              <p>
+                Tổng hợp địa điểm bản địa có đánh giá thực tế, nhật ký hành trình từ cộng đồng và lịch trình chi tiết từng ngày.
+              </p>
+              <div className="hm-hero-quick-links">
+                <Link to="/explore" className="hm-link-dark">
+                  <span>Bản đồ điểm đến</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  className="hm-link-outline"
+                  onClick={() => openAIGeneratorWithItem(null)}
+                >
+                  <CalendarDays size={16} aria-hidden="true" />
+                  <span>Lập lịch trình</span>
+                </button>
               </div>
-              <button type="submit" className="home-btn-primary">
-                <span>Khám phá</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </form>
-
-            {quickDestinations.length > 0 && (
-              <nav className="home-quick-cities" aria-label="Điểm đến nổi bật theo tỉnh thành">
-                <span className="home-quick-label">Gợi ý:</span>
-                {quickDestinations.map(city => (
-                  <button
-                    key={city}
-                    type="button"
-                    className="home-city-chip"
-                    onClick={() => navigate(`/explore?keyword=${encodeURIComponent(city)}`)}
-                  >
-                    {city}
-                  </button>
-                ))}
-              </nav>
-            )}
+            </div>
           </div>
 
-          <div className="home-hero-triptych" aria-label="Hình ảnh điểm đến nổi bật tại Việt Nam">
-            {heroTriptych.map((item, idx) => (
-              <Link
-                key={`${item.image}-${idx}`}
-                to={item.to}
-                className={`home-triptych-card is-slot-${idx + 1}`}
-              >
-                <Photo src={item.image} alt={`${item.name} tại ${item.city}`} eager={idx === 0} />
-                <div className="home-triptych-scrim" aria-hidden="true" />
-                {item.rating && (
-                  <span className="home-triptych-rating">
-                    <Star size={13} fill="currentColor" aria-hidden="true" />
-                    {item.rating}
-                  </span>
-                )}
-                <div className="home-triptych-caption">
-                  <span>{item.city}</span>
-                  <strong>{item.name}</strong>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+          {/* Interactive Full-Width Panoramic Stage */}
+          <div className="hm-stage">
+            <Link to={activeSlide.to} className="hm-stage-media" aria-label={`Xem ${activeSlide.name}`}>
+              <Photo src={activeSlide.image} alt={`${activeSlide.name} - ${activeSlide.city}`} eager />
+              <div className="hm-stage-scrim" aria-hidden="true" />
+            </Link>
 
-      {/* 2. EDITORIAL VALUE STRIP */}
-      <section className="home-pillars-strip" aria-label="Giá trị cốt lõi của Wayfare">
-        <div className="home-container home-pillars-grid">
-          {VALUE_PILLARS.map(pillar => {
-            const Icon = pillar.icon;
-            return (
-              <div key={pillar.title} className="home-pillar-item">
-                <span className="home-pillar-icon" aria-hidden="true">
-                  <Icon size={18} />
+            <div className="hm-stage-overlay">
+              <div className="hm-stage-info">
+                <span className="hm-stage-badge">
+                  <MapPin size={14} aria-hidden="true" />
+                  {activeSlide.city}
                 </span>
-                <div>
-                  <h2 className="home-pillar-title">{pillar.title}</h2>
-                  <p className="home-pillar-desc">{pillar.desc}</p>
+                <h2>{activeSlide.name}</h2>
+                <p>{activeSlide.category}</p>
+              </div>
+
+              <div className="hm-stage-controls">
+                <form className="hm-dock-search" onSubmit={handleSearch} role="search" aria-label="Tìm địa điểm du lịch">
+                  <label htmlFor="hm-search-input" className="sr-only">Tìm địa điểm hoặc tỉnh thành</label>
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    id="hm-search-input"
+                    type="search"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder="Tìm Đà Lạt, Phú Quốc, quán cà phê..."
+                  />
+                  <button type="submit" className="hm-btn-accent">
+                    <span>Tìm kiếm</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </form>
+
+                {/* Interactive Slide Switcher */}
+                <div className="hm-switcher" role="tablist" aria-label="Chọn điểm đến nổi bật">
+                  {heroSlides.map((slide, idx) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeSlideIdx}
+                      className={`hm-switch-card ${idx === activeSlideIdx ? 'is-active' : ''}`}
+                      onClick={() => setActiveSlideIdx(idx)}
+                    >
+                      <div className="hm-switch-thumb">
+                        <Photo src={slide.image} alt={slide.name} />
+                      </div>
+                      <div className="hm-switch-text">
+                        <span>{slide.city}</span>
+                        <strong>{slide.name}</strong>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 3. SECTION 01: FEATURED DESTINATIONS BENTO GRID */}
-      <section className="home-section" aria-labelledby="section-places-title">
-        <div className="home-container">
-          <SectionHeading
-            index="01"
-            eyebrow="Điểm đến tuyển chọn"
-            title="Những tọa độ được cộng đồng yêu thích"
-            description="Lựa chọn từ các địa danh, quán cà phê và điểm ngắm cảnh có đánh giá thực tế."
-            to="/explore"
-            linkText="Xem tất cả địa điểm"
-          />
+      {/* 2. INTERACTIVE FILTERABLE DESTINATIONS GRID */}
+      <section className="hm-section" aria-labelledby="hm-places-heading">
+        <div className="hm-container">
+          <div className="hm-section-bar">
+            <div>
+              <span className="hm-kicker">01 · Địa điểm nổi bật</span>
+              <h2 id="hm-places-heading">Những tọa độ được cộng đồng đề xuất</h2>
+            </div>
 
-          {places.length ? (
-            <div className="home-bento-grid">
-              {places.map((place, idx) => {
-                const isHeroBento = idx === 0;
-                const isWideBento = idx === 3;
-                return (
-                  <Link
-                    key={place.id}
-                    to={`/places/${place.id}`}
-                    className={`home-bento-card ${
-                      isHeroBento ? 'is-hero' : isWideBento ? 'is-wide' : 'is-compact'
-                    }`}
-                  >
-                    <div className="home-bento-media">
-                      <Photo src={placeImage(place)} alt={`${place.name} - ${place.city || 'Việt Nam'}`} />
-                      <div className="home-bento-scrim" aria-hidden="true" />
-                    </div>
-                    <div className="home-bento-content">
-                      <div className="home-bento-top">
-                        <span className="home-bento-city">
-                          <MapPin size={13} aria-hidden="true" />
-                          {place.city || 'Việt Nam'}
-                        </span>
-                        <span className="home-bento-arrow" aria-hidden="true">
-                          <ArrowUpRight size={16} />
-                        </span>
-                      </div>
-                      <div className="home-bento-bottom">
-                        <span className="home-bento-cat">{place.category || 'Khám phá'}</span>
-                        <h3>{place.name}</h3>
-                        {isWideBento && place.description && (
-                          <p className="home-bento-desc">{excerpt(place.description, 95)}</p>
-                        )}
-                        <div className="home-bento-meta">
-                          {Number(place.averageRating) > 0 ? (
-                            <span className="home-rating-inline">
-                              <Star size={14} fill="currentColor" aria-hidden="true" />
-                              <strong>{Number(place.averageRating).toFixed(1)}</strong>
-                              <span>({place.reviewCount || 1} đánh giá)</span>
-                            </span>
-                          ) : (
-                            <span>Điểm đến mới trên Wayfare</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="hm-filter-row" role="group" aria-label="Lọc nhanh theo loại hình">
+              {placeCategories.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`hm-filter-chip ${placeFilter === cat ? 'is-active' : ''}`}
+                  onClick={() => setPlaceFilter(cat)}
+                >
+                  {cat === 'all' ? 'Tất cả' : cat}
+                </button>
+              ))}
+              <Link to="/explore" className="hm-see-all">
+                <span>Xem tất cả</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {filteredPlaces.length ? (
+            <div className="hm-places-grid">
+              {filteredPlaces.map(place => (
+                <Link key={place.id} to={`/places/${place.id}`} className="hm-place-card">
+                  <div className="hm-place-thumb">
+                    <Photo src={placeImage(place)} alt={`${place.name} tại ${place.city || 'Việt Nam'}`} />
+                    {Number(place.averageRating) > 0 && (
+                      <span className="hm-place-rating">
+                        <Star size={13} fill="currentColor" aria-hidden="true" />
+                        {Number(place.averageRating).toFixed(1)}
+                      </span>
+                    )}
+                    <span className="hm-place-city">{place.city || 'Việt Nam'}</span>
+                  </div>
+                  <div className="hm-place-body">
+                    <span className="hm-place-cat">{place.category || 'Khám phá'}</span>
+                    <h3>{place.name}</h3>
+                    {place.address && <p>{excerpt(place.address, 65)}</p>}
+                  </div>
+                </Link>
+              ))}
             </div>
           ) : (
-            <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
+            <div className="hm-empty" role="status">
+              <Compass size={22} aria-hidden="true" />
+              <p>{loading ? 'Đang tải danh sách địa điểm…' : 'Chưa có địa điểm phù hợp.'}</p>
+              {!loading && (
+                <button type="button" className="hm-link-outline" onClick={() => setRetry(v => v + 1)}>
+                  Tải lại
+                </button>
+              )}
+            </div>
           )}
         </div>
       </section>
 
-      {/* 4. SECTION 02: COMMUNITY TRAVEL JOURNAL */}
-      <section className="home-section home-section-tinted" aria-labelledby="section-stories-title">
-        <div className="home-container">
-          <SectionHeading
-            index="02"
-            eyebrow="Nhật ký hành trình"
-            title="Câu chuyện thực tế từ những người đã đi"
-            description="Chia sẻ kinh nghiệm, chi phí, góc chụp và những lưu ý nhỏ cho chuyến đi trọn vẹn hơn."
-            to="/community"
-            linkText="Vào cộng đồng"
-          />
+      {/* 3. HIGH-CONTRAST DARK OBSIDIAN COMMUNITY SPOTLIGHT */}
+      <section className="hm-dark-band" aria-labelledby="hm-stories-heading">
+        <div className="hm-container">
+          <div className="hm-section-bar is-dark">
+            <div>
+              <span className="hm-kicker is-light">02 · Nhật ký cộng đồng</span>
+              <h2 id="hm-stories-heading">Góc nhìn thực tế từ những chuyến đi</h2>
+            </div>
+            <Link to="/community" className="hm-see-all is-dark">
+              <span>Vào bảng tin cộng đồng</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
 
           {leadStory ? (
-            <div className="home-editorial-grid">
-              <article className="home-story-lead">
-                <Link to={`/community?post=${leadStory.id}`} className="home-story-lead-media">
-                  <Photo
-                    src={postImage(leadStory)}
-                    alt={leadStory.title || leadStory.authorName || 'Bài viết du lịch cộng đồng'}
-                  />
-                  {leadStory.category && <span className="home-story-badge">{leadStory.category}</span>}
+            <div className="hm-dark-grid">
+              <article className="hm-dark-lead">
+                <Link to={`/community?post=${leadStory.id}`} className="hm-dark-lead-media">
+                  <Photo src={postImage(leadStory)} alt={leadStory.title || leadStory.authorName || 'Bài viết cộng đồng'} />
+                  {leadStory.category && <span className="hm-dark-cat">{leadStory.category}</span>}
                 </Link>
-
-                <div className="home-story-lead-body">
-                  <div className="home-author-row">
+                <div className="hm-dark-lead-body">
+                  <div className="hm-dark-author">
                     {leadStory.authorAvatar ? (
-                      <img src={normalizeMediaUrl(leadStory.authorAvatar)} alt={leadStory.authorName || ''} className="home-avatar" loading="lazy" />
+                      <img src={normalizeMediaUrl(leadStory.authorAvatar)} alt={leadStory.authorName || ''} className="hm-avatar" loading="lazy" />
                     ) : (
-                      <span className="home-avatar home-avatar-fallback" aria-hidden="true">
+                      <span className="hm-avatar hm-avatar-fallback" aria-hidden="true">
                         {(leadStory.authorName || 'W').slice(0, 1).toUpperCase()}
                       </span>
                     )}
@@ -566,25 +531,21 @@ export const HomePage = () => {
                       {leadStory.location && <span> · {leadStory.location}</span>}
                     </div>
                   </div>
-
                   <h3>
                     <Link to={`/community?post=${leadStory.id}`}>
-                      {leadStory.title || excerpt(leadStory.content, 80)}
+                      {leadStory.title || excerpt(leadStory.content, 85)}
                     </Link>
                   </h3>
-
-                  {leadStory.content && <p>{excerpt(leadStory.content, 175)}</p>}
-
-                  <div className="home-story-actions">
-                    <Link to={`/community?post=${leadStory.id}`} className="home-inline-link">
-                      <span>Đọc toàn bộ bài viết</span>
+                  {leadStory.content && <p>{excerpt(leadStory.content, 165)}</p>}
+                  <div className="hm-dark-actions">
+                    <Link to={`/community?post=${leadStory.id}`} className="hm-btn-accent">
+                      <span>Đọc bài viết</span>
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
-
-                    <div className="home-reaction-group">
+                    <div className="hm-reaction-pair">
                       <button
                         type="button"
-                        className={`home-icon-btn ${leadStory.isLiked ? 'is-active' : ''}`}
+                        className={`hm-dark-icon-btn ${leadStory.isLiked ? 'is-liked' : ''}`}
                         disabled={pending[`like-${leadStory.id}`]}
                         aria-pressed={!!leadStory.isLiked}
                         aria-label={`Thích bài viết (${leadStory.likeCount || 0})`}
@@ -595,7 +556,7 @@ export const HomePage = () => {
                       </button>
                       <button
                         type="button"
-                        className={`home-icon-btn ${leadStory.isBookmarked ? 'is-saved' : ''}`}
+                        className={`hm-dark-icon-btn ${leadStory.isBookmarked ? 'is-saved' : ''}`}
                         disabled={pending[`bookmark-${leadStory.id}`]}
                         aria-pressed={!!leadStory.isBookmarked}
                         aria-label="Lưu bài viết"
@@ -608,209 +569,163 @@ export const HomePage = () => {
                 </div>
               </article>
 
-              {sideStories.length > 0 && (
-                <div className="home-story-stack">
-                  {sideStories.map(story => (
-                    <article key={story.id} className="home-story-mini">
-                      <Link to={`/community?post=${story.id}`} className="home-story-mini-thumb">
-                        <Photo src={postImage(story)} alt={story.title || story.authorName || 'Bài viết cộng đồng'} />
-                      </Link>
-                      <div className="home-story-mini-body">
-                        <div className="home-story-mini-meta">
-                          <span>{story.authorName || 'Thành viên Wayfare'}</span>
-                          {story.category && <span aria-hidden="true">·</span>}
-                          {story.category && <span>{story.category}</span>}
-                        </div>
-                        <h3>
-                          <Link to={`/community?post=${story.id}`}>
-                            {story.title || excerpt(story.content, 68)}
-                          </Link>
-                        </h3>
-                        {story.content && <p>{excerpt(story.content, 92)}</p>}
-                        <div className="home-story-actions">
-                          <Link to={`/community?post=${story.id}`} className="home-inline-link">
-                            <span>Xem chi tiết</span>
-                            <ArrowUpRight size={15} aria-hidden="true" />
-                          </Link>
-                          <div className="home-reaction-group">
-                            <button
-                              type="button"
-                              className={`home-icon-btn ${story.isLiked ? 'is-active' : ''}`}
-                              disabled={pending[`like-${story.id}`]}
-                              aria-pressed={!!story.isLiked}
-                              aria-label={`Thích bài viết (${story.likeCount || 0})`}
-                              onClick={() => toggleStoryReaction(story, 'like')}
-                            >
-                              <Heart size={15} fill={story.isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
-                              <span>{story.likeCount || 0}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className={`home-icon-btn ${story.isBookmarked ? 'is-saved' : ''}`}
-                              disabled={pending[`bookmark-${story.id}`]}
-                              aria-pressed={!!story.isBookmarked}
-                              aria-label="Lưu bài viết"
-                              onClick={() => toggleStoryReaction(story, 'bookmark')}
-                            >
-                              <Bookmark size={15} fill={story.isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-                            </button>
-                          </div>
+              <div className="hm-dark-list">
+                {restStories.map(story => (
+                  <article key={story.id} className="hm-dark-item">
+                    <Link to={`/community?post=${story.id}`} className="hm-dark-item-thumb">
+                      <Photo src={postImage(story)} alt={story.title || story.authorName || 'Bài viết'} />
+                    </Link>
+                    <div className="hm-dark-item-body">
+                      <span className="hm-dark-item-meta">
+                        {story.authorName || 'Thành viên Wayfare'}
+                        {story.category ? ` · ${story.category}` : ''}
+                      </span>
+                      <h3>
+                        <Link to={`/community?post=${story.id}`}>
+                          {story.title || excerpt(story.content, 72)}
+                        </Link>
+                      </h3>
+                      {story.content && <p>{excerpt(story.content, 92)}</p>}
+                      <div className="hm-dark-item-foot">
+                        <Link to={`/community?post=${story.id}`} className="hm-link-accent">
+                          Xem chi tiết <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                        <div className="hm-reaction-pair">
+                          <button
+                            type="button"
+                            className={`hm-dark-icon-btn ${story.isLiked ? 'is-liked' : ''}`}
+                            disabled={pending[`like-${story.id}`]}
+                            aria-pressed={!!story.isLiked}
+                            onClick={() => toggleStoryReaction(story, 'like')}
+                          >
+                            <Heart size={14} fill={story.isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
+                            <span>{story.likeCount || 0}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`hm-dark-icon-btn ${story.isBookmarked ? 'is-saved' : ''}`}
+                            disabled={pending[`bookmark-${story.id}`]}
+                            aria-pressed={!!story.isBookmarked}
+                            aria-label="Lưu bài viết"
+                            onClick={() => toggleStoryReaction(story, 'bookmark')}
+                          >
+                            <Bookmark size={14} fill={story.isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+                          </button>
                         </div>
                       </div>
-                    </article>
-                  ))}
-
-                  <div className="home-story-cta-box">
-                    <div>
-                      <strong>Bạn vừa có một chuyến đi đáng nhớ?</strong>
-                      <p>Chia sẻ góc nhìn và địa điểm yêu thích với cộng đồng Wayfare.</p>
                     </div>
-                    <Link to="/community" className="home-btn-outline">
-                      <span>Đăng bài viết</span>
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              )}
+                  </article>
+                ))}
+              </div>
             </div>
           ) : (
-            <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
+            <div className="hm-empty is-dark" role="status">
+              <Compass size={22} aria-hidden="true" />
+              <p>{loading ? 'Đang tải nhật ký cộng đồng…' : 'Chưa có bài viết công khai.'}</p>
+            </div>
           )}
         </div>
       </section>
 
-      {/* 5. SECTION 03: CURATED ITINERARIES */}
-      <section className="home-section" aria-labelledby="section-itineraries-title">
-        <div className="home-container">
-          <SectionHeading
-            index="03"
-            eyebrow="Lịch trình sẵn sàng"
-            title="Lên kế hoạch nhanh từ các hành trình mẫu"
-            description="Tham khảo lịch trình chi tiết từng ngày và sao chép về tài khoản để tùy biến lại theo ý bạn."
-            to="/itineraries"
-            linkText="Quản lý lịch trình"
-          />
+      {/* 4. MODERN 3-COLUMN ITINERARY RAIL */}
+      <section className="hm-section hm-slate-band" aria-labelledby="hm-trips-heading">
+        <div className="hm-container">
+          <div className="hm-section-bar">
+            <div>
+              <span className="hm-kicker">03 · Lịch trình gợi ý</span>
+              <h2 id="hm-trips-heading">Kế hoạch sẵn sàng cho chuyến đi tiếp theo</h2>
+            </div>
+            <Link to="/itineraries" className="hm-see-all">
+              <span>Quản lý lịch trình</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
 
           {journeys.length ? (
-            <div className="home-journey-layout">
-              {leadJourney && (
-                <article className="home-journey-featured">
-                  <Link to={`/itineraries?id=${leadJourney.id}`} className="home-journey-featured-media">
-                    <Photo src={leadJourney.coverImageUrl} alt={leadJourney.title} />
-                    <span className="home-journey-days">
+            <div className="hm-trips-grid">
+              {journeys.map(journey => (
+                <article key={journey.id} className="hm-trip-card">
+                  <Link to={`/itineraries?id=${journey.id}`} className="hm-trip-media">
+                    <Photo src={journey.coverImageUrl} alt={journey.title} />
+                    <span className="hm-trip-days">
                       <CalendarDays size={14} aria-hidden="true" />
-                      {leadJourney.durationDays ? `${leadJourney.durationDays} ngày` : 'Lịch trình'}
+                      {journey.durationDays ? `${journey.durationDays} ngày` : 'Lịch trình'}
                     </span>
                   </Link>
-                  <div className="home-journey-featured-body">
-                    <span className="home-journey-loc">
+                  <div className="hm-trip-body">
+                    <span className="hm-trip-loc">
                       <MapPin size={14} aria-hidden="true" />
-                      {leadJourney.destination || 'Việt Nam'}
+                      {journey.destination || 'Việt Nam'}
                     </span>
                     <h3>
-                      <Link to={`/itineraries?id=${leadJourney.id}`}>{leadJourney.title}</Link>
+                      <Link to={`/itineraries?id=${journey.id}`}>{journey.title}</Link>
                     </h3>
-                    {leadJourney.description && <p>{excerpt(leadJourney.description, 145)}</p>}
-                    <div className="home-journey-stats">
-                      {leadJourney.estimatedBudget > 0 && (
-                        <span>Dự kiến: <strong>{money(leadJourney.estimatedBudget)}</strong></span>
+                    {journey.description && <p>{excerpt(journey.description, 100)}</p>}
+                    <div className="hm-trip-meta">
+                      {journey.estimatedBudget > 0 && (
+                        <span>Chi phí dự kiến: <strong>{money(journey.estimatedBudget)}</strong></span>
                       )}
-                      {leadJourney.authorName && <span>Tác giả: <strong>{leadJourney.authorName}</strong></span>}
+                      {journey.authorName && <span>Bởi {journey.authorName}</span>}
                     </div>
-                    <div className="home-journey-actions">
+                    <div className="hm-trip-actions">
                       <button
                         type="button"
-                        className="home-btn-dark"
-                        disabled={pending[leadJourney.id] || copied[leadJourney.id]}
-                        onClick={() => copyJourney(leadJourney)}
+                        className="hm-btn-dark"
+                        disabled={pending[journey.id] || copied[journey.id]}
+                        onClick={() => copyJourney(journey)}
                       >
-                        {copied[leadJourney.id] ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                        <span>{copied[leadJourney.id] ? 'Đã lưu lịch trình' : 'Sao chép lịch trình'}</span>
+                        {copied[journey.id] ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                        <span>{copied[journey.id] ? 'Đã sao chép' : 'Sao chép về hồ sơ'}</span>
                       </button>
-                      <Link to={`/itineraries?id=${leadJourney.id}`} className="home-btn-outline">
-                        <span>Xem chi tiết</span>
-                        <ArrowUpRight size={16} aria-hidden="true" />
+                      <Link to={`/itineraries?id=${journey.id}`} className="hm-link-text">
+                        <span>Chi tiết</span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
                 </article>
-              )}
-
-              {restJourneys.length > 0 && (
-                <div className="home-journey-pair">
-                  {restJourneys.map(journey => (
-                    <article key={journey.id} className="home-journey-card">
-                      <Link to={`/itineraries?id=${journey.id}`} className="home-journey-card-media">
-                        <Photo src={journey.coverImageUrl} alt={journey.title} />
-                        <span className="home-journey-days">
-                          <CalendarDays size={14} aria-hidden="true" />
-                          {journey.durationDays ? `${journey.durationDays} ngày` : 'Lịch trình'}
-                        </span>
-                      </Link>
-                      <div className="home-journey-card-body">
-                        <span className="home-journey-loc">
-                          <MapPin size={14} aria-hidden="true" />
-                          {journey.destination || 'Việt Nam'}
-                        </span>
-                        <h3>
-                          <Link to={`/itineraries?id=${journey.id}`}>{journey.title}</Link>
-                        </h3>
-                        <div className="home-journey-stats">
-                          {journey.estimatedBudget > 0 && (
-                            <span>Dự kiến: <strong>{money(journey.estimatedBudget)}</strong></span>
-                          )}
-                          {journey.authorName && <span>{journey.authorName}</span>}
-                        </div>
-                        <div className="home-journey-actions">
-                          <button
-                            type="button"
-                            className="home-btn-dark"
-                            disabled={pending[journey.id] || copied[journey.id]}
-                            onClick={() => copyJourney(journey)}
-                          >
-                            {copied[journey.id] ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                            <span>{copied[journey.id] ? 'Đã lưu' : 'Sao chép'}</span>
-                          </button>
-                          <Link to={`/itineraries?id=${journey.id}`} className="home-inline-link">
-                            <span>Chi tiết</span>
-                            <ArrowUpRight size={15} aria-hidden="true" />
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
+              ))}
             </div>
           ) : (
-            <EmptyState loading={loading} onRetry={() => setRetry(v => v + 1)} />
+            <div className="hm-empty" role="status">
+              <Compass size={22} aria-hidden="true" />
+              <p>{loading ? 'Đang tải lịch trình…' : 'Chưa có lịch trình công khai.'}</p>
+            </div>
           )}
         </div>
       </section>
 
-      {/* 6. ARCHITECTURAL FINALE BANNER */}
-      <section className="home-section home-finale-section" aria-label="Bắt đầu hành trình mới">
-        <div className="home-container">
-          <div className="home-finale-card">
-            <div className="home-finale-text">
-              <span className="home-finale-eyebrow">Sẵn sàng cho hành trình mới</span>
-              <h2>Bắt đầu chuyến đi tiếp theo ngay hôm nay</h2>
+      {/* 5. SPLIT VISUAL FINALE */}
+      <section className="hm-section" aria-label="Bắt đầu hành trình của bạn">
+        <div className="hm-container">
+          <div className="hm-finale-split">
+            <div className="hm-finale-copy">
+              <span className="hm-kicker">Sẵn sàng khởi hành</span>
+              <h2>Tự thiết kế chuyến đi theo nhịp độ riêng của bạn</h2>
               <p>
-                Khám phá bản đồ địa điểm thực tế hoặc tự tạo cho mình một lịch trình phù hợp về thời gian và ngân sách.
+                Lưu lại những điểm đến yêu thích, tham khảo đánh giá thật từ người bản địa và sắp xếp lịch trình từng ngày chỉ trong vài phút.
               </p>
-              <div className="home-finale-actions">
-                <Link to="/explore" className="home-btn-primary">
+              <div className="hm-finale-btns">
+                <Link to="/explore" className="hm-btn-accent">
                   <span>Mở bản đồ khám phá</span>
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
-                  className="home-btn-glass"
+                  className="hm-link-outline"
                   onClick={() => openAIGeneratorWithItem(null)}
                 >
-                  <CalendarDays size={17} aria-hidden="true" />
+                  <CalendarDays size={16} aria-hidden="true" />
                   <span>Lập lịch trình mới</span>
                 </button>
+              </div>
+            </div>
+            <div className="hm-finale-visuals" aria-hidden="true">
+              <div className="hm-finale-img-a">
+                <Photo src="/images/hero/ninh-binh.jpg" alt="" />
+              </div>
+              <div className="hm-finale-img-b">
+                <Photo src="/images/login/travel_banner_2.jpg" alt="" />
               </div>
             </div>
           </div>
