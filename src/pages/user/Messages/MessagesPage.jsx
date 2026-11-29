@@ -471,6 +471,14 @@ export const MessagesPage = ({
     const unsubscribe = chatSocket.subscribeToRoom(activeThreadId, (incomingMsg) => {
       if (!incomingMsg) return;
 
+      if (incomingMsg.type === 'MESSAGE_DELETED') {
+        const deletedMessageId = String(incomingMsg.messageId || '');
+        if (deletedMessageId) {
+          setMessages(prev => prev.filter(message => String(message.id) !== deletedMessageId));
+        }
+        return;
+      }
+
       const isFromMe = isMessageFromMe(incomingMsg);
       const normalizedIncoming = {
         ...incomingMsg,

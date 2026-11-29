@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../../components/common/Toast';
 import { useApp } from '../../../context/AppContext';
+import { usePermission } from '../../../context/PermissionContext';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
 import { itineraryApi } from '../../../services/api';
 import { UserAvatar } from '../../../components/common/UserAvatar';
@@ -14,6 +15,9 @@ import {
 export const AdminItinerariesPage = () => {
   const toast = useToast();
   const { currentUser } = useApp();
+  const { can, isSuperAdmin } = usePermission();
+  const canUpdateVisibility = can('ITINERARIES_UPDATE');
+  const canDeleteItineraries = can('ITINERARIES_DELETE');
 
   // Data & Loading States
   const [itineraries, setItineraries] = useState([]);
@@ -256,9 +260,15 @@ export const AdminItinerariesPage = () => {
 
   // Toggle Visibility for a single itinerary
   const handleToggleVisibility = async (itinerary) => {
+    if (!canUpdateVisibility || (!isSuperAdmin && !itinerary.isPublic)) return;
     try {
       const updated = await itineraryApi.toggleVisibility(itinerary.id, !itinerary.isPublic);
-      setItineraries(prev => prev.map(item => item.id === itinerary.id ? { ...item, isPublic: updated?.isPublic ?? !item.isPublic } : item));
+      if (!isSuperAdmin && updated?.isPublic === false) {
+        setItineraries(prev => prev.filter(item => item.id !== itinerary.id));
+        setSelectedIds(prev => prev.filter(id => id !== itinerary.id));
+      } else {
+        setItineraries(prev => prev.map(item => item.id === itinerary.id ? { ...item, isPublic: updated?.isPublic ?? !item.isPublic } : item));
+      }
       toast.success(`Đã chuyển lịch trình "${itinerary.title}" sang chế độ ${!itinerary.isPublic ? 'CÔNG KHAI' : 'RIÊNG TƯ'}!`);
     } catch (err) {
       toast.error('Lỗi khi thay đổi trạng thái: ' + (err.message || 'Thao tác thất bại'));
@@ -268,6 +278,8 @@ export const AdminItinerariesPage = () => {
   // Delete a single itinerary
   const handleDeleteItinerary = async () => {
     if (!deleteConfirmItinerary) return;
+    const isOwner = Number(deleteConfirmItinerary.creatorId) === Number(currentUser?.id);
+    if (!canDeleteItineraries || (!isSuperAdmin && !isOwner && !deleteConfirmItinerary.isPublic)) return;
     setIsSubmitting(true);
     try {
       await itineraryApi.deleteItinerary(deleteConfirmItinerary.id);
@@ -299,6 +311,7 @@ export const AdminItinerariesPage = () => {
 
   const handleBulkToggleVisibility = async (makePublic) => {
     if (selectedIds.length === 0) return;
+    if (!canUpdateVisibility || (makePublic && !isSuperAdmin)) return;
     setIsSubmitting(true);
     try {
       let count = 0;
@@ -320,6 +333,7 @@ export const AdminItinerariesPage = () => {
 
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
+    if (!canDeleteItineraries) return;
     if (!window.confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn ${selectedIds.length} lịch trình đã chọn khỏi hệ thống CSDL?`)) return;
 
     setIsSubmitting(true);
@@ -621,30 +635,30 @@ export const AdminItinerariesPage = () => {
               Đã chọn {selectedIds.length} lịch trình
             </span>
             <div className="flex items-center gap-2 flex-wrap">
-              <button
+              {isSuperAdmin ? <button
                 type="button"
                 onClick={() => handleBulkToggleVisibility(true)}
                 disabled={isSubmitting}
                 className="px-2.5 py-1 rounded bg-emerald-700 text-white font-bold text-[11px] hover:bg-emerald-800 transition cursor-pointer disabled:opacity-50"
               >
                 Chuyển Công Khai
-              </button>
-              <button
+              </button> : null}
+              {canUpdateVisibility ? <button
                 type="button"
                 onClick={() => handleBulkToggleVisibility(false)}
                 disabled={isSubmitting}
                 className="px-2.5 py-1 rounded bg-slate-700 text-white font-bold text-[11px] hover:bg-slate-800 transition cursor-pointer disabled:opacity-50"
               >
                 Chuyển Riêng Tư
-              </button>
-              <button
+              </button> : null}
+              {canDeleteItineraries ? <button
                 type="button"
                 onClick={handleBulkDelete}
                 disabled={isSubmitting}
                 className="px-2.5 py-1 rounded bg-rose-700 text-white font-bold text-[11px] hover:bg-rose-800 transition cursor-pointer disabled:opacity-50"
               >
                 Xóa Vĩnh Viễn
-              </button>
+              </button> : null}
             </div>
           </div>
         )}
@@ -799,7 +813,7 @@ export const AdminItinerariesPage = () => {
 
                       {/* Visibility Toggle Badge */}
                       <td className="p-3.5 text-center">
-                        <button
+                        {canUpdateVisibility && (isSuperAdmin || it.isPublic) ? <button
                           type="button"
                           onClick={() => handleToggleVisibility(it)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] text-[11px] font-bold border transition-colors cursor-pointer ${
@@ -820,7 +834,12 @@ export const AdminItinerariesPage = () => {
                               <span>Riêng tư</span>
                             </>
                           )}
-                        </button>
+                        </button> : (
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] text-[11px] font-bold border ${it.isPublic ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>
+                            {it.isPublic ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                            <span>{it.isPublic ? 'Công khai' : 'Riêng tư'}</span>
+                          </span>
+                        )}
                       </td>
 
                       {/* Source Badge */}
@@ -842,7 +861,7 @@ export const AdminItinerariesPage = () => {
                       <td className="p-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Nút Con Mắt xem chi tiết */}
-                          <button
+              <button
                             type="button"
                             onClick={() => handleOpenDetailModal(it)}
                             disabled={isDetailLoading}
@@ -854,17 +873,17 @@ export const AdminItinerariesPage = () => {
                             ) : (
                               <Eye className="w-4 h-4 text-clay-600" />
                             )}
-                          </button>
+              </button>
 
                           {/* Nút Xóa lịch trình */}
-                          <button
+                          {canDeleteItineraries && (isSuperAdmin || it.isPublic || Number(it.creatorId) === Number(currentUser?.id)) ? <button
                             type="button"
                             onClick={() => setDeleteConfirmItinerary(it)}
                             className="p-1.5 rounded-[4px] text-ink-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer"
                             title="Xóa vĩnh viễn lịch trình khỏi CSDL"
                           >
                             <Trash2 className="w-4 h-4 text-rose-600" />
-                          </button>
+                          </button> : null}
                         </div>
                       </td>
                     </tr>
