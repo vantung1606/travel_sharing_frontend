@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
 import { useToast } from '../../../components/common/Toast';
@@ -11,6 +11,8 @@ import {
   Search,
   UserPlus,
   ChevronRight,
+  ChevronDown,
+  Check,
   Award,
   Download,
   Eye,
@@ -35,6 +37,99 @@ import { ModeratorPermissionDrawer } from '../../../components/admin/ModeratorPe
 import { usePermission } from '../../../context/PermissionContext';
 
 const isUserLocked = user => Boolean(user?.isLocked) || String(user?.status || '').toUpperCase() === 'LOCKED';
+
+const ROLE_FILTER_OPTIONS = [
+  { value: 'all', label: 'Tất cả vai trò', dot: 'bg-ink-400' },
+  { value: 'ROLE_ADMIN', label: 'Quản trị viên', dot: 'bg-amber-500' },
+  { value: 'ROLE_MODERATOR', label: 'Giám sát viên', dot: 'bg-clay-600' },
+  { value: 'ROLE_USER', label: 'Thành viên', dot: 'bg-sky-500' },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { value: 'all', label: 'Tất cả trạng thái', dot: 'bg-ink-400' },
+  { value: 'ACTIVE', label: 'Hoạt động', dot: 'bg-emerald-500' },
+  { value: 'LOCKED', label: 'Đã khóa', dot: 'bg-rose-500' },
+];
+
+function FilterDropdown({ icon: Icon, value, onChange, options, minWidth = 'min-w-[168px]' }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
+  const selected = options.find((opt) => opt.value === value) || options[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`h-8.5 px-3 rounded-[6px] border text-xs font-semibold flex items-center justify-between gap-2 transition-all cursor-pointer ${minWidth} ${
+          open || value !== 'all'
+            ? 'bg-[#FFFDF8] border-clay-500/70 text-ink-900 shadow-2xs ring-2 ring-clay-500/15'
+            : 'bg-[#F8F4EC] border-ink-200/80 text-ink-700 hover:bg-[#F2ECE0] hover:border-ink-300'
+        }`}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          {Icon ? (
+            <Icon className="w-3.5 h-3.5 text-ink-500 shrink-0" />
+          ) : (
+            <span className={`w-2 h-2 rounded-full shrink-0 ${selected?.dot || 'bg-ink-400'}`} />
+          )}
+          <span className="truncate">{selected?.label}</span>
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-ink-500 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 mt-1.5 w-full min-w-[180px] bg-[#FFFDF8] border border-ink-200/90 rounded-[8px] shadow-lg py-1 z-40">
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-clay-50/90 text-clay-800 font-bold'
+                    : 'text-ink-700 hover:bg-[#F8F4EC] font-medium'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dot}`} />
+                  <span className="truncate">{opt.label}</span>
+                </span>
+                {isSelected && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export const AdminUsersPage = () => {
   const { currentUser } = useApp();
@@ -658,35 +753,24 @@ export const AdminUsersPage = () => {
 
         {/* Dropdowns */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] px-2.5 py-1.5">
-            <Filter className="w-3 h-3 text-ink-500 shrink-0" />
-            <select
-              value={roleFilter}
-              onChange={(e) => { setRoleFilter(e.target.value); setPageNum(0); }}
-              className="bg-transparent border-0 outline-none text-xs font-bold text-ink-700 cursor-pointer pr-2"
-            >
-              <option value="all">Tất cả vai trò</option>
-              <option value="ROLE_ADMIN">Quản trị viên</option>
-              <option value="ROLE_MODERATOR">Giám sát viên</option>
-              <option value="ROLE_USER">Thành viên</option>
-            </select>
-          </div>
+          <FilterDropdown
+            icon={Filter}
+            value={roleFilter}
+            onChange={(val) => { setRoleFilter(val); setPageNum(0); }}
+            options={ROLE_FILTER_OPTIONS}
+            minWidth="min-w-[162px]"
+          />
 
-          <div className="flex items-center gap-1.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] px-2.5 py-1.5">
-            <select 
-              value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPageNum(0); }}
-              className="bg-transparent border-0 outline-none text-xs font-bold text-ink-700 cursor-pointer pr-2"
-            >
-              <option value="all">Tất cả trạng thái</option>
-              <option value="ACTIVE">Hoạt động</option>
-              <option value="LOCKED">Đã khóa</option>
-            </select>
-          </div>
+          <FilterDropdown
+            value={statusFilter}
+            onChange={(val) => { setStatusFilter(val); setPageNum(0); }}
+            options={STATUS_FILTER_OPTIONS}
+            minWidth="min-w-[158px]"
+          />
 
           <button 
             onClick={() => loadData(true)}
-            className="p-2 rounded-[5px] bg-[#F8F4EC] hover:bg-[#EBE5D8] text-ink-600 transition-colors border border-ink-200/80 cursor-pointer" 
+            className="h-8.5 w-8.5 flex items-center justify-center rounded-[6px] bg-[#F8F4EC] hover:bg-[#EBE5D8] text-ink-600 transition-colors border border-ink-200/80 cursor-pointer" 
             title="Làm mới danh sách"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
