@@ -240,12 +240,12 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
   return (
     <div
       ref={dropdownRef}
-      className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-[#FFFDF8] rounded-[6px] shadow-xl border border-ink-200/80 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
+      className="notification-dropdown fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-[#FFFDF8] rounded-[6px] shadow-xl border border-ink-200/80 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
     >
       {/* Header */}
       <div className="px-4 pb-3 border-b border-ink-200/80 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="font-serif font-bold text-sm text-ink-800">
+          <h3 className={`font-serif font-bold text-ink-800 ${adminView ? 'text-sm' : 'text-[13px]'}`}>
             Thông báo
           </h3>
           {unreadNotificationsCount > 0 && (
@@ -279,22 +279,22 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
             <div
               key={item.id}
               onClick={() => handleNotificationClick(item)}
-              className={`p-3.5 flex items-start gap-3 hover:bg-[#F8F4EC] transition-colors cursor-pointer group relative ${
+              className={`${adminView ? 'p-3.5 gap-3' : 'p-2.5 gap-2.5'} flex items-start hover:bg-[#F8F4EC] transition-colors cursor-pointer group relative ${
                 !item.isRead ? 'bg-clay-50/20' : ''
               }`}
             >
               {/* Actor Avatar with Type Badge */}
               <div className="relative shrink-0 mt-0.5">
                 {item.type === 'SYSTEM' || !item.actorId ? (
-                  <div className="w-10 h-10 rounded-[4px] bg-[#F8F4EC] border border-ink-200/80 text-clay-700 flex items-center justify-center shadow-2xs">
-                    <ShieldCheck className="w-5 h-5 text-clay-600" />
+                  <div className={`${adminView ? 'w-10 h-10' : 'w-9 h-9'} rounded-[4px] bg-[#F8F4EC] border border-ink-200/80 text-clay-700 flex items-center justify-center shadow-2xs`}>
+                    <ShieldCheck className={`${adminView ? 'w-5 h-5' : 'w-4 h-4'} text-clay-600`} />
                   </div>
                 ) : (
                   <>
                     <img
                       src={item.actorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}
                       alt={item.actorName || 'User'}
-                      className="w-10 h-10 rounded-[4px] object-cover border border-ink-200/80"
+                      className={`${adminView ? 'w-10 h-10' : 'w-9 h-9'} rounded-[4px] object-cover border border-ink-200/80`}
                     />
                     <span className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-[3px] bg-[#FFFDF8] shadow-2xs border border-ink-200/80 flex items-center justify-center">
                       {getNotificationIcon(item.type)}
@@ -305,7 +305,7 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
 
               {/* Message Details */}
               <div className="flex-1 min-w-0 pr-2">
-                <p className="text-xs text-ink-700 leading-snug font-sans line-clamp-2">
+                <p className={`${adminView ? 'text-xs' : 'text-[11px]'} text-ink-700 leading-snug font-sans line-clamp-2`}>
                   {(() => {
                     if (adminView && item.type === 'AI_READY') {
                       return 'Lịch trình của bạn đã sẵn sàng.';
@@ -330,8 +330,8 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
                     );
                   })()}
                 </p>
-                <span className="flex items-center gap-1 font-mono text-[10px] text-ink-400 mt-1">
-                  <Clock3 className="w-2.5 h-2.5" />
+                <span className={`flex items-center gap-1 font-mono ${adminView ? 'text-[10px]' : 'text-[9px]'} text-ink-400 mt-1`}>
+                  <Clock3 className={`${adminView ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
                   {formatRelativeTime(item.createdAt)}
                 </span>
               </div>
@@ -370,7 +370,7 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
         <button
           type="button"
           onClick={handleViewAll}
-          className="w-full py-1.5 rounded-[4px] bg-[#F8F4EC] hover:bg-[#EBE5D8] text-clay-700 font-serif font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className={`w-full py-1.5 rounded-[4px] bg-[#F8F4EC] hover:bg-[#EBE5D8] text-clay-700 font-serif font-bold ${adminView ? 'text-xs' : 'text-[11px]'} flex items-center justify-center gap-1.5 transition-colors cursor-pointer`}
         >
           <span>Xem tất cả thông báo</span>
           <ChevronRight className="w-3.5 h-3.5" />
