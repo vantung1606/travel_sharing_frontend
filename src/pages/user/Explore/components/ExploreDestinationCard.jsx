@@ -7,13 +7,13 @@ export const ExploreDestinationCard = ({
   onOpenAIGenerator = () => {}
 }) => {
   return (
-    <div className="bg-[#FFFDF8] rounded-[6px] overflow-hidden border border-ink-200/80 hover:border-clay-400 transition-colors duration-200 flex flex-col group">
+    <div className="wf-card-lift bg-[#FFFDF8] rounded-[6px] overflow-hidden border border-ink-200/80 hover:border-clay-400 flex flex-col group">
       {/* Image cover */}
       <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-ink-100">
         <img
           src={destination.image}
           alt={destination.name}
-          className="w-full h-full object-cover"
+          className="wf-card-media w-full h-full object-cover"
           loading="lazy"
           decoding="async"
         />

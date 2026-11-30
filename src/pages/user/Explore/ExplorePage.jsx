@@ -1161,7 +1161,21 @@ export const ExplorePage = () => {
         {/* ─── B. GRID VIEW (All Cards Grid) ─── */}
         {viewMode === 'grid' && (
           <div>
-            {filteredItems.length === 0 ? (
+            {isRemoteSearching && !remotePool?.length ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="bg-white rounded-xl overflow-hidden border border-slate-200/80 shadow-sm">
+                    <div className="h-44 w-full wf-shimmer" />
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="h-3 w-1/2 rounded wf-shimmer" />
+                      <div className="h-4 w-3/4 rounded wf-shimmer" />
+                      <div className="h-3 w-full rounded wf-shimmer" />
+                      <div className="h-8 w-full rounded wf-shimmer mt-2" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredItems.length === 0 ? (
               <div className="bg-[#FFFDF8] p-10 sm:p-12 rounded-[6px] text-center space-y-3 border border-ink-200">
                 <Compass className="w-10 h-10 text-ink-300 mx-auto" />
                 <h3 className="font-bold text-base text-ink-800">Không tìm thấy địa điểm phù hợp</h3>

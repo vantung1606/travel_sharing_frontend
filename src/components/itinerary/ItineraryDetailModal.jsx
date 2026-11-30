@@ -819,7 +819,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 bg-black/45 backdrop-blur-[2px] overflow-y-auto animate-fade-in font-display">
       {/* MODAL CARD CHÍNH - RESPONSIVE TOÀN DIỆN: MOBILE, TABLET & DESKTOP */}
-      <div className="relative w-full max-w-5xl bg-white text-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[95vh] sm:h-[92vh] max-h-[96vh] border border-slate-200 my-auto">
+      <div className="wf-modal-panel relative w-full max-w-5xl bg-white text-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[95vh] sm:h-[92vh] max-h-[96vh] border border-slate-200 my-auto">
         
         {/* ─── 1. HEADER CHUẨN MỰC, CAO CẤP & CÓ TRỌNG TÂM ────────────────────── */}
         <div className="px-5 sm:px-7 py-4 sm:py-5 bg-white border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">

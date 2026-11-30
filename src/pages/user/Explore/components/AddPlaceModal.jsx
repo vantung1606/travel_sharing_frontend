@@ -253,7 +253,7 @@ export const AddPlaceModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/35 backdrop-blur-[2px] animate-fade-in overflow-y-auto">
-      <div className="bg-[#FFFDF8] rounded-[6px] max-w-xl w-full shadow-none border border-ink-200/70 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div className="wf-modal-panel bg-[#FFFDF8] rounded-[6px] max-w-xl w-full shadow-none border border-ink-200/70 overflow-hidden my-auto max-h-[92vh] flex flex-col">
         
         {/* Header with Visual Banner */}
         <div className="relative p-5 sm:p-6 bg-[#3A2A21] text-white shrink-0 overflow-hidden">

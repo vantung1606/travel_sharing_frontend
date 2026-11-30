@@ -619,14 +619,14 @@ export const ItineraryManagerPage = () => {
                 <div
                   key={itin.id}
                   onClick={() => setSelectedItinerary(itin)}
-                  className="group bg-white rounded-xl overflow-hidden border border-slate-300/90 shadow-sm hover:shadow-md hover:border-slate-400 transition-all duration-200 flex flex-col cursor-pointer"
+                  className="wf-card-lift group bg-white rounded-xl overflow-hidden border border-slate-300/90 hover:border-slate-400 flex flex-col cursor-pointer"
                 >
                   {/* Ảnh bìa gọn gàng */}
                   <div className="relative h-48 w-full overflow-hidden bg-slate-100 border-b border-slate-200">
                     <img
                       src={itin.coverImage || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80'}
                       alt={itin.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      className="wf-card-media w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 

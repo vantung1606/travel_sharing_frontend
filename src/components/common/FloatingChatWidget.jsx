@@ -63,7 +63,7 @@ export const FloatingChatWidget = () => {
           role="dialog"
           aria-label="Tin nhắn Wayfare"
           tabIndex={-1}
-          className="absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(38rem,calc(100dvh-10rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-ink-200 bg-[#FFFDF8] shadow-2xl outline-none sm:h-[min(40rem,calc(100dvh-7rem))]"
+          className="wf-modal-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(38rem,calc(100dvh-10rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-ink-200 bg-[#FFFDF8] shadow-2xl outline-none sm:h-[min(40rem,calc(100dvh-7rem))]"
         >
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink-200 bg-[#FFFDF8] px-3 py-1">
             <div className="flex min-w-0 items-center gap-2 text-clay-700">
@@ -117,7 +117,8 @@ export const FloatingChatWidget = () => {
         {isOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" />}
         {isLoggedIn && unreadMessagesCount > 0 && !isOpen && (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-            {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+            <span className="absolute inset-0 rounded-full bg-rose-500 animate-ping opacity-60" aria-hidden="true" />
+            <span className="relative">{unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}</span>
           </span>
         )}
       </button>

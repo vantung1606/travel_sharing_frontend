@@ -53,7 +53,7 @@ export const ExploreSpotCard = ({
     <div
       id={`explore-card-${item.id}`}
       onClick={() => onOpenDetail(item)}
-      className={`bg-white rounded-xl overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col group relative ${
+      className={`wf-card-lift bg-white rounded-xl overflow-hidden border shadow-sm cursor-pointer flex flex-col group relative ${
         isActive ? 'border-clay-500 ring-1 ring-clay-500/30' : 'border-slate-300/90 hover:border-slate-400'
       }`}
     >
@@ -63,7 +63,7 @@ export const ExploreSpotCard = ({
           src={item.image}
           alt={item.name}
           onError={(e) => handleImageError(e, item)}
-          className="w-full h-full object-cover"
+          className="wf-card-media w-full h-full object-cover"
           loading="lazy"
           decoding="async"
         />
@@ -107,7 +107,7 @@ export const ExploreSpotCard = ({
             }`}
             title={isSaved ? 'Gỡ khỏi yêu thích' : 'Lưu vào yêu thích'}
           >
-            <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 transition-transform duration-200 ${isSaved ? 'fill-current wf-heart-pop' : ''}`} />
           </button>
         </div>
 

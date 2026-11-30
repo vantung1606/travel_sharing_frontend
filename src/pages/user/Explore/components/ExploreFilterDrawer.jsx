@@ -36,7 +36,7 @@ export const ExploreFilterDrawer = ({
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Drawer panel */}
-      <div className="relative w-full max-w-md h-full bg-[#FFFDF8] border-l border-ink-200 flex flex-col z-10 animate-slide-left">
+      <div className="wf-drawer-right relative w-full max-w-md h-full bg-[#FFFDF8] border-l border-ink-200 flex flex-col z-10">
         {/* Header */}
         <div className="p-5 border-b border-ink-200/70 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">

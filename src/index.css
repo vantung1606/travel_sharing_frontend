@@ -585,3 +585,116 @@ select option {
   animation: topProgressBar 0.5s cubic-bezier(0.12, 0.8, 0.2, 1) forwards;
 }
 
+/* ==========================================================================
+   MODERN MICRO-INTERACTIONS, MODALS, SKELETON SHIMMER & SCROLL REVEAL
+   ========================================================================== */
+@keyframes wfModalPanelIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wf-modal-panel {
+  animation: wfModalPanelIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wfDrawerRightIn {
+  0% {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.wf-drawer-right {
+  animation: wfDrawerRightIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wfHeartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.wf-heart-pop {
+  animation: wfHeartPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wf-card-lift {
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .wf-card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -10px rgba(30, 26, 21, 0.14), 0 4px 10px -4px rgba(176, 82, 47, 0.08);
+  }
+
+  .wf-card-lift:hover .wf-card-media {
+    transform: scale(1.045);
+  }
+}
+
+.wf-card-media {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+@keyframes wfSkeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.wf-shimmer {
+  background: linear-gradient(90deg, #efe9de 25%, #f8f4ec 50%, #efe9de 75%);
+  background-size: 200% 100%;
+  animation: wfSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.wf-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wf-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-modal-panel,
+  .wf-drawer-right,
+  .wf-heart-pop,
+  .wf-shimmer,
+  .animate-page-enter,
+  .animate-top-progress {
+    animation: none !important;
+  }
+  .wf-card-lift,
+  .wf-card-media,
+  .wf-reveal {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
