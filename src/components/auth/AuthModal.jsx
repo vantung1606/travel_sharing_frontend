@@ -338,7 +338,7 @@ export const AuthModal = () => {
         {/* ========================================================= */}
         {/* LEFT COLUMN: FORM SECTION                                 */}
         {/* ========================================================= */}
-        <div className="w-full lg:w-[43%] px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center overflow-y-auto z-10 bg-[#eef1f6]">
+        <div className="w-full lg:w-[43%] px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden z-10 bg-[#eef1f6]">
           
           <div className="my-auto w-full max-w-[360px] text-center">
             
