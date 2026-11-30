@@ -611,11 +611,11 @@ export const AuthModal = () => {
                             {registerPasswordError}
                           </p>
                         )}
-                        <ul id="wayfare-register-password-rules" className="space-y-1 rounded-xl bg-white/80 border border-slate-200/70 px-3 py-2" aria-label="Điều kiện mật khẩu">
+                        <ul id="wayfare-register-password-rules" className="space-y-0.5 px-1 pt-0.5" aria-label="Điều kiện mật khẩu">
                           {registerPasswordChecks.map(rule => (
-                            <li key={rule.id} className={`flex items-center gap-2 text-xs leading-4 transition-colors ${rule.valid ? 'text-emerald-700' : 'text-slate-500'}`}>
-                              <span className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full transition-all duration-200 ${rule.valid ? 'scale-100 bg-emerald-600 text-white' : 'scale-90 bg-slate-200 text-transparent'}`} aria-hidden="true">
-                                {rule.valid ? <Check size={10} strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />}
+                            <li key={rule.id} className={`flex items-center gap-1.5 text-[11px] leading-4 transition-colors ${rule.valid ? 'text-emerald-700' : 'text-slate-500'}`}>
+                              <span className={`grid h-3 w-3 shrink-0 place-items-center rounded-full transition-all duration-200 ${rule.valid ? 'scale-100 bg-emerald-600 text-white' : 'scale-90 bg-slate-300/70 text-transparent'}`} aria-hidden="true">
+                                {rule.valid ? <Check size={9} strokeWidth={3} /> : <span className="h-1 w-1 rounded-full bg-slate-500" />}
                               </span>
                               <span>{rule.label}</span>
                             </li>
