@@ -812,8 +812,8 @@ export const ItineraryManagerPage = () => {
 
       {/* ─── 7. MODAL TẠO CHUYẾN ĐI THỦ CÔNG (LUXURY POPUP) ─────────────────────── */}
       {isManualCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-[2px] overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-[#FFFDF8] rounded-sm max-w-2xl w-full border border-[#1E1A15]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto animate-fade-in">
+          <div className="wf-modal-panel bg-[#FFFDF8] rounded-xl max-w-2xl w-full border border-[#1E1A15]/15 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             
             {/* Modal Header */}
             <div className="px-6 py-5 border-b border-[#1E1A15]/10 flex items-center justify-between shrink-0 bg-[#F8F4EC]">
@@ -1013,7 +1013,7 @@ export const ItineraryManagerPage = () => {
                               className="inline-flex items-center gap-1 text-clay-600 font-bold hover:underline not-italic cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
-                              <span>+ Thêm mốc giờ</span>
+                              <span>Thêm mốc giờ</span>
                             </button>
                           </div>
                         ) : (
@@ -1070,7 +1070,7 @@ export const ItineraryManagerPage = () => {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-clay-50 hover:bg-clay-100 text-clay-700 text-sm font-bold transition-all cursor-pointer border border-clay-200/60"
                             >
                               <Plus className="w-3.5 h-3.5" />
-                              <span>+ Thêm mốc giờ cho Ngày {dayIdx + 1}</span>
+                              <span>Thêm mốc giờ cho Ngày {dayIdx + 1}</span>
                             </button>
                           </>
                         )}
