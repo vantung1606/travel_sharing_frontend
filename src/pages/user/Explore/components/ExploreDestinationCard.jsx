@@ -17,35 +17,35 @@ export const ExploreDestinationCard = ({
           loading="lazy"
           decoding="async"
         />
-        <span className="absolute top-2 left-2 px-2 py-1 rounded-[3px] bg-[#F8F4EC]/95 text-sm font-bold text-ink-700 border border-ink-200/80">
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-[3px] bg-[#F8F4EC]/95 text-xs font-medium text-ink-700 border border-ink-200/80">
           {destination.region || 'Việt Nam'}
         </span>
       </div>
 
       {/* Content */}
-      <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2 text-sm">
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm uppercase tracking-[0.14em] text-clay-700 font-bold flex items-center gap-1">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-clay-700 font-semibold flex items-center gap-1">
             <Compass className="w-3 h-3" />
             Cẩm nang
           </span>
-          <span className="text-sm text-ink-300 flex items-center gap-1 truncate">
+          <span className="text-xs text-ink-300 flex items-center gap-1 truncate">
             <MapPin className="w-3 h-3 text-clay-500 shrink-0" />
             {destination.region || 'Việt Nam'}
           </span>
         </div>
 
-        <h3 className="font-display font-semibold text-lg text-ink-800 group-hover:text-clay-700 transition-colors">
+        <h3 className="font-semibold text-[15px] text-ink-800 group-hover:text-clay-700 transition-colors">
           {destination.name}
         </h3>
 
-        <p className="text-sm text-ink-400 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-ink-400 line-clamp-2 leading-relaxed">
           {destination.tagline || destination.description || 'Thành phố du lịch nổi tiếng với cảnh quan thiên nhiên trác tuyệt.'}
         </p>
 
         {destination.amenities && destination.amenities.length > 0 && (
           <div className="space-y-1.5 pt-0.5">
-            <span className="text-sm font-bold text-ink-300 uppercase tracking-[0.14em] flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-ink-300 uppercase tracking-[0.12em] flex items-center gap-1">
               <Utensils className="w-3 h-3 text-clay-500" />
               Đặc sắc & trải nghiệm
             </span>
@@ -53,7 +53,7 @@ export const ExploreDestinationCard = ({
               {destination.amenities.slice(0, 3).map((item, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 rounded-[3px] bg-[#F8F4EC] text-ink-500 border border-ink-200/70 font-semibold text-sm"
+                  className="px-1.5 py-0.5 rounded-[3px] bg-[#F8F4EC] text-ink-500 border border-ink-200/70 font-medium text-xs"
                 >
                   {item}
                 </span>
@@ -65,7 +65,7 @@ export const ExploreDestinationCard = ({
         <div className="mt-auto pt-2.5 border-t border-ink-200/70 flex items-center gap-1.5">
           <button
             onClick={() => onExploreSpotsAtCity(destination.name)}
-            className="flex-1 h-8 px-2.5 rounded-[5px] bg-clay-50 hover:bg-clay-600 text-clay-700 hover:text-[#FFFDF8] font-bold text-sm flex items-center justify-center gap-1.5 border border-clay-600/30 hover:border-clay-600 transition-colors cursor-pointer min-w-0"
+            className="flex-1 h-8 px-2.5 rounded-[5px] bg-clay-50 hover:bg-clay-600 text-clay-700 hover:text-[#FFFDF8] font-semibold text-xs flex items-center justify-center gap-1.5 border border-clay-600/30 hover:border-clay-600 transition-colors cursor-pointer min-w-0"
           >
             <span className="truncate">Tọa độ tại {destination.name}</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />

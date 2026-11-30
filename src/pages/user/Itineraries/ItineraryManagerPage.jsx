@@ -632,7 +632,7 @@ export const ItineraryManagerPage = () => {
 
                     {/* 2 nhãn tối giản góc trên */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-sm font-bold ${
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
                         statusInfo.statusKey === 'ongoing'
                           ? 'bg-blue-600 text-white'
                           : statusInfo.statusKey === 'completed'
@@ -644,9 +644,9 @@ export const ItineraryManagerPage = () => {
                         {statusInfo.label}
                       </span>
 
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-sm font-bold ${
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
                         itin.isPublic !== false
-                          ? 'bg-white/95 text-slate-800'
+                          ? 'bg-white/95 text-slate-700'
                           : 'bg-slate-900/85 text-amber-300'
                       }`}>
                         {itin.isPublic !== false ? <Globe className="w-3 h-3 text-emerald-600" /> : <Lock className="w-3 h-3" />}
@@ -656,30 +656,30 @@ export const ItineraryManagerPage = () => {
 
                     {/* Điểm đến & Thời lượng */}
                     <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
-                      <div className="flex items-center gap-1.5 font-bold text-sm truncate">
+                      <div className="flex items-center gap-1 font-medium text-xs truncate">
                         <MapPin className="w-3.5 h-3.5 text-clay-300 shrink-0" />
                         <span className="truncate">{itin.destination}</span>
                       </div>
-                      <span className="shrink-0 px-2.5 py-0.5 rounded-md bg-white/95 text-slate-900 text-sm font-extrabold">
+                      <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-xs font-semibold">
                         {itin.duration || `${itin.daysCount || 1} ngày`}
                       </span>
                     </div>
                   </div>
 
                   {/* Nội dung thẻ */}
-                  <div className="p-4 sm:p-5 flex flex-col flex-1 gap-3">
+                  <div className="p-4 flex flex-col flex-1 gap-2.5">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-clay-700 transition-colors line-clamp-1">
+                        <h3 className="font-semibold text-[15px] text-slate-800 group-hover:text-clay-700 transition-colors line-clamp-1">
                           {itin.title}
                         </h3>
                         {!isCardOwner && (
-                          <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-medium shrink-0">
                             Được mời
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-sm text-slate-500 flex-wrap">
+                      <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
                           {itin.departureDate || 'Linh hoạt'}
@@ -691,17 +691,17 @@ export const ItineraryManagerPage = () => {
                       </div>
                     </div>
 
-                    <div className="mt-auto pt-3 border-t border-slate-200 flex items-center justify-between text-sm">
-                      <span className="text-slate-500 font-medium">Ngân sách dự kiến</span>
-                      <span className="font-bold text-slate-900">{displayBudget}</span>
+                    <div className="mt-auto pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                      <span className="text-slate-500">Ngân sách dự kiến</span>
+                      <span className="font-semibold text-sm text-slate-800">{displayBudget}</span>
                     </div>
 
                     {/* Hành động */}
-                    <div className="flex items-center gap-1.5 pt-1">
+                    <div className="flex items-center gap-1.5 pt-0.5">
                       <button
                         type="button"
                         onClick={() => setSelectedItinerary(itin)}
-                        className="flex-1 py-2 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        className="flex-1 h-8 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                       >
                         <span>Mở lịch trình</span>
                         <ArrowRight className="w-3.5 h-3.5" />
