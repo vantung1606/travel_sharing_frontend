@@ -2078,7 +2078,7 @@ export const MessagesPage = ({
 
                   <div className="relative shrink-0">
                     <img
-                      src={thread.avatar}
+                      src={(thread.type === 'AI' || thread.isPinned) ? '/images/ai-robot-avatar.jpg' : thread.avatar}
                       alt={thread.name}
                       className={`w-10 h-10 rounded-full object-cover border ${
                         thread.type === 'AI' || thread.isPinned
@@ -2158,7 +2158,7 @@ export const MessagesPage = ({
                   </button>
 
                   <img
-                    src={currentThreadObj?.avatar || 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=150&q=80'}
+                    src={(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned) ? '/images/ai-robot-avatar.jpg' : (currentThreadObj?.avatar || 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=150&q=80')}
                     alt=""
                     className="w-9 h-9 rounded-full object-cover border border-ink-200 shrink-0"
                   />
@@ -2259,7 +2259,7 @@ export const MessagesPage = ({
                       >
                         {!isMe && (
                           <img
-                            src={msg.senderAvatar || currentThreadObj?.avatar}
+                            src={(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned || msg.senderEmail === 'assistant@wayfare.com') ? '/images/ai-robot-avatar.jpg' : (msg.senderAvatar || currentThreadObj?.avatar)}
                             alt=""
                             className="w-7 h-7 rounded-full object-cover shrink-0 mt-1 border border-ink-200/70"
                           />
