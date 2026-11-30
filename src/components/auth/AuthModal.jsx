@@ -324,7 +324,7 @@ export const AuthModal = () => {
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/45 backdrop-blur-[2px] animate-fade-in">
       
       {/* Container Dialog Card */}
-      <div className="wf-modal-panel relative w-full max-w-5xl bg-[#FFFDF8] rounded-2xl shadow-2xl overflow-hidden border border-ink-200/80 flex flex-col lg:flex-row max-h-[92vh]">
+      <div className="wf-modal-panel relative w-full max-w-5xl bg-[#eef1f6] rounded-2xl shadow-2xl overflow-hidden border border-slate-300/40 flex flex-col lg:flex-row max-h-[92vh]">
         
         {/* Close Modal Button */}
         <button
@@ -338,7 +338,7 @@ export const AuthModal = () => {
         {/* ========================================================= */}
         {/* LEFT COLUMN: FORM SECTION                                 */}
         {/* ========================================================= */}
-        <div className="w-full lg:w-[43%] px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center overflow-y-auto z-10 bg-[#FAF7F2]">
+        <div className="w-full lg:w-[43%] px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center overflow-y-auto z-10 bg-[#eef1f6]">
           
           <div className="my-auto w-full max-w-[360px] text-center">
             
@@ -711,7 +711,7 @@ export const AuthModal = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200"></div>
               </div>
-              <span className="relative px-3 bg-[#FAF7F2] text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+              <span className="relative px-3 bg-[#eef1f6] text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                 Hoặc đăng nhập với
               </span>
             </div>
