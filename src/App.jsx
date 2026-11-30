@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { flushSync } from 'react-dom';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import { PermissionProvider } from './context/PermissionContext';
@@ -75,11 +76,13 @@ const RouteLoadingFallback = () => <TravelLoading />;
 
 const AppContent = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isAdminPath = location.pathname.startsWith('/admin');
   const isMessagesPath = location.pathname.startsWith('/messages');
   const { isLoggedIn, currentUser, addNewNotification } = useApp();
   const toast = useToast();
   const recentNotifKeysRef = useRef(new Set());
+  const userPortalRef = useRef(null);
 
   // Đăng ký nhận thông báo Real-time qua STOMP WebSocket
   useEffect(() => {
@@ -169,6 +172,88 @@ const AppContent = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (isAdminPath || !userPortalRef.current) return undefined;
+
+    const portal = userPortalRef.current;
+    const handleUserRouteClick = event => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        !document.startViewTransition
+      ) return;
+
+      const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!target || target.target === '_blank' || target.hasAttribute('download')) return;
+
+      const destination = new URL(target.href, window.location.href);
+      if (destination.origin !== window.location.origin) return;
+      if (
+        destination.pathname === location.pathname &&
+        destination.search === location.search &&
+        destination.hash
+      ) return;
+
+      event.preventDefault();
+      document.startViewTransition(() => {
+        flushSync(() => navigate(`${destination.pathname}${destination.search}${destination.hash}`));
+      });
+    };
+
+    portal.addEventListener('click', handleUserRouteClick, true);
+    return () => portal.removeEventListener('click', handleUserRouteClick, true);
+  }, [isAdminPath, location.pathname, location.search, navigate]);
+
+  // Reveal only user portal sections/cards as they enter the viewport.
+  useEffect(() => {
+    if (isAdminPath) return undefined;
+
+    const main = document.querySelector('.user-portal main');
+    if (!main) return undefined;
+
+    const selector = 'section:not(.wf-reveal), article:not(.wf-reveal), [data-motion-card]';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const observed = new WeakSet();
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      main.querySelectorAll(selector).forEach(element => element.classList.add('wf-motion-visible'));
+      return undefined;
+    }
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('wf-motion-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+    const observeNode = node => {
+      if (!(node instanceof Element)) return;
+      if (node.matches(selector) && !observed.has(node)) {
+        observed.add(node);
+        revealObserver.observe(node);
+      }
+      node.querySelectorAll?.(selector).forEach(element => {
+        if (observed.has(element)) return;
+        observed.add(element);
+        revealObserver.observe(element);
+      });
+    };
+
+    main.querySelectorAll(selector).forEach(observeNode);
+    const contentObserver = new MutationObserver(records => {
+      records.forEach(record => record.addedNodes.forEach(observeNode));
+    });
+    contentObserver.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      contentObserver.disconnect();
+      revealObserver.disconnect();
+    };
+  }, [location.pathname, isAdminPath]);
+
   const canAdminBypass = isAdminUser && maintenanceConfig?.allowAdminBypass !== false;
 
   // Nếu hệ thống đang bật chế độ bảo trì và không phải Admin được phép vượt qua
@@ -203,14 +288,14 @@ const AppContent = () => {
 
       {!isAdminPath ? (
         /* USER PORTAL LAYOUT */
-        <div className={`min-h-screen flex flex-col ${isMessagesPath ? '' : 'pb-20 md:pb-0'}`}>
+        <div ref={userPortalRef} className={`user-portal min-h-screen flex flex-col ${isMessagesPath ? '' : 'pb-20 md:pb-0'}`}>
           <Navbar />
 
           <main className={`flex-1 ${isMessagesPath ? 'flex flex-col min-h-0' : ''}`}>
             {/* Page Transition Wrapper: Kích hoạt hiệu ứng animation chuyển cảnh mượt mà giữa các trang */}
             <div
               key={location.pathname}
-              className={`animate-page-enter flex-1 w-full ${isMessagesPath ? 'flex flex-col min-h-0 h-full' : ''}`}
+              className={`wf-user-route-page animate-page-enter flex-1 w-full ${isMessagesPath ? 'flex flex-col min-h-0 h-full' : ''}`}
             >
               <Suspense fallback={<RouteLoadingFallback />}>
                 <Routes location={location}>

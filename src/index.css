@@ -106,6 +106,94 @@
   }
 }
 
+/* Lightweight interaction and scroll-reveal motion for the traveler portal only. */
+.user-portal :where(a, button, [role='button'], summary, input, select, textarea) {
+  transition-property: color, background-color, border-color, box-shadow, outline-color, opacity, transform;
+  transition-duration: 170ms;
+  transition-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.user-portal :where(a, button, [role='button'], summary, input, select, textarea):focus-visible {
+  outline: 2px solid rgb(164 92 64 / 72%);
+  outline-offset: 2px;
+}
+
+.user-portal button:not(:disabled):active,
+.user-portal [role='button']:active {
+  transform: scale(0.975);
+}
+
+.user-portal a:active {
+  opacity: 0.82;
+}
+
+@media (hover: hover) {
+  .user-portal button:not(:disabled):hover,
+  .user-portal [role='button']:hover {
+    transform: translateY(-1px);
+  }
+
+  .user-portal :is(article, [data-motion-card]):hover {
+    border-color: rgb(85 87 83 / 32%);
+    box-shadow: 0 8px 22px rgb(28 28 26 / 8%);
+    transform: translateY(-2px);
+  }
+}
+
+.user-portal .wf-motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 0.75rem, 0);
+  transition:
+    opacity 420ms ease,
+    transform 420ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.user-portal .wf-motion-reveal.wf-motion-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.wf-user-route-page {
+  view-transition-name: wf-user-route-page;
+}
+
+::view-transition-old(wf-user-route-page) {
+  animation: wf-user-route-out 150ms ease-in both;
+}
+
+::view-transition-new(wf-user-route-page) {
+  animation: wf-user-route-in 240ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+
+@keyframes wf-user-route-out {
+  to { opacity: 0; transform: translateY(-3px); }
+}
+
+@keyframes wf-user-route-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(wf-user-route-page),
+  ::view-transition-new(wf-user-route-page) {
+    animation-duration: 0.01ms !important;
+  }
+
+  .user-portal :where(a, button, [role='button'], summary, input, select, textarea),
+  .user-portal .wf-motion-reveal,
+  .user-portal .wf-motion-reveal.wf-motion-visible {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+
+  .user-portal .wf-motion-reveal,
+  .user-portal .wf-motion-reveal.wf-motion-visible {
+    opacity: 1;
+  }
+}
+
 /* Hide scrollbar utility */
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
