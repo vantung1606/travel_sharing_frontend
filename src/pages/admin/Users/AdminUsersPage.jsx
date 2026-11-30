@@ -69,6 +69,7 @@ export const AdminUsersPage = () => {
   // Filters & Tabs
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'staff', 'locked'
   const [searchUser, setSearchUser] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -102,8 +103,21 @@ export const AdminUsersPage = () => {
     else setLoading(true);
 
     try {
+      const effectiveRole = roleFilter !== 'all'
+        ? roleFilter
+        : (activeTab === 'staff' ? 'STAFF' : '');
+      const effectiveStatus = statusFilter !== 'all'
+        ? statusFilter
+        : (activeTab === 'locked' ? 'LOCKED' : '');
+
       const [fetchedPage, fetchedMetrics] = await Promise.all([
-        adminUserApi.getUsers({ page: targetPage, size: 20 }),
+        adminUserApi.getUsers({
+          page: targetPage,
+          size: 20,
+          keyword: debouncedSearch.trim(),
+          role: effectiveRole,
+          status: effectiveStatus
+        }),
         adminUserApi.getUserMetrics()
       ]);
 
@@ -142,8 +156,16 @@ export const AdminUsersPage = () => {
   };
 
   useEffect(() => {
-    loadData();
-  }, [pageNum]);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchUser);
+      setPageNum(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchUser]);
+
+  useEffect(() => {
+    loadData(false, pageNum);
+  }, [pageNum, activeTab, roleFilter, statusFilter, debouncedSearch]);
 
   // Fetch real activity summary when selected user changes
   useEffect(() => {
@@ -590,7 +612,11 @@ export const AdminUsersPage = () => {
           ].map(t => (
             <button
               key={t.id}
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => {
+                setActiveTab(t.id);
+                setPageNum(0);
+                setSelectedUserIds([]);
+              }}
               className={`px-3 py-1.5 rounded-[4px] font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === t.id
                   ? 'bg-[#FFFDF8] text-ink-800 shadow-xs border border-ink-200/80'
@@ -636,7 +662,7 @@ export const AdminUsersPage = () => {
             <Filter className="w-3 h-3 text-ink-500 shrink-0" />
             <select
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
+              onChange={(e) => { setRoleFilter(e.target.value); setPageNum(0); }}
               className="bg-transparent border-0 outline-none text-xs font-bold text-ink-700 cursor-pointer pr-2"
             >
               <option value="all">Tất cả vai trò</option>
@@ -649,7 +675,7 @@ export const AdminUsersPage = () => {
           <div className="flex items-center gap-1.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] px-2.5 py-1.5">
             <select 
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => { setStatusFilter(e.target.value); setPageNum(0); }}
               className="bg-transparent border-0 outline-none text-xs font-bold text-ink-700 cursor-pointer pr-2"
             >
               <option value="all">Tất cả trạng thái</option>
