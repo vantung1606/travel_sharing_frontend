@@ -6,6 +6,7 @@ import { getStaffPresentation } from '../../../utils/staffPresentation';
 import { itineraryApi } from '../../../services/api';
 import { UserAvatar } from '../../../components/common/UserAvatar';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
+import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
 import { 
   Route, Search, Calendar, MapPin, Eye, Trash2, RefreshCw, 
   Download, Globe, Lock, Compass, DollarSign,
@@ -582,49 +583,58 @@ export const AdminItinerariesPage = () => {
           </div>
 
           {/* Visibility Filter */}
-          <select
+          <AdminFilterSelect
             value={visibilityFilter}
-            onChange={(e) => setVisibilityFilter(e.target.value)}
-            className="px-3 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-sans font-bold text-ink-700 outline-none cursor-pointer focus:border-clay-500 focus:bg-white"
-          >
-            <option value="ALL">Hiển thị: Tất cả</option>
-            <option value="PUBLIC">🌐 Công khai</option>
-            <option value="PRIVATE">🔒 Riêng tư</option>
-          </select>
+            onChange={(val) => setVisibilityFilter(val)}
+            defaultValue="ALL"
+            className="min-w-[155px]"
+            options={[
+              { value: 'ALL', label: 'Hiển thị: Tất cả', dot: 'bg-ink-400' },
+              { value: 'PUBLIC', label: 'Công khai', dot: 'bg-emerald-500' },
+              { value: 'PRIVATE', label: 'Riêng tư', dot: 'bg-amber-500' },
+            ]}
+          />
 
           {/* Source Filter */}
-          <select
+          <AdminFilterSelect
             value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
-            className="px-3 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-sans font-bold text-ink-700 outline-none cursor-pointer focus:border-clay-500 focus:bg-white"
-          >
-            <option value="ALL">Nguồn: Tất cả</option>
-            <option value="AI">Hệ thống tạo</option>
-            <option value="MANUAL">🧭 Du khách tự tạo</option>
-          </select>
+            onChange={(val) => setSourceFilter(val)}
+            defaultValue="ALL"
+            className="min-w-[165px]"
+            options={[
+              { value: 'ALL', label: 'Nguồn: Tất cả', dot: 'bg-ink-400' },
+              { value: 'AI', label: 'Hệ thống tạo', dot: 'bg-clay-600' },
+              { value: 'MANUAL', label: 'Du khách tự tạo', dot: 'bg-sky-500' },
+            ]}
+          />
 
-          {/* Budget Filter (Có dự toán hay không có) */}
-          <select
+          {/* Budget Filter */}
+          <AdminFilterSelect
             value={budgetFilter}
-            onChange={(e) => setBudgetFilter(e.target.value)}
-            className="px-3 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-sans font-bold text-ink-700 outline-none cursor-pointer focus:border-clay-500 focus:bg-white"
-          >
-            <option value="ALL">Dự toán: Tất cả</option>
-            <option value="HAS_BUDGET">💰 Có dự toán</option>
-            <option value="NO_BUDGET">⚪ Chưa thiết lập</option>
-          </select>
+            onChange={(val) => setBudgetFilter(val)}
+            defaultValue="ALL"
+            className="min-w-[165px]"
+            options={[
+              { value: 'ALL', label: 'Dự toán: Tất cả', dot: 'bg-ink-400' },
+              { value: 'HAS_BUDGET', label: 'Có dự toán', dot: 'bg-emerald-500' },
+              { value: 'NO_BUDGET', label: 'Chưa thiết lập', dot: 'bg-slate-400' },
+            ]}
+          />
 
           {/* Sort By */}
-          <select
+          <AdminFilterSelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="px-3 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-sans font-bold text-ink-700 outline-none cursor-pointer focus:border-clay-500 focus:bg-white"
-          >
-            <option value="newest">Mới nhất</option>
-            <option value="oldest">Cũ nhất</option>
-            <option value="budget_desc">Ngân sách cao</option>
-            <option value="budget_asc">Ngân sách thấp</option>
-          </select>
+            onChange={(val) => setSortBy(val)}
+            defaultValue="newest"
+            className="min-w-[145px]"
+            align="right"
+            options={[
+              { value: 'newest', label: 'Mới nhất' },
+              { value: 'oldest', label: 'Cũ nhất' },
+              { value: 'budget_desc', label: 'Ngân sách cao' },
+              { value: 'budget_asc', label: 'Ngân sách thấp' },
+            ]}
+          />
         </div>
 
         {/* Bulk Action Bar */}

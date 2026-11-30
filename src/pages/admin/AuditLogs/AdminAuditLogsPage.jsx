@@ -3,6 +3,7 @@ import { useToast } from '../../../components/common/Toast';
 import { auditLogApi, adminUserApi } from '../../../services/api';
 import { formatVietnam24h, formatVietnamRelativeTime } from '../../../utils/dateUtils';
 import { formatAdminActionLabel } from '../../../utils/adminPresentation';
+import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
 import {
   History,
   Search,
@@ -478,39 +479,45 @@ export const AdminAuditLogsPage = () => {
           </div>
 
           {/* User Selector Dropdown */}
-          <div className="sm:col-span-4 relative">
-            <div className="relative">
-              <User className="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                value={selectedUserId}
-                onChange={(e) => { setSelectedUserId(e.target.value); setPage(0); }}
-                className="w-full pl-8 pr-8 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-serif font-semibold text-ink-700 outline-none focus:border-clay-600 cursor-pointer appearance-none"
-              >
-                <option value="">— Lọc theo tất cả người dùng —</option>
-                {(Array.isArray(usersList) ? usersList : []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.fullName || u.email} ({u.email})
-                  </option>
-                ))}
-              </select>
-              <Filter className="w-3 h-3 text-ink-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+          <div className="sm:col-span-4">
+            <AdminFilterSelect
+              icon={User}
+              value={selectedUserId}
+              onChange={(val) => { setSelectedUserId(val); setPage(0); }}
+              defaultValue=""
+              searchable
+              searchPlaceholder="Tìm tên hoặc email..."
+              menuWidthClass="min-w-[260px]"
+              options={[
+                { value: '', label: 'Tất cả người dùng' },
+                ...(Array.isArray(usersList) ? usersList : []).map((u) => ({
+                  value: String(u.id),
+                  label: u.fullName || u.email,
+                  sublabel: u.email,
+                })),
+              ]}
+            />
           </div>
 
           {/* Action Type Dropdown */}
-          <div className="sm:col-span-3 relative">
-            <select
+          <div className="sm:col-span-3">
+            <AdminFilterSelect
+              icon={Filter}
               value={selectedAction}
-              onChange={(e) => { setSelectedAction(e.target.value); setPage(0); }}
-              className="w-full px-3 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-serif font-semibold text-ink-700 outline-none focus:border-clay-600 cursor-pointer"
-            >
-              <option value="ALL">Tất cả loại hành động</option>
-              {actionsList.map((act) => (
-                <option key={act} value={act}>
-                  {formatAdminActionLabel(act)}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => { setSelectedAction(val); setPage(0); }}
+              defaultValue="ALL"
+              searchable={actionsList.length > 8}
+              searchPlaceholder="Tìm loại hành động..."
+              align="right"
+              menuWidthClass="min-w-[230px]"
+              options={[
+                { value: 'ALL', label: 'Tất cả loại hành động' },
+                ...actionsList.map((act) => ({
+                  value: act,
+                  label: formatAdminActionLabel(act),
+                })),
+              ]}
+            />
           </div>
 
         </div>

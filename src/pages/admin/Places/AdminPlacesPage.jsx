@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../../components/common/Toast';
 import { useApp } from '../../../context/AppContext';
+import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
 import { placeApi, reportApi } from '../../../services/api';
 import { formatVietnamDateOnly } from '../../../utils/dateUtils';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
@@ -682,31 +683,33 @@ export const AdminPlacesPage = () => {
           </div>
 
           {/* Dynamic City Filter */}
-          <div className="w-full sm:w-48">
-            <select
+          <div className="w-full sm:w-52">
+            <AdminFilterSelect
+              icon={MapPin}
               value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F4EC] text-ink-700 rounded-[5px] text-xs font-bold outline-none border border-ink-200/80 hover:bg-[#F8F4EC]/80 cursor-pointer transition-colors"
-            >
-              <option value="">Tất cả tỉnh thành</option>
-              {dynamicCities.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedCity(val)}
+              defaultValue=""
+              searchable
+              searchPlaceholder="Tìm tỉnh thành..."
+              options={[
+                { value: '', label: 'Tất cả tỉnh thành' },
+                ...dynamicCities.map((city) => ({ value: city, label: city })),
+              ]}
+            />
           </div>
 
           {/* Category Filter */}
           <div className="w-full sm:w-56">
-            <select
+            <AdminFilterSelect
+              icon={Tag}
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F4EC] text-ink-700 rounded-[5px] text-xs font-bold outline-none border border-ink-200/80 hover:bg-[#F8F4EC]/80 cursor-pointer transition-colors"
-            >
-              <option value="">Tất cả danh mục</option>
-              {CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedCategory(val)}
+              defaultValue=""
+              options={[
+                { value: '', label: 'Tất cả danh mục' },
+                ...CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+              ]}
+            />
           </div>
         </div>
       </div>

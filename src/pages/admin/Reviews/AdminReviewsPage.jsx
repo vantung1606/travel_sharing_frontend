@@ -7,6 +7,7 @@ import { Star, Eye, EyeOff, Trash2, Search, RefreshCw, ChevronLeft, ChevronRight
 import { UserAvatar } from '../../../components/common/UserAvatar';
 import { getUserTier } from '../../../utils/tierSystem';
 import { useApp } from '../../../context/AppContext';
+import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
 
 const TABS = [
@@ -227,18 +228,22 @@ export const AdminReviewsPage = () => {
         </div>
 
         {/* Rating Filter Dropdown */}
-        <select
+        <AdminFilterSelect
+          icon={Star}
           value={ratingFilter}
-          onChange={(e) => { setRatingFilter(e.target.value); resetToFirstPage(); }}
-          className="px-3 py-2 rounded-[5px] bg-[#F8F4EC] border border-ink-200/80 text-xs font-bold text-ink-700 hover:bg-[#F8F4EC]/80 focus:border-clay-600 outline-none cursor-pointer transition-colors"
-        >
-          <option value="all">Mọi số sao đánh giá</option>
-          <option value="5">5 sao ★★★★★</option>
-          <option value="4">4 sao ★★★★☆</option>
-          <option value="3">3 sao ★★★☆☆</option>
-          <option value="2">2 sao ★★☆☆☆</option>
-          <option value="1">1 sao ★☆☆☆☆</option>
-        </select>
+          onChange={(val) => { setRatingFilter(val); resetToFirstPage(); }}
+          defaultValue="all"
+          align="right"
+          className="min-w-[185px]"
+          options={[
+            { value: 'all', label: 'Mọi số sao đánh giá' },
+            { value: '5', label: '5 sao ★★★★★', dot: 'bg-amber-400' },
+            { value: '4', label: '4 sao ★★★★☆', dot: 'bg-amber-400' },
+            { value: '3', label: '3 sao ★★★☆☆', dot: 'bg-amber-300' },
+            { value: '2', label: '2 sao ★★☆☆☆', dot: 'bg-orange-400' },
+            { value: '1', label: '1 sao ★☆☆☆☆', dot: 'bg-rose-500' },
+          ]}
+        />
       </div>
 
       {/* ── Table Container ── */}
