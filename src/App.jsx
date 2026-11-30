@@ -6,6 +6,7 @@ import { PermissionProvider } from './context/PermissionContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, useToast } from './components/common/Toast';
 import { chatSocket } from './services/chatSocket';
+import { appPreferences } from './services/appPreferences';
 import { Navbar } from './components/common/Navbar';
 import { BottomNav } from './components/common/BottomNav';
 import { AdminSidebar } from './components/common/AdminSidebar';
@@ -104,23 +105,37 @@ const AppContent = () => {
 
         addNewNotification(notification);
 
-        // 2. Không làm phiền người dùng bằng Toast nếu đang ở màn hình chat (/messages)
+        // 2. Tôn trọng cài đặt thông báo nổi của người dùng (chuông thông báo vẫn cập nhật ở trên)
+        const prefs = appPreferences.get();
         const isChatNotification = notification.type === 'CHAT_MESSAGE';
+        if (isChatNotification && !prefs.chatAlerts) {
+          return;
+        }
+        if (!isChatNotification && !prefs.notifAlerts) {
+          return;
+        }
+
+        // 3. Không làm phiền người dùng bằng Toast nếu đang ở màn hình chat (/messages)
         const isOnMessagesPage = window.location.pathname.startsWith('/messages');
         if (isChatNotification && isOnMessagesPage) {
           return;
         }
 
-        // 3. Không hiển thị Toast nếu thông báo do chính người dùng hiện tại thực hiện (Self-action)
+        // 4. Không hiển thị Toast nếu thông báo do chính người dùng hiện tại thực hiện (Self-action)
         const isSelfActor = (notification.actorId && notification.actorId === currentUser.id) ||
                             (notification.actorEmail && currentUser.email && notification.actorEmail.toLowerCase() === currentUser.email.toLowerCase());
         if (isSelfActor) {
           return;
         }
 
-        // 4. Không bắn Toast đè nếu đang thao tác tạo/cập nhật ở /explore, /messages, /itineraries
+        // 5. Không bắn Toast đè nếu đang thao tác tạo/cập nhật ở /explore, /messages, /itineraries
         const path = window.location.pathname;
-        if (path.startsWith('/explore') && (notification.type === 'PLACE_MODERATION' || notification.type === 'PLACE_PENDING')) {
+        if (path.startsWith('/explore') && (
+          notification.type === 'PLACE_MODERATION' ||
+          notification.type === 'PLACE_PENDING' ||
+          notification.type === 'SYSTEM' ||
+          notification.type === 'AI_READY'
+        )) {
           return;
         }
         if ((path.startsWith('/messages') || path.startsWith('/itineraries')) && (notification.type === 'AI_READY' || notification.type === 'SYSTEM')) {
