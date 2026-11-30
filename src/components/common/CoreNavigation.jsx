@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { BookOpen, CalendarDays, ChevronDown, MapPin, MessageSquare } from 'lucide-react';
 
@@ -69,6 +69,7 @@ function CoreNavigationLink({ to, children, onSelect = () => {}, className = '' 
 
 export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMessagesCount = 0, isLoggedIn = false }) {
   const { pathname } = useLocation();
+  const hoverTimersRef = useRef({});
 
   if (mobile) {
     return (
@@ -115,12 +116,26 @@ export function CoreNavigation({ mobile = false, onSelect = () => {}, unreadMess
             name="wf-desktop-primary-nav"
             onMouseEnter={event => {
               if (window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
+                const timers = hoverTimersRef.current;
+                if (timers[group.id]) {
+                  clearTimeout(timers[group.id]);
+                  delete timers[group.id];
+                }
+                document.querySelectorAll('.wf-core-nav-group[open]').forEach(el => {
+                  if (el !== event.currentTarget) el.open = false;
+                });
                 event.currentTarget.open = true;
               }
             }}
             onMouseLeave={event => {
               if (window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
-                event.currentTarget.open = false;
+                const target = event.currentTarget;
+                const timers = hoverTimersRef.current;
+                if (timers[group.id]) clearTimeout(timers[group.id]);
+                timers[group.id] = setTimeout(() => {
+                  target.open = false;
+                  delete timers[group.id];
+                }, 180);
               }
             }}
             onKeyDown={event => {
