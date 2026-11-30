@@ -822,10 +822,10 @@ export const ItineraryManagerPage = () => {
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-display font-extrabold text-lg text-[#1E1A15]">
+                  <h3 className="font-semibold text-base text-[#1E1A15]">
                     Tạo Chuyến Đi Mới
                   </h3>
-                  <p className="text-sm text-[#7A6F60]">Tự do lên kế hoạch, điểm dừng chân và dự toán ngân sách</p>
+                  <p className="text-xs text-[#7A6F60]">Tự do lên kế hoạch, điểm dừng chân và dự toán ngân sách</p>
                 </div>
               </div>
 
@@ -979,18 +979,18 @@ export const ItineraryManagerPage = () => {
               {/* ─── Lập Lịch Trình Chi Tiết Từng Ngày (Tự điền mốc giờ & địa điểm) ─── */}
               <div className="space-y-3 pt-3 border-t border-[#1E1A15]/12">
                 <div className="flex items-center justify-between">
-                  <label className="font-extrabold text-[#2A241D] flex items-center gap-1.5 text-sm">
+                  <label className="font-semibold text-[#2A241D] flex items-center gap-1.5 text-sm">
                     <Clock className="w-4 h-4 text-clay-600" />
                     <span>Thiết kế lịch trình từng ngày ({manualDaysCount} ngày)</span>
                   </label>
-                  <span className="text-sm text-[#7A6F60] font-medium">Tự do điền mốc giờ và hoạt động</span>
+                  <span className="text-xs text-[#7A6F60]">Tự do điền mốc giờ và hoạt động</span>
                 </div>
 
                 <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
                   {manualDaysSchedule.map((dayItem, dayIdx) => (
                     <div key={dayIdx} className="p-3.5 rounded-sm bg-[#F8F4EC] border border-[#1E1A15]/12 space-y-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-sm bg-clay-600 text-white font-extrabold text-sm shrink-0">
+                        <span className="px-2.5 py-1 rounded-sm bg-clay-600 text-white font-semibold text-xs shrink-0">
                           Ngày {dayIdx + 1}
                         </span>
                         <input

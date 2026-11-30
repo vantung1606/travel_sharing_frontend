@@ -689,10 +689,10 @@ QUY TẮC BẮT BUỘC:
               <Sparkles className="w-5 h-5 text-sky-600" />
             </span>
             <div>
-              <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
                 Lập Lịch Trình AI Thông Minh
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5 leading-relaxed">
+              <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
                 AI nghiên cứu thực tế theo điểm đến bạn nhập (toàn quốc & quốc tế).
               </p>
             </div>

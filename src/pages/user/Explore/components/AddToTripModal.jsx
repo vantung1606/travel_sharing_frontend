@@ -269,11 +269,11 @@ export const AddToTripModal = ({
             {/* Selected Trip Info Banner */}
             <div className="p-3 rounded-[6px] bg-clay-50 border border-sky-200/70 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-sm uppercase font-black tracking-wider text-sky-600">Chuyến đi đã chọn</span>
-                <h4 className="font-extrabold text-sm text-ink-800 truncate">
+                <span className="text-xs uppercase font-semibold tracking-wider text-sky-600">Chuyến đi đã chọn</span>
+                <h4 className="font-semibold text-sm text-ink-800 truncate">
                   {selectedTrip.title}
                 </h4>
-                <p className="text-sm text-ink-400 mt-0.5">
+                <p className="text-xs text-ink-400 mt-0.5">
                   📍 {selectedTrip.destination || 'Điểm đến'} • Thời lượng: {currentTotalDays} ngày
                   {selectedTrip.startDate ? ` (${selectedTrip.startDate} → ${selectedTrip.endDate || ''})` : ''}
                 </p>

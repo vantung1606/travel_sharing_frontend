@@ -246,7 +246,7 @@ export const PlaceDetailModal = ({
               ) : null}
             </div>
 
-            <h2 className="font-display font-extrabold text-xl sm:text-3xl text-white tracking-tight">
+            <h2 className="font-semibold text-lg sm:text-2xl text-white tracking-tight">
               {item.name}
             </h2>
           </div>

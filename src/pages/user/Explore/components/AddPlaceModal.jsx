@@ -262,16 +262,16 @@ export const AddPlaceModal = ({
           <div className="relative flex items-start justify-between">
             <div className="space-y-1.5 pr-6">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FFFDF8]/20  text-white text-sm font-bold tracking-wide uppercase flex items-center gap-1 border border-white/20">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FFFDF8]/20 text-white text-xs font-medium tracking-wide uppercase flex items-center gap-1 border border-white/20">
                   <Compass className="w-3 h-3 text-amber-300" />
                   Đóng góp tọa độ
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-sm font-medium flex items-center gap-1 border border-amber-300/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-xs font-medium flex items-center gap-1 border border-amber-300/30">
                   <Clock className="w-3 h-3" />
                   Chờ duyệt
                 </span>
               </div>
-              <h2 className="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">
+              <h2 className="font-semibold text-base sm:text-lg tracking-tight text-white">
                 Chia Sẻ Địa Điểm Mới
               </h2>
               <p className="text-sm text-[#E3D6C6] leading-relaxed max-w-md">
