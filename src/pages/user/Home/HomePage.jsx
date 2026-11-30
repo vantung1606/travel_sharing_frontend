@@ -236,6 +236,18 @@ export const HomePage = () => {
     return list.slice(0, 9);
   }, [places, placeFilter]);
 
+  const cityHighlights = useMemo(() => {
+    const byCity = new Map();
+    for (const place of places) {
+      const name = String(place.city || '').trim();
+      if (!name) continue;
+      const key = name.toLocaleLowerCase('vi');
+      if (!byCity.has(key)) byCity.set(key, { name, count: 0, cover: placeImage(place) });
+      byCity.get(key).count += 1;
+    }
+    return [...byCity.values()].sort((a, b) => b.count - a.count).slice(0, 5);
+  }, [places]);
+
   const quickCities = useMemo(() => {
     return [...new Set(places.map(place => place.city).filter(Boolean))].slice(0, 5);
   }, [places]);
@@ -542,6 +554,41 @@ export const HomePage = () => {
           )}
         </div>
       </section>
+
+      {cityHighlights.length > 0 && (
+        <section className="wf-section wf-city-section" id="home-cities" aria-labelledby="wf-cities-title">
+          <div className="wf-container">
+            <div className="wf-section-head wf-reveal">
+              <div>
+                <p className="wf-section-kicker">TỪ ĐỊA ĐIỂM ĐANG CÓ TRÊN WAYFARE</p>
+                <h2 id="wf-cities-title">Chọn một nơi để bắt đầu</h2>
+                <p>Mỗi tỉnh thành mở ra những góc nhìn khác nhau từ người đã ghé thăm.</p>
+              </div>
+              <Link to="/explore?layer=destinations" className="wf-text-link">
+                <span>Xem tỉnh thành</span><ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="wf-city-rail">
+              {cityHighlights.map((city, index) => (
+                <Link
+                  key={city.name}
+                  to={`/explore?keyword=${encodeURIComponent(city.name)}`}
+                  className={`wf-city-card wf-reveal ${index === 0 ? 'wf-city-card-featured' : ''}`}
+                  style={{ '--wf-reveal-delay': `${Math.min(index, 4) * 65}ms` }}
+                >
+                  <Photo src={city.cover} alt={`Địa điểm du lịch tại ${city.name}`} />
+                  <span className="wf-city-card-veil" aria-hidden="true" />
+                  <span className="wf-city-card-copy">
+                    <strong>{city.name}</strong>
+                    <span>{city.count} địa điểm</span>
+                  </span>
+                  <ArrowUpRight className="wf-city-card-arrow" size={17} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* =================================================================
           LỊCH TRÌNH CÓ SẴN
