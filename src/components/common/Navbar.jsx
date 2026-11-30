@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Compass, Calendar, User, Shield, Bell, MessageSquare, Menu, X, ChevronRight, LogOut, Heart } from 'lucide-react';
@@ -13,7 +13,11 @@ import './CoreNavigation.css';
 export const Navbar = () => {
   const { branding } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const isDarkHero = false;
+  const isCommunityPage = location.pathname.startsWith('/community');
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   const {
     portalMode,
@@ -62,9 +66,43 @@ export const Navbar = () => {
     };
   }, [isProfileDropdownOpen]);
 
+  // Auto-hide Navbar khi lướt xuống ở trang Cộng đồng, hiện lại khi lướt lên
+  useEffect(() => {
+    if (!isCommunityPage) {
+      setIsHeaderHidden(false);
+      lastScrollYRef.current = window.scrollY || 0;
+      return undefined;
+    }
+
+    lastScrollYRef.current = window.scrollY || 0;
+    const handleScroll = () => {
+      const currentY = window.scrollY || 0;
+      if (isMobileMenuOpen || isProfileDropdownOpen || isNotificationOpen) {
+        setIsHeaderHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+      if (currentY <= 40) {
+        setIsHeaderHidden(false);
+      } else if (currentY > lastScrollYRef.current + 8 && currentY > 80) {
+        setIsHeaderHidden(true);
+      } else if (currentY < lastScrollYRef.current - 8) {
+        setIsHeaderHidden(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isCommunityPage, isMobileMenuOpen, isProfileDropdownOpen, isNotificationOpen]);
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full select-none border-b border-[#E5DED2] bg-white text-slate-900">
+      <header
+        className={`sticky top-0 z-30 w-full select-none border-b border-[#E5DED2] bg-white text-slate-900 transition-all duration-300 ease-out ${
+          isHeaderHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <TopAnnouncementRibbon />
         <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
