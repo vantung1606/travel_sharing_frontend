@@ -2,11 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
-import { Compass, Calendar, User, Shield, Bell, MessageSquare, Menu, X, ChevronRight, LogOut, Heart } from 'lucide-react';
+import { Compass, Calendar, User, Shield, Bell, MessageSquare, Menu, X, ChevronRight, LogOut, Heart, Settings } from 'lucide-react';
 import { NotificationDropdown } from './NotificationDropdown';
 import { UserAvatar } from './UserAvatar';
 import { TopAnnouncementRibbon } from './TopAnnouncementRibbon';
 import { CoreNavigation } from './CoreNavigation';
+import { SettingsModal } from '../profile/SettingsModal';
+import { ChangePasswordModal } from '../profile/ChangePasswordModal';
 import './CoreNavigation.css';
 
 
@@ -36,6 +38,8 @@ export const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const profileDropdownRef = useRef(null);
 
   const goToHome = () => {
@@ -296,6 +300,14 @@ export const Navbar = () => {
                         </button>
                       )}
 
+                      <button
+                        onClick={() => { setIsProfileDropdownOpen(false); setIsSettingsOpen(true); }}
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                      >
+                        <Settings className="w-4 h-4 text-clay-600" />
+                        <span>Cài đặt</span>
+                      </button>
+
                       <div className="my-1 border-t border-slate-100"></div>
 
                       <button
@@ -435,6 +447,17 @@ export const Navbar = () => {
           </div>
         </div>
       )}
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onOpenChangePassword={() => setIsChangePasswordOpen(true)}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
+      />
     </>
   );
 };

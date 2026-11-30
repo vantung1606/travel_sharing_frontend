@@ -8,10 +8,11 @@ import { UserProfileModal } from '../../../components/community/UserProfileModal
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { TravelPassportCardModal } from '../../../components/profile/TravelPassportCardModal';
 import { useToast } from '../../../components/common/Toast';
-import { User, MapPin, Heart, Award, Sparkles, Share2, Bookmark, MessageCircle, Route, Edit, Camera, Star, PlusCircle, Zap, Globe, X, Users, UserCheck, Loader2, Copy, Eye, ArrowRight, Lock, Compass, Phone, CheckCircle2, ChevronLeft, ChevronRight, Crown, Trash2 } from 'lucide-react';
+import { User, MapPin, Heart, Award, Sparkles, Share2, Bookmark, MessageCircle, Route, Edit, Camera, Star, PlusCircle, Zap, Globe, X, Users, UserCheck, Loader2, Copy, Eye, ArrowRight, Lock, Compass, Phone, CheckCircle2, ChevronLeft, ChevronRight, Crown, Trash2, Settings } from 'lucide-react';
 import { TierPromotionModal } from '../../../components/common/TierPromotionModal';
 import { TravelFootprintSection } from '../../../components/profile/TravelFootprintSection';
 import { ChangePasswordModal } from '../../../components/profile/ChangePasswordModal';
+import { SettingsModal } from '../../../components/profile/SettingsModal';
 import { TIERS, calculateUserXP, getUserTier, getNextTier, calculateTierProgress, checkTierPromotion } from '../../../utils/tierSystem';
 import { formatDisplayDateTime } from '../../../utils/dateUtils';
 
@@ -24,6 +25,7 @@ export const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState('itineraries'); // 'itineraries' | 'posts' | 'ai-dna' | 'saved' | 'badges'
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isPassportModalOpen, setIsPassportModalOpen] = useState(false);
   const [promotionData, setPromotionData] = useState(null);
   
@@ -538,6 +540,15 @@ export const ProfilePage = () => {
                 title="Xem Thẻ Passport & Mã QR Cá Nhân"
               >
                 <Share2 className="w-4 h-4 text-clay-600" />
+              </button>
+
+              <button
+                onClick={() => setIsSettingsModalOpen(true)}
+                className="p-2 rounded-[5px] bg-[#FFFDF8] hover:bg-clay-50 text-clay-700 border border-ink-200/80 hover:border-clay-300 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0 flex items-center justify-center"
+                title="Cài Đặt & Tài Khoản"
+                aria-label="Cài Đặt & Tài Khoản"
+              >
+                <Settings className="w-4 h-4 text-clay-600" />
               </button>
             </div>
 
@@ -1612,6 +1623,13 @@ export const ProfilePage = () => {
       <ChangePasswordModal
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}
+      />
+
+      {/* Settings & Account Modal (Đồng bộ Mobile) */}
+      <SettingsModal
+        isOpen={isSettingsModalOpen}
+        onClose={() => setIsSettingsModalOpen(false)}
+        onOpenChangePassword={() => setIsPasswordModalOpen(true)}
       />
 
       {/* Travel Passport QR Modal (Mã QR & Thẻ Hộ Chiếu Du Khách) */}
