@@ -11,6 +11,7 @@ export const FloatingChatWidget = () => {
   const navigate = useNavigate();
   const { currentUser, isLoggedIn, setIsAuthModalOpen, setAuthMode, unreadMessagesCount } = useApp();
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpenedOnce, setHasOpenedOnce] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState(null);
   const [draftText, setDraftText] = useState('');
   const toggleRef = useRef(null);
@@ -19,6 +20,7 @@ export const FloatingChatWidget = () => {
 
   useEffect(() => {
     setIsOpen(false);
+    setHasOpenedOnce(false);
     setActiveThreadId(null);
     setDraftText('');
   }, [currentUser?.id, currentUser?.email, isLoggedIn]);
@@ -28,7 +30,10 @@ export const FloatingChatWidget = () => {
   }, [location.key]);
 
   useEffect(() => {
-    if (isOpen) panelRef.current?.focus();
+    if (isOpen) {
+      setHasOpenedOnce(true);
+      panelRef.current?.focus();
+    }
   }, [isOpen]);
 
   const handleMinimize = () => {
@@ -56,14 +61,19 @@ export const FloatingChatWidget = () => {
   // Keep viewport-sized dialogs outside layout ancestors that may clip them.
   return createPortal(
     <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-[60] font-sans">
-      {isOpen && isLoggedIn && (
+      {hasOpenedOnce && isLoggedIn && (
         <section
           ref={panelRef}
           id="wayfare-floating-chat"
           role="dialog"
           aria-label="Tin nhắn Wayfare"
+          aria-hidden={!isOpen}
           tabIndex={-1}
-          className="wf-modal-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(38rem,calc(100dvh-10rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-ink-200 bg-[#FFFDF8] shadow-2xl outline-none sm:h-[min(40rem,calc(100dvh-7rem))]"
+          className={`origin-bottom-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(38rem,calc(100dvh-10rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-ink-200 bg-[#FFFDF8] shadow-2xl outline-none sm:h-[min(40rem,calc(100dvh-7rem))] ${
+            isOpen
+              ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+              : 'opacity-0 scale-95 translate-y-3 pointer-events-none'
+          }`}
         >
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink-200 bg-[#FFFDF8] px-3 py-1">
             <div className="flex min-w-0 items-center gap-2 text-clay-700">
@@ -112,9 +122,11 @@ export const FloatingChatWidget = () => {
         aria-label={isOpen ? 'Đóng cửa sổ trò chuyện' : 'Mở trò chuyện Wayfare'}
         aria-expanded={isOpen}
         aria-controls={isOpen ? 'wayfare-floating-chat' : undefined}
-        className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-clay-600 text-white shadow-lg ring-2 ring-white/90 transition-colors hover:bg-clay-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay-600 sm:h-[52px] sm:w-[52px]"
+        className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-clay-600 text-white shadow-lg ring-2 ring-white/90 transition-all duration-200 ease-out hover:bg-clay-700 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay-600 sm:h-[52px] sm:w-[52px]"
       >
-        {isOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" />}
+        <span className={`transition-transform duration-200 ${isOpen ? 'rotate-90 scale-95' : 'rotate-0 scale-100'}`}>
+          {isOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" />}
+        </span>
         {isLoggedIn && unreadMessagesCount > 0 && !isOpen && (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
             <span className="absolute inset-0 rounded-full bg-rose-500 animate-ping opacity-60" aria-hidden="true" />
