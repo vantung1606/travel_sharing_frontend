@@ -1,10 +1,116 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   X, Navigation, MapPin, Send, Image as ImageIcon, 
   ChevronDown, ChevronUp, Clock, Check, Compass,
   UploadCloud, Loader2, Trash2, RefreshCw, AlertCircle
 } from 'lucide-react';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import { uploadApi } from '../../../../services/api';
+
+const PIN_MARKER_ICON = L.divIcon({
+  className: 'wf-pin-picker-icon',
+  html: `<div style="width:28px;height:28px;border-radius:50%;background:#c25835;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#fff;"></div></div>`,
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+});
+
+const MapViewUpdater = ({ lat, lng }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      map.setView([lat, lng], Math.max(map.getZoom(), 16), { animate: true });
+    }
+  }, [lat, lng, map]);
+  return null;
+};
+
+const MapClickHandler = ({ onPick }) => {
+  useMapEvents({
+    click(e) {
+      onPick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+};
+
+async function geocodeAddressSmart({ name = '', address = '', city = '' }) {
+  const cleanAddr = address.replace(/-/g, ', ').replace(/\//g, ', ').trim();
+  const cleanName = name.trim();
+  const cleanCity = city.trim();
+  const houseMatch = cleanAddr.match(/^\s*(\d+[a-zA-Z]?)\b/);
+  const targetHouse = houseMatch ? houseMatch[1].toLowerCase() : '';
+
+  const queries = [];
+  if (cleanName && cleanAddr) queries.push(`${cleanName}, ${cleanAddr}, ${cleanCity}, Việt Nam`);
+  if (cleanAddr) queries.push(`${cleanAddr}, ${cleanCity}, Việt Nam`);
+  if (!queries.length && cleanCity) queries.push(`${cleanCity}, Việt Nam`);
+
+  const candidates = [];
+  const pushCandidate = (lat, lon, label, hasHouse, isPoi) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const dup = candidates.some(c => Math.abs(c.lat - lat) < 0.00015 && Math.abs(c.lon - lon) < 0.00015);
+    if (dup) return;
+    let score = 0;
+    if (hasHouse) score += 100;
+    if (isPoi) score += 40;
+    if (cleanCity && label.toLowerCase().includes(cleanCity.toLowerCase())) score += 20;
+    candidates.push({ lat, lon, label, hasHouse, isPoi, score });
+  };
+
+  await Promise.all(queries.slice(0, 2).map(async (q) => {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&addressdetails=1&countrycodes=vn`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'vi,en;q=0.9' } });
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        data.forEach(item => {
+          const lat = Number(item.lat);
+          const lon = Number(item.lon);
+          const addrObj = item.address || {};
+          const itemHouse = String(addrObj.house_number || '').toLowerCase();
+          const hasHouse = Boolean(itemHouse && (!targetHouse || itemHouse === targetHouse));
+          const isPoi = ['amenity', 'tourism', 'shop', 'leisure', 'building'].includes(item.class);
+          pushCandidate(lat, lon, item.display_name || q, hasHouse, isPoi);
+        });
+      }
+    } catch { /* ignore */ }
+
+    try {
+      const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5`;
+      const res = await fetch(photonUrl);
+      const data = await res.json();
+      if (Array.isArray(data?.features)) {
+        data.features.forEach(f => {
+          const [lon, lat] = f?.geometry?.coordinates || [];
+          const p = f?.properties || {};
+          if (p.countrycode && String(p.countrycode).toUpperCase() !== 'VN') return;
+          const parts = [p.name, p.housenumber ? `${p.housenumber} ${p.street || ''}` : p.street, p.district, p.city || p.state].filter(Boolean);
+          const itemHouse = String(p.housenumber || '').toLowerCase();
+          const hasHouse = Boolean(itemHouse && (!targetHouse || itemHouse === targetHouse));
+          const isPoi = Boolean(p.osm_value && !['residential', 'primary', 'secondary', 'tertiary', 'unclassified'].includes(p.osm_value));
+          pushCandidate(Number(lat), Number(lon), parts.join(', ') || q, hasHouse, isPoi);
+        });
+      }
+    } catch { /* ignore */ }
+  }));
+
+  if (candidates.length === 0 && cleanCity) {
+    try {
+      const cityUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cleanCity + ', Việt Nam')}&format=json&limit=1&countrycodes=vn`;
+      const cityRes = await fetch(cityUrl);
+      const cityData = await cityRes.json();
+      if (Array.isArray(cityData) && cityData[0]) {
+        pushCandidate(Number(cityData[0].lat), Number(cityData[0].lon), cityData[0].display_name || cleanCity, false, false);
+      }
+    } catch { /* ignore */ }
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const best = candidates[0] || null;
+  const isStreetOnly = Boolean(best && targetHouse && !best.hasHouse);
+  return { best, candidates: candidates.slice(0, 4), isStreetOnly };
+}
 
 const POPULAR_CITIES = ['Đà Lạt', 'Đà Nẵng', 'Hà Giang', 'Hội An', 'Phú Quốc', 'Ninh Bình', 'Sapa', 'Quy Nhơn'];
 
@@ -31,6 +137,9 @@ export const AddPlaceModal = ({
   const [showUrlFallback, setShowUrlFallback] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isGeocoding, setIsGeocoding] = useState(false);
+  const [geoNotice, setGeoNotice] = useState('');
+  const [geoCandidates, setGeoCandidates] = useState([]);
+  const [showPinMap, setShowPinMap] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
@@ -38,36 +147,40 @@ export const AddPlaceModal = ({
 
   if (!isOpen) return null;
 
-  // Tự động tìm tọa độ GPS từ địa chỉ người dùng đã nhập
+  const parsedLat = Number(newPlaceForm.latitude);
+  const parsedLng = Number(newPlaceForm.longitude);
+  const hasValidCoords = Boolean(newPlaceForm.latitude && newPlaceForm.longitude && Number.isFinite(parsedLat) && Number.isFinite(parsedLng));
+
+  // Tự động tìm tọa độ GPS từ địa chỉ người dùng đã nhập (ưu tiên khớp số nhà / POI)
   const handleAutoGeocodeFromAddress = async () => {
     const address = newPlaceForm.address?.trim() || '';
     const city = newPlaceForm.city?.trim() || '';
     if (!address && !city) return;
 
     setIsGeocoding(true);
+    setGeoNotice('');
     try {
-      const cleanAddress = address.replace(/-/g, ', ').replace(/\//g, ', ').trim();
-      const query = `${cleanAddress}, ${city}, Việt Nam`;
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&countrycodes=vn`;
-      const res = await fetch(url, { headers: { 'Accept-Language': 'vi,en;q=0.9' } });
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+      const { best, candidates, isStreetOnly } = await geocodeAddressSmart({
+        name: newPlaceForm.name,
+        address,
+        city,
+      });
+      setGeoCandidates(candidates);
+      if (best) {
         setNewPlaceForm(prev => ({
           ...prev,
-          latitude: Number(data[0].lat).toFixed(6),
-          longitude: Number(data[0].lon).toFixed(6)
+          latitude: best.lat.toFixed(6),
+          longitude: best.lon.toFixed(6),
         }));
+        setShowPinMap(true);
+        setGeoNotice(
+          isStreetOnly
+            ? 'Bản đồ OSM chưa có số nhà cụ thể cho đoạn này — đã ghim theo tên đường, bạn hãy bấm hoặc kéo ghim trên bản đồ về đúng vị trí.'
+            : `Đã ghim: ${best.label}`
+        );
       } else {
-        const cityUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city + ', Việt Nam')}&format=json&limit=1&countrycodes=vn`;
-        const cityRes = await fetch(cityUrl);
-        const cityData = await cityRes.json();
-        if (Array.isArray(cityData) && cityData.length > 0 && cityData[0].lat && cityData[0].lon) {
-          setNewPlaceForm(prev => ({
-            ...prev,
-            latitude: Number(cityData[0].lat).toFixed(6),
-            longitude: Number(cityData[0].lon).toFixed(6)
-          }));
-        }
+        setGeoNotice('Không tìm thấy vị trí phù hợp. Bạn có thể mở bản đồ bên dưới để tự chấm ghim.');
+        setShowPinMap(true);
       }
     } catch (e) {
       console.debug('Geocoding preview notice:', e);
@@ -423,7 +536,7 @@ export const AddPlaceModal = ({
                 )}
               </span>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleAutoGeocodeFromAddress}
@@ -437,7 +550,26 @@ export const AddPlaceModal = ({
 
                 <button
                   type="button"
-                  onClick={onGetLocationForForm}
+                  onClick={() => {
+                    setShowPinMap(prev => !prev);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-[5px] border font-bold text-sm flex items-center gap-1 transition-colors cursor-pointer ${
+                    showPinMap
+                      ? 'bg-clay-600 text-white border-clay-600'
+                      : 'bg-white hover:bg-slate-50 text-ink-700 border-ink-200'
+                  }`}
+                  title="Mở bản đồ mini để chạm/kéo ghim chọn đúng số nhà"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>{showPinMap ? 'Ẩn bản đồ' : 'Chỉnh trên bản đồ'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPinMap(true);
+                    onGetLocationForForm();
+                  }}
                   className="px-2.5 py-1.5 rounded-[5px] bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-sm flex items-center gap-1 transition-colors cursor-pointer"
                   title="Ghim vị trí thiết bị hiện tại"
                 >
@@ -446,6 +578,94 @@ export const AddPlaceModal = ({
                 </button>
               </div>
             </div>
+
+            {geoNotice && (
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5 leading-snug">
+                {geoNotice}
+              </p>
+            )}
+
+            {geoCandidates.length > 1 && (
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-ink-500">Chọn kết quả gần đúng nhất rồi kéo ghim nếu cần:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {geoCandidates.map((cand, idx) => (
+                    <button
+                      key={`${cand.lat}-${cand.lon}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setNewPlaceForm(prev => ({
+                          ...prev,
+                          latitude: cand.lat.toFixed(6),
+                          longitude: cand.lon.toFixed(6),
+                        }));
+                        setShowPinMap(true);
+                      }}
+                      className="text-xs text-left px-2.5 py-1 rounded-md border border-ink-200 bg-white hover:border-clay-400 hover:bg-clay-50 text-ink-700 transition-colors cursor-pointer max-w-full truncate"
+                      title={cand.label}
+                    >
+                      📍 {cand.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(showPinMap || hasValidCoords) && (
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-xs text-ink-500">
+                  <span className="font-semibold">Chạm vào bản đồ hoặc kéo ghim cam để đặt đúng vị trí:</span>
+                  {hasValidCoords && (
+                    <span className="font-mono text-ink-600">{parsedLat.toFixed(5)}, {parsedLng.toFixed(5)}</span>
+                  )}
+                </div>
+                <div className="h-52 w-full rounded-lg overflow-hidden border border-ink-200 relative z-0">
+                  <MapContainer
+                    center={hasValidCoords ? [parsedLat, parsedLng] : [16.0544, 108.2022]}
+                    zoom={hasValidCoords ? 16 : 12}
+                    className="w-full h-full"
+                    scrollWheelZoom={true}
+                  >
+                    <TileLayer
+                      attribution='&copy; OpenStreetMap'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <MapViewUpdater
+                      lat={hasValidCoords ? parsedLat : 16.0544}
+                      lng={hasValidCoords ? parsedLng : 108.2022}
+                    />
+                    <MapClickHandler
+                      onPick={(lat, lng) => {
+                        setNewPlaceForm(prev => ({
+                          ...prev,
+                          latitude: lat.toFixed(6),
+                          longitude: lng.toFixed(6),
+                        }));
+                        setGeoNotice('Đã cập nhật tọa độ theo điểm bạn chọn trên bản đồ.');
+                      }}
+                    />
+                    {hasValidCoords && (
+                      <Marker
+                        position={[parsedLat, parsedLng]}
+                        icon={PIN_MARKER_ICON}
+                        draggable={true}
+                        eventHandlers={{
+                          dragend: (e) => {
+                            const pos = e.target.getLatLng();
+                            setNewPlaceForm(prev => ({
+                              ...prev,
+                              latitude: pos.lat.toFixed(6),
+                              longitude: pos.lng.toFixed(6),
+                            }));
+                            setGeoNotice('Đã cập nhật tọa độ theo vị trí ghim bạn vừa kéo.');
+                          },
+                        }}
+                      />
+                    )}
+                  </MapContainer>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 5. Cảm Nhận & Mô Tả Ngắn */}
