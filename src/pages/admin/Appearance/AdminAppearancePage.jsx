@@ -20,6 +20,8 @@ import {
   MapPin,
   X,
   Compass,
+  Copy,
+  Sparkles,
 } from 'lucide-react';
 import { adminThemeApi, uploadApi } from '../../../services/api';
 import { useToast } from '../../../components/common/Toast';
@@ -140,7 +142,43 @@ export const CURATED_COLOR_THEMES = [
       info: '#2563EB',
     },
   },
+  {
+    id: 'minimal-slate',
+    name: 'Tối Giản Hiện Đại',
+    subtitle: 'Phong cách Editorial · Sạch & Sắc nét',
+    badge: 'Tối giản',
+    description: 'Than chì thanh lịch kết hợp nền trắng xám dịu mắt và điểm nhấn chàm hiện đại.',
+    swatches: ['#4F46E5', '#3730A3', '#F8FAFC', '#E2E8F0', '#0F172A'],
+    colors: {
+      primary: '#4F46E5',
+      primaryHover: '#3730A3',
+      background: '#F8FAFC',
+      surface: '#FFFFFF',
+      text: '#0F172A',
+      muted: '#64748B',
+      border: '#E2E8F0',
+      headerBg: '#FFFFFF',
+      sidebarBg: '#0F172A',
+      sidebarText: '#F8FAFC',
+      buttonBg: '#4F46E5',
+      buttonText: '#FFFFFF',
+      success: '#10B981',
+      warning: '#F59E0B',
+      danger: '#EF4444',
+      info: '#3B82F6',
+    },
+  },
 ];
+
+const SWATCH_ROLE_LABELS = ['Chủ đạo', 'Hover / Nhấn', 'Nền trang', 'Đường viền', 'Chữ / Sidebar'];
+
+function darkenHexColor(hex, factor = 0.16) {
+  const clean = normalizeHexColor(hex, '#000000').replace('#', '');
+  const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * (1 - factor)));
+  const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * (1 - factor)));
+  const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * (1 - factor)));
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
 
 // ─── 2. TIỆN ÍCH MÀU SẮC & KIỂM TRA TƯƠNG PHẢN WCAG ───────────────────────────
 function normalizeHexColor(val, fallback = '#000000') {
@@ -170,43 +208,51 @@ function getContrastRatio(fgHex, bgHex) {
 
 const COLOR_GROUPS = [
   {
+    id: 'brand',
+    shortLabel: 'Thương hiệu & Nút',
     title: 'Màu thương hiệu & Nút bấm',
-    desc: 'Quyết định màu chủ đạo của nút hành động, liên kết và điểm nhấn.',
+    desc: 'Quyết định màu chủ đạo của nút hành động, liên kết, tab đang chọn và điểm nhấn.',
     items: [
-      { key: 'primary', label: 'Màu chủ đạo (Primary)', swatches: ['#B0522F', '#A8874A', '#0284C7', '#15803D', '#C2410C'] },
-      { key: 'primaryHover', label: 'Màu khi di chuột (Hover)', swatches: ['#93422A', '#8E703B', '#0369A1', '#166534', '#9A3412'] },
-      { key: 'buttonBg', label: 'Nền nút chính', swatches: ['#B0522F', '#A8874A', '#0284C7', '#15803D', '#5A3A28'] },
-      { key: 'buttonText', label: 'Chữ trên nút', swatches: ['#FFFFFF', '#F7EFE4', '#1E1A15'] },
+      { key: 'primary', token: '--wf-primary', label: 'Màu chủ đạo (Primary)', usage: 'Link nổi bật, tab đang chọn, viền focus, icon chính', swatches: ['#B0522F', '#A8874A', '#0284C7', '#15803D', '#C2410C', '#4F46E5'] },
+      { key: 'primaryHover', token: '--wf-primary-hover', label: 'Màu khi di chuột (Hover)', usage: 'Trạng thái hover của nút chính và liên kết tương tác', swatches: ['#93422A', '#8E703B', '#0369A1', '#166534', '#9A3412', '#3730A3'] },
+      { key: 'buttonBg', token: '--wf-button-bg', label: 'Nền nút chính (CTA)', usage: 'Nút Gửi, Lưu, Đặt lịch, Đăng bài trên toàn hệ thống', swatches: ['#B0522F', '#A8874A', '#0284C7', '#15803D', '#5A3A28', '#4F46E5'] },
+      { key: 'buttonText', token: '--wf-button-text', label: 'Chữ trên nút chính', usage: 'Chữ và icon nằm bên trong nút hành động chính', swatches: ['#FFFFFF', '#F7EFE4', '#F8FAFC', '#1E1A15'] },
     ],
   },
   {
+    id: 'surface',
+    shortLabel: 'Nền & Viền',
     title: 'Nền trang & Bề mặt thẻ',
-    desc: 'Kiểm soát tông nền tổng thể, thẻ nội dung, thanh trên và đường viền.',
+    desc: 'Kiểm soát tông nền tổng thể, thẻ nội dung, thanh điều hướng trên và đường viền phân tách.',
     items: [
-      { key: 'background', label: 'Nền trang tổng thể', swatches: ['#F8F4EC', '#F7EFE4', '#F0F9FF', '#F4FBF7', '#FFFFFF'] },
-      { key: 'surface', label: 'Nền thẻ / Khung nổi', swatches: ['#FFFFFF', '#FFFDF8', '#FAF7F2', '#F8FAFC'] },
-      { key: 'headerBg', label: 'Nền thanh điều hướng', swatches: ['#FFFFFF', '#F8F4EC', '#F7EFE4', '#F0F9FF'] },
-      { key: 'border', label: 'Màu đường viền', swatches: ['#E5DED2', '#D8C8B5', '#E2E8F0', '#CBD5E1'] },
+      { key: 'background', token: '--wf-bg', label: 'Nền trang tổng thể', usage: 'Màu nền chính của toàn bộ các trang người dùng', swatches: ['#F8F4EC', '#F7EFE4', '#F0F9FF', '#F4FBF7', '#FFFBEB', '#F8FAFC'] },
+      { key: 'surface', token: '--wf-surface', label: 'Nền thẻ / Khung nổi', usage: 'Thẻ bài viết, thẻ địa điểm, modal và dropdown', swatches: ['#FFFFFF', '#FFFDF8', '#FAF7F2', '#F8FAFC'] },
+      { key: 'headerBg', token: '--wf-header-bg', label: 'Nền thanh điều hướng', usage: 'Thanh Navbar trên cùng ở chế độ Desktop & Mobile', swatches: ['#FFFFFF', '#F8F4EC', '#F7EFE4', '#F0F9FF'] },
+      { key: 'border', token: '--wf-border', label: 'Màu đường viền', usage: 'Viền thẻ, đường kẻ phân cách, ô nhập liệu', swatches: ['#E5DED2', '#D8C8B5', '#BAE6FD', '#E2E8F0'] },
     ],
   },
   {
+    id: 'text',
+    shortLabel: 'Chữ & Sidebar',
     title: 'Văn bản & Thanh bên Admin',
-    desc: 'Độ tương phản chữ viết và bảng điều hướng quản trị.',
+    desc: 'Độ rõ nét của nội dung chữ viết và bảng điều hướng khu vực Quản trị.',
     items: [
-      { key: 'text', label: 'Màu chữ chính', swatches: ['#1E1A15', '#5A3A28', '#0F172A', '#14532D'] },
-      { key: 'muted', label: 'Màu chữ phụ', swatches: ['#6B6258', '#5F6045', '#64748B', '#4B725A'] },
-      { key: 'sidebarBg', label: 'Nền Sidebar Admin', swatches: ['#1E1A15', '#5A3A28', '#0F172A', '#14532D'] },
-      { key: 'sidebarText', label: 'Chữ Sidebar Admin', swatches: ['#F8F4EC', '#F7EFE4', '#F8FAFC'] },
+      { key: 'text', token: '--wf-text', label: 'Màu chữ chính', usage: 'Tiêu đề bài viết, nội dung mô tả, nhãn quan trọng', swatches: ['#1E1A15', '#5A3A28', '#0F172A', '#14532D', '#451A03'] },
+      { key: 'muted', token: '--wf-muted', label: 'Màu chữ phụ', usage: 'Ngày đăng, chú thích, placeholder và thông tin phụ', swatches: ['#6B6258', '#5F6045', '#64748B', '#4B725A', '#78350F'] },
+      { key: 'sidebarBg', token: '--wf-sidebar-bg', label: 'Nền Sidebar Admin', usage: 'Cột menu điều hướng bên trái của trang Quản trị', swatches: ['#1E1A15', '#5A3A28', '#0F172A', '#14532D', '#451A03'] },
+      { key: 'sidebarText', token: '--wf-sidebar-text', label: 'Chữ Sidebar Admin', usage: 'Chữ và icon menu trong thanh bên Quản trị', swatches: ['#F8F4EC', '#F7EFE4', '#F8FAFC', '#FFFFFF'] },
     ],
   },
   {
+    id: 'status',
+    shortLabel: 'Trạng thái',
     title: 'Màu trạng thái hệ thống',
-    desc: 'Dùng cho nhãn thành công, cảnh báo, lỗi và thông tin.',
+    desc: 'Dùng cho thông báo toast, huy hiệu kiểm duyệt, cảnh báo và nhãn thông tin.',
     items: [
-      { key: 'success', label: 'Thành công', swatches: ['#16A34A', '#5F6045', '#059669'] },
-      { key: 'warning', label: 'Cảnh báo', swatches: ['#D97706', '#A8874A', '#CA8A04'] },
-      { key: 'danger', label: 'Nguy hiểm / Xóa', swatches: ['#DC2626', '#B91C1C', '#E11D48'] },
-      { key: 'info', label: 'Thông tin', swatches: ['#2563EB', '#5F6045', '#0284C7'] },
+      { key: 'success', token: '--wf-success', label: 'Thành công', usage: 'Đã duyệt, lưu thành công, trạng thái hoạt động', swatches: ['#16A34A', '#5F6045', '#059669', '#10B981'] },
+      { key: 'warning', token: '--wf-warning', label: 'Cảnh báo / Chờ duyệt', usage: 'Đang chờ duyệt, lưu ý tương phản hoặc nhắc nhở', swatches: ['#D97706', '#A8874A', '#CA8A04', '#F59E0B'] },
+      { key: 'danger', token: '--wf-danger', label: 'Nguy hiểm / Báo lỗi', usage: 'Từ chối, xóa dữ liệu, lỗi xác thực hoặc vi phạm', swatches: ['#DC2626', '#B91C1C', '#E11D48', '#EF4444'] },
+      { key: 'info', token: '--wf-info', label: 'Thông tin', usage: 'Thông báo hệ thống, gợi ý AI và hướng dẫn', swatches: ['#2563EB', '#5F6045', '#0284C7', '#3B82F6'] },
     ],
   },
 ];
@@ -220,6 +266,7 @@ export function AdminAppearancePage() {
   const [publishing, setPublishing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [activeTab, setActiveTab] = useState('colors');
+  const [activeColorGroup, setActiveColorGroup] = useState('all');
   const [previewDevice, setPreviewDevice] = useState('desktop');
   const [publishedVersion, setPublishedVersion] = useState(1);
   const [versionsList, setVersionsList] = useState([]);
@@ -408,20 +455,61 @@ export function AdminAppearancePage() {
     [formData.colors.text, formData.colors.background]
   );
 
+  const surfaceContrast = useMemo(
+    () => getContrastRatio(formData.colors.text, formData.colors.surface).toFixed(2),
+    [formData.colors.text, formData.colors.surface]
+  );
+
   const buttonContrast = useMemo(
     () => getContrastRatio(formData.colors.buttonText, formData.colors.buttonBg).toFixed(2),
     [formData.colors.buttonText, formData.colors.buttonBg]
   );
 
+  const sidebarContrast = useMemo(
+    () => getContrastRatio(formData.colors.sidebarText, formData.colors.sidebarBg).toFixed(2),
+    [formData.colors.sidebarText, formData.colors.sidebarBg]
+  );
+
   const activePresetId = useMemo(() => {
     const curPrimary = normalizeHexColor(formData.colors.primary, '').toLowerCase();
     const curBg = normalizeHexColor(formData.colors.background, '').toLowerCase();
+    const curText = normalizeHexColor(formData.colors.text, '').toLowerCase();
+    const curBorder = normalizeHexColor(formData.colors.border, '').toLowerCase();
     return CURATED_COLOR_THEMES.find(
       (p) =>
         p.colors.primary.toLowerCase() === curPrimary &&
-        p.colors.background.toLowerCase() === curBg
+        p.colors.background.toLowerCase() === curBg &&
+        p.colors.text.toLowerCase() === curText &&
+        p.colors.border.toLowerCase() === curBorder
     )?.id;
-  }, [formData.colors.primary, formData.colors.background]);
+  }, [formData.colors.primary, formData.colors.background, formData.colors.text, formData.colors.border]);
+
+  const activePresetObj = useMemo(
+    () => CURATED_COLOR_THEMES.find((p) => p.id === activePresetId) || null,
+    [activePresetId]
+  );
+
+  const syncHoverFromPrimary = () => {
+    const hoverHex = darkenHexColor(formData.colors.primary, 0.16);
+    handleColorChange('primaryHover', hoverHex);
+    toast.info(`Đã đồng bộ màu Hover thành ${hoverHex}`);
+  };
+
+  const syncButtonFromPrimary = () => {
+    const primaryHex = normalizeHexColor(formData.colors.primary, '#B0522F');
+    handleColorChange('buttonBg', primaryHex);
+    toast.info(`Đã đồng bộ Nền nút chính thành ${primaryHex}`);
+  };
+
+  const handleCopyHex = (hex) => {
+    navigator.clipboard?.writeText(hex);
+    toast.info(`Đã sao chép mã màu ${hex}`);
+  };
+
+  const visibleColorGroups = useMemo(
+    () => (activeColorGroup === 'all' ? COLOR_GROUPS : COLOR_GROUPS.filter((g) => g.id === activeColorGroup)),
+    [activeColorGroup]
+  );
 
   const c = formData.colors;
   const b = formData.branding;
@@ -522,47 +610,116 @@ export function AdminAppearancePage() {
         <div className="lg:col-span-7 space-y-5">
           {activeTab === 'colors' && (
             <>
-              {/* Curated Palettes */}
-              <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5 shadow-2xs">
-                <div className="flex items-center justify-between gap-2">
+              {/* 1. THƯ VIỆN CHỦ ĐỀ MÀU SẮC */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-2xs">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-semibold text-slate-800">Bảng màu thiết kế sẵn</h2>
-                    <p className="text-xs text-slate-500">Chọn nhanh 1 bảng màu chuẩn rồi tinh chỉnh thêm từng thành phần bên dưới</p>
+                    <h2 className="text-sm font-semibold text-slate-800">1. Chủ đề &amp; Bảng màu thiết kế sẵn</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Chọn 1 bộ chủ đề hoàn chỉnh để áp dụng đồng bộ 16 mã màu, sau đó tinh chỉnh chi tiết ở mục 3 nếu cần.
+                    </p>
                   </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${
+                      activePresetObj
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                    }`}
+                  >
+                    {activePresetObj ? `Đang dùng: ${activePresetObj.name}` : 'Đang tùy chỉnh thủ công'}
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {CURATED_COLOR_THEMES.map((preset) => {
                     const isSelected = activePresetId === preset.id;
+                    const pc = preset.colors;
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         onClick={() => applyPreset(preset)}
-                        className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${
+                        className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-3 ${
                           isSelected
-                            ? 'border-clay-500 bg-clay-50/40 ring-2 ring-clay-500/20'
-                            : 'border-slate-200 hover:border-slate-300 bg-white'
+                            ? 'border-clay-600 bg-clay-50/40 ring-2 ring-clay-600/20 shadow-xs'
+                            : 'border-slate-200 hover:border-slate-300 bg-white hover:shadow-2xs'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-800 truncate">{preset.name}</p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-sm font-semibold text-slate-800 truncate">{preset.name}</p>
+                              {isSelected && (
+                                <CheckCircle2 className="w-4 h-4 text-clay-600 shrink-0" />
+                              )}
+                            </div>
                             <p className="text-[11px] text-slate-500 truncate">{preset.subtitle}</p>
                           </div>
                           <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold shrink-0">
                             {preset.badge}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{preset.description}</p>
-                        <div className="flex items-center gap-1.5 pt-1">
-                          {preset.swatches.map((hex) => (
-                            <span
-                              key={hex}
-                              style={{ backgroundColor: hex }}
-                              className="w-6 h-6 rounded-md border border-black/10 shadow-2xs"
-                              title={hex}
-                            />
+
+                        {/* Mini UI Preview Card */}
+                        <div
+                          style={{ backgroundColor: pc.background, borderColor: pc.border }}
+                          className="rounded-lg border overflow-hidden grid grid-cols-12 h-20"
+                        >
+                          <div
+                            style={{ backgroundColor: pc.sidebarBg, color: pc.sidebarText }}
+                            className="col-span-3 p-1.5 flex flex-col justify-between text-[9px] font-medium"
+                          >
+                            <span className="truncate opacity-90">Admin</span>
+                            <div className="space-y-1">
+                              <div className="h-1.5 w-full rounded-xs opacity-80" style={{ backgroundColor: pc.primary }} />
+                              <div className="h-1 w-3/4 rounded-xs opacity-40" style={{ backgroundColor: pc.sidebarText }} />
+                            </div>
+                          </div>
+                          <div className="col-span-9 flex flex-col justify-between p-2">
+                            <div
+                              style={{ backgroundColor: pc.surface, borderColor: pc.border }}
+                              className="rounded-md border p-1.5 flex items-center justify-between gap-1.5"
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <p style={{ color: pc.text }} className="text-[10px] font-bold truncate leading-tight">
+                                  Tiêu đề mẫu
+                                </p>
+                                <p style={{ color: pc.muted }} className="text-[9px] truncate leading-tight">
+                                  Mô tả phụ trên nền thẻ
+                                </p>
+                              </div>
+                              <span
+                                style={{ backgroundColor: pc.buttonBg, color: pc.buttonText }}
+                                className="px-2 py-0.5 rounded text-[9px] font-semibold shrink-0"
+                              >
+                                Nút CTA
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[9px]">
+                              <span style={{ color: pc.primary }} className="font-semibold">
+                                • Liên kết nhấn
+                              </span>
+                              <span style={{ color: pc.success }} className="font-medium">
+                                Đạt chuẩn
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{preset.description}</p>
+
+                        {/* Named Swatch Chips */}
+                        <div className="grid grid-cols-5 gap-1 pt-0.5">
+                          {preset.swatches.map((hex, idx) => (
+                            <div key={`${preset.id}-${hex}-${idx}`} className="flex flex-col items-center gap-1" title={`${SWATCH_ROLE_LABELS[idx]}: ${hex}`}>
+                              <span
+                                style={{ backgroundColor: hex }}
+                                className="w-full h-4 rounded border border-black/10"
+                              />
+                              <span className="text-[9px] font-mono text-slate-500 truncate w-full text-center">
+                                {hex}
+                              </span>
+                            </div>
                           ))}
                         </div>
                       </button>
@@ -571,80 +728,216 @@ export function AdminAppearancePage() {
                 </div>
               </section>
 
-              {/* WCAG Contrast Summary */}
-              <section className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Kiểm tra độ tương phản đọc chữ (WCAG AA ≥ 4.5):</span>
+              {/* 2. KIỂM TRA TƯƠNG PHẢN & ĐỒNG BỘ NHANH */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-800">2. Kiểm tra độ tương phản đọc chữ (WCAG)</h3>
+                      <p className="text-[11px] text-slate-500">Đảm bảo chữ luôn rõ ràng trên nền (tối thiểu ≥ 4.5:1 cho chuẩn AA)</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={syncHoverFromPrimary}
+                      className="h-7 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3 text-clay-600" />
+                      Tự tính màu Hover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={syncButtonFromPrimary}
+                      className="h-7 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3 text-clay-600" />
+                      Nút = Màu chủ đạo
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className={`px-2.5 py-1 rounded-lg border font-semibold ${
-                    Number(textContrast) >= 4.5
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
-                  }`}>
-                    Chữ / Nền: {textContrast}:1
-                  </span>
-                  <span className={`px-2.5 py-1 rounded-lg border font-semibold ${
-                    Number(buttonContrast) >= 4.5
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
-                  }`}>
-                    Chữ nút / Nút: {buttonContrast}:1
-                  </span>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {[
+                    { label: 'Chữ / Nền trang', ratio: textContrast, fg: c.text, bg: c.background },
+                    { label: 'Chữ / Nền thẻ', ratio: surfaceContrast, fg: c.text, bg: c.surface },
+                    { label: 'Chữ nút / Nút', ratio: buttonContrast, fg: c.buttonText, bg: c.buttonBg },
+                    { label: 'Chữ / Sidebar', ratio: sidebarContrast, fg: c.sidebarText, bg: c.sidebarBg },
+                  ].map((item) => {
+                    const num = Number(item.ratio);
+                    const pass = num >= 4.5;
+                    const aaa = num >= 7.0;
+                    return (
+                      <div
+                        key={item.label}
+                        className={`p-2.5 rounded-xl border space-y-1.5 ${
+                          pass ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/70 border-amber-200'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-medium text-slate-700 truncate">{item.label}</span>
+                          <span
+                            style={{ backgroundColor: item.bg, color: item.fg }}
+                            className="px-1.5 py-0.5 rounded text-[10px] font-bold border border-black/10 shrink-0"
+                          >
+                            Aa
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono font-semibold text-slate-800">{item.ratio}:1</span>
+                          <span className={`font-semibold ${pass ? 'text-emerald-700' : 'text-amber-700'}`}>
+                            {aaa ? 'AAA' : pass ? 'Đạt AA' : 'Thấp'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 
-              {/* Detailed Color Pickers */}
-              {COLOR_GROUPS.map((group) => (
-                <section key={group.title} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5">
+              {/* 3. TINH CHỈNH CHI TIẾT 16 TOKEN MÀU */}
+              <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-2xs">
+                <div className="space-y-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-800">{group.title}</h3>
-                    <p className="text-xs text-slate-500">{group.desc}</p>
+                    <h3 className="text-sm font-semibold text-slate-800">3. Tinh chỉnh chi tiết từng thành phần</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Lọc theo từng nhóm để tập trung chỉnh màu hoặc xem toàn bộ 16 biến màu hệ thống.
+                    </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {group.items.map((item) => {
-                      const val = normalizeHexColor(c[item.key], '#000000');
-                      return (
-                        <div key={item.key} className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-slate-700 truncate">{item.label}</span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <input
-                                type="color"
-                                value={val}
-                                onChange={(e) => handleColorChange(item.key, e.target.value)}
-                                className="w-7 h-7 rounded-md border border-slate-300 cursor-pointer p-0.5 bg-white"
-                              />
-                              <input
-                                type="text"
-                                value={c[item.key] || ''}
-                                onChange={(e) => handleColorChange(item.key, e.target.value)}
-                                onBlur={(e) => handleColorChange(item.key, normalizeHexColor(e.target.value, val))}
-                                className="w-20 h-7 px-1.5 text-xs font-mono bg-white border border-slate-200 rounded-md text-center uppercase"
-                              />
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            {item.swatches.map((sw) => (
-                              <button
-                                key={sw}
-                                type="button"
-                                onClick={() => handleColorChange(item.key, sw)}
-                                style={{ backgroundColor: sw }}
-                                className={`w-4 h-4 rounded-full border cursor-pointer transition-transform hover:scale-110 ${
-                                  val.toLowerCase() === sw.toLowerCase() ? 'ring-2 ring-clay-600 border-white' : 'border-slate-300'
-                                }`}
-                                title={sw}
-                              />
-                            ))}
-                          </div>
+
+                  {/* Group Filter Tabs */}
+                  <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+                    <button
+                      type="button"
+                      onClick={() => setActiveColorGroup('all')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        activeColorGroup === 'all'
+                          ? 'bg-white text-slate-900 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Tất cả (16)
+                    </button>
+                    {COLOR_GROUPS.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setActiveColorGroup(g.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                          activeColorGroup === g.id
+                            ? 'bg-white text-slate-900 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {g.shortLabel} ({g.items.length})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  {visibleColorGroups.map((group) => (
+                    <div key={group.id} className="space-y-3 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wide text-slate-700">{group.title}</h4>
+                          <p className="text-[11px] text-slate-500">{group.desc}</p>
                         </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
+                        {/* Mini inline group sample */}
+                        {group.id === 'brand' && (
+                          <button
+                            type="button"
+                            style={{ backgroundColor: c.buttonBg, color: c.buttonText }}
+                            className="px-3 py-1 rounded-lg text-[11px] font-semibold shadow-2xs"
+                          >
+                            Nút mẫu thực tế
+                          </button>
+                        )}
+                        {group.id === 'status' && (
+                          <div className="flex items-center gap-1 text-[10px] font-semibold">
+                            <span style={{ color: c.success, borderColor: c.success }} className="px-2 py-0.5 rounded-full border bg-white">Thành công</span>
+                            <span style={{ color: c.warning, borderColor: c.warning }} className="px-2 py-0.5 rounded-full border bg-white">Chờ duyệt</span>
+                            <span style={{ color: c.danger, borderColor: c.danger }} className="px-2 py-0.5 rounded-full border bg-white">Lỗi</span>
+                            <span style={{ color: c.info, borderColor: c.info }} className="px-2 py-0.5 rounded-full border bg-white">Tin</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {group.items.map((item) => {
+                          const val = normalizeHexColor(c[item.key], '#000000');
+                          const extraSwatch = activePresetObj?.colors?.[item.key];
+                          const mergedSwatches = extraSwatch && !item.swatches.some((s) => s.toLowerCase() === extraSwatch.toLowerCase())
+                            ? [extraSwatch, ...item.swatches]
+                            : item.swatches;
+
+                          return (
+                            <div
+                              key={item.key}
+                              className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/90 hover:border-slate-300 transition-colors space-y-2.5"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-semibold text-slate-800 truncate">{item.label}</span>
+                                    <code className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 font-mono shrink-0">
+                                      {item.token}
+                                    </code>
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{item.usage}</p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="color"
+                                    value={val}
+                                    onChange={(e) => handleColorChange(item.key, e.target.value)}
+                                    className="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white shrink-0"
+                                    title={`Chọn màu cho ${item.label}`}
+                                  />
+                                  <input
+                                    type="text"
+                                    value={c[item.key] || ''}
+                                    onChange={(e) => handleColorChange(item.key, e.target.value)}
+                                    onBlur={(e) => handleColorChange(item.key, normalizeHexColor(e.target.value, val))}
+                                    className="w-22 h-8 px-2 text-xs font-mono bg-white border border-slate-200 rounded-lg text-center uppercase focus:border-clay-500 outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyHex(val)}
+                                    className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+                                    title="Sao chép mã Hex"
+                                  >
+                                    <Copy className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+
+                                <div className="flex items-center gap-1 flex-wrap justify-end">
+                                  {mergedSwatches.map((sw) => (
+                                    <button
+                                      key={sw}
+                                      type="button"
+                                      onClick={() => handleColorChange(item.key, sw)}
+                                      style={{ backgroundColor: sw }}
+                                      className={`w-4 h-4 rounded-full border cursor-pointer transition-transform hover:scale-110 ${
+                                        val.toLowerCase() === sw.toLowerCase() ? 'ring-2 ring-clay-600 border-white' : 'border-slate-300'
+                                      }`}
+                                      title={`Áp dụng ${sw}`}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </>
           )}
 
