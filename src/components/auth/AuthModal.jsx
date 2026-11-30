@@ -321,38 +321,38 @@ export const AuthModal = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 lg:p-8 bg-black/35 backdrop-blur-[2px] transition-opacity duration-300 animate-fadeIn">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/45 backdrop-blur-[2px] animate-fade-in">
       
-      {/* Container Dialog Card strictly matching CNPM template layout */}
-      <div className="relative w-full max-w-5xl bg-[#eef1f6] rounded-[24px] shadow-2xl overflow-hidden border border-slate-300/40 flex flex-col lg:flex-row max-h-[92vh]">
+      {/* Container Dialog Card */}
+      <div className="wf-modal-panel relative w-full max-w-5xl bg-[#FFFDF8] rounded-2xl shadow-2xl overflow-hidden border border-ink-200/80 flex flex-col lg:flex-row max-h-[92vh]">
         
         {/* Close Modal Button */}
         <button
           onClick={() => setIsAuthModalOpen(false)}
-          className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-slate-700 shadow-md backdrop-blur-md flex items-center justify-center transition-all cursor-pointer group hover:scale-105"
+          className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md border border-slate-200/70 flex items-center justify-center transition-all cursor-pointer group hover:scale-105"
           title="Đóng cửa sổ"
         >
-          <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
+          <X className="w-4 h-4 group-hover:rotate-90 transition-transform duration-200" />
         </button>
 
         {/* ========================================================= */}
-        {/* LEFT COLUMN: FORM SECTION (39% width, flush right edge)   */}
+        {/* LEFT COLUMN: FORM SECTION                                 */}
         {/* ========================================================= */}
-        <div className="w-full lg:w-[39%] p-6 sm:p-8 lg:py-10 lg:pl-10 lg:pr-1 flex flex-col justify-center items-center overflow-y-auto z-10 bg-[#eef1f6]">
+        <div className="w-full lg:w-[43%] px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center overflow-y-auto z-10 bg-[#FAF7F2]">
           
-          <div className="w-full max-w-[375px] text-center">
+          <div className="my-auto w-full max-w-[360px] text-center">
             
             {/* Logo */}
-            <div className="flex items-center justify-center mb-3">
+            <div className="flex items-center justify-center mb-2">
               <img
                 src="/wayfare-logo.png"
                 alt="Wayfare"
-                className="h-11 w-auto object-contain drop-shadow-xs"
+                className="h-9 w-auto object-contain"
               />
             </div>
 
             {/* Heading */}
-            <h3 className="text-2xl font-semibold text-[#3c4043] mb-3">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-800 mb-3">
               {isForgotPassword
                 ? (forgotStep === 1 ? 'Khôi Phục Mật Khẩu' : forgotStep === 2 ? 'Xác Thực Mã OTP' : 'Mật Khẩu Mới')
                 : (authMode === 'login' ? 'Đăng Nhập Tài Khoản' : 'Đăng Ký Tài Khoản')}
@@ -539,45 +539,40 @@ export const AuthModal = () => {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-3.5 text-left">
+                <form onSubmit={handleSubmit} className="space-y-3 text-left">
                   
                   {/* Full Name (when Register) */}
                   {authMode === 'register' && (
                     <div className="relative">
-                      <User className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
                         type="text"
                         required
                         placeholder="Họ và tên của bạn"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        className="w-full h-[50px] pl-12 pr-5 rounded-full bg-white border border-white text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
+                        className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-clay-500/15 focus:border-clay-500 transition-all placeholder:text-slate-400"
                       />
                     </div>
                   )}
 
                   {/* Email / Code */}
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type={authMode === 'login' ? 'text' : 'email'}
                       required
                       placeholder={authMode === 'login' ? 'Email hoặc Tên tài khoản' : 'Địa chỉ Email'}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-[52px] pl-12 pr-5 rounded-full bg-white border border-white text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
+                      className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-clay-500/15 focus:border-clay-500 transition-all placeholder:text-slate-400"
                     />
                   </div>
 
                   {/* Password */}
                   <div>
-                    {authMode === 'register' && (
-                      <label htmlFor="wayfare-register-password" className="mb-1.5 block text-sm font-medium text-slate-700">
-                        Mật khẩu
-                      </label>
-                    )}
                     <div className="relative">
-                      <Lock className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
                         id={authMode === 'register' ? 'wayfare-register-password' : undefined}
                         type={showPassword ? 'text' : 'password'}
@@ -599,16 +594,12 @@ export const AuthModal = () => {
                         style={authMode === 'register' && registerPasswordTouched
                           ? { borderColor: isRegisterPasswordValid ? '#16a34a' : '#f87171' }
                           : undefined}
-                        className={`w-full h-[52px] pl-12 pr-12 rounded-full bg-white border text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-                          authMode === 'register'
-                            ? 'focus:ring-emerald-500/20'
-                            : 'border-white focus:ring-sky-500/20 focus:border-sky-500'
-                        }`}
+                        className="w-full h-11 pl-10 pr-10 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-clay-500/15 focus:border-clay-500 transition-all placeholder:text-slate-400"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3c4043] cursor-pointer"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -616,15 +607,15 @@ export const AuthModal = () => {
                     {authMode === 'register' && (
                       <div className="mt-1.5 space-y-1">
                         {registerPasswordTouched && !isRegisterPasswordValid && (
-                          <p className="text-sm leading-5 text-rose-600" role="status">
+                          <p className="text-xs leading-4 text-rose-600" role="status">
                             {registerPasswordError}
                           </p>
                         )}
-                        <ul id="wayfare-register-password-rules" className="space-y-1 rounded-lg bg-slate-50 px-3 py-2" aria-label="Điều kiện mật khẩu">
+                        <ul id="wayfare-register-password-rules" className="space-y-1 rounded-xl bg-white/80 border border-slate-200/70 px-3 py-2" aria-label="Điều kiện mật khẩu">
                           {registerPasswordChecks.map(rule => (
-                            <li key={rule.id} className={`flex items-center gap-2 text-sm leading-5 transition-colors ${rule.valid ? 'text-emerald-700' : 'text-slate-500'}`}>
-                              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full transition-all duration-200 ${rule.valid ? 'scale-100 bg-emerald-600 text-white' : 'scale-90 bg-slate-200 text-transparent'}`} aria-hidden="true">
-                                {rule.valid ? <Check size={11} strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />}
+                            <li key={rule.id} className={`flex items-center gap-2 text-xs leading-4 transition-colors ${rule.valid ? 'text-emerald-700' : 'text-slate-500'}`}>
+                              <span className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full transition-all duration-200 ${rule.valid ? 'scale-100 bg-emerald-600 text-white' : 'scale-90 bg-slate-200 text-transparent'}`} aria-hidden="true">
+                                {rule.valid ? <Check size={10} strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />}
                               </span>
                               <span>{rule.label}</span>
                             </li>
@@ -636,11 +627,8 @@ export const AuthModal = () => {
 
                   {authMode === 'register' && (
                     <div>
-                      <label htmlFor="wayfare-register-confirm-password" className="mb-1.5 block text-sm font-medium text-slate-700">
-                        Xác nhận mật khẩu
-                      </label>
                       <div className="relative">
-                        <Lock className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                           id="wayfare-register-confirm-password"
                           type={showPassword ? 'text' : 'password'}
@@ -660,13 +648,13 @@ export const AuthModal = () => {
                           style={registerConfirmTouched && registerConfirmPassword
                             ? { borderColor: isRegisterConfirmMatch ? '#16a34a' : '#f87171' }
                             : undefined}
-                          className="w-full h-[52px] pl-12 pr-5 rounded-full bg-white border border-white text-sm text-[#3c4043] shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
+                          className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-clay-500/15 focus:border-clay-500 transition-all placeholder:text-slate-400"
                         />
                       </div>
                       {registerConfirmTouched && registerConfirmPassword && (
                         <p
                           id="wayfare-register-confirm-status"
-                          className={`mt-1.5 text-sm leading-5 ${isRegisterConfirmMatch ? 'text-emerald-700' : 'text-rose-600'}`}
+                          className={`mt-1 text-xs leading-4 ${isRegisterConfirmMatch ? 'text-emerald-700' : 'text-rose-600'}`}
                           role="status"
                         >
                           {isRegisterConfirmMatch ? 'Mật khẩu xác nhận khớp' : 'Mật khẩu xác nhận không khớp'}
@@ -705,7 +693,7 @@ export const AuthModal = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-[52px] rounded-full bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-medium text-base shadow-md shadow-blue-600/25 transition-all transform active:scale-98 cursor-pointer mt-2"
+                    className="w-full h-11 rounded-xl bg-clay-600 hover:bg-clay-700 text-white font-semibold text-sm shadow-sm transition-all transform active:scale-[0.99] cursor-pointer mt-1"
                   >
                     {isLoading ? (
                       <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
@@ -719,22 +707,22 @@ export const AuthModal = () => {
             )}
 
             {/* Social Divider */}
-            <div className="relative my-6 flex items-center justify-center">
+            <div className="relative my-4 flex items-center justify-center">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-300/80"></div>
+                <div className="w-full border-t border-slate-200"></div>
               </div>
-              <span className="relative px-3 bg-[#eef1f6] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <span className="relative px-3 bg-[#FAF7F2] text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                 Hoặc đăng nhập với
               </span>
             </div>
 
             {/* Social SSO Logins */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs border border-white transition-all cursor-pointer hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-1.5 h-10 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs shadow-2xs border border-slate-200 transition-all cursor-pointer hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Đăng nhập bảo mật với Google"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -750,7 +738,7 @@ export const AuthModal = () => {
                 type="button"
                 onClick={() => toast.info('Tính năng đăng nhập Facebook đang được kết nối!')}
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs border border-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-1.5 h-10 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs shadow-2xs border border-slate-200 transition-all cursor-pointer hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg className="w-4 h-4 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -762,7 +750,7 @@ export const AuthModal = () => {
                 type="button"
                 onClick={() => toast.info('Tính năng đăng nhập Apple đang được kết nối!')}
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs border border-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-1.5 h-10 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs shadow-2xs border border-slate-200 transition-all cursor-pointer hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg className="w-4 h-4 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.09c.66-.8 1.11-1.92.99-3.04-.96.04-2.13.64-2.82 1.44-.61.71-1.14 1.86-.99 2.96 1.07.08 2.16-.56 2.82-1.36z" />
@@ -786,7 +774,7 @@ export const AuthModal = () => {
         {/* RIGHT COLUMN: BANNER (Matching CNPM .bg-img & img-50.png) */}
         {/* Uses exact login_banner.jpg with img-50.png in the middle */}
         {/* ========================================================= */}
-        <div className="hidden lg:block lg:w-[61%] relative min-h-[580px] overflow-hidden">
+        <div className="hidden lg:block lg:w-[57%] relative min-h-[540px] overflow-hidden">
           
           {/* 3 Auto-Rotating High-Definition Travel Slides with Smooth Crossfade */}
           {bannerSlides.map((slide, idx) => (
