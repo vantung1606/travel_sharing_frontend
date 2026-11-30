@@ -4,17 +4,6 @@ import { BookOpen, CalendarDays, ChevronDown, MapPin, MessageSquare } from 'luci
 
 const groups = [
   {
-    id: 'explore',
-    label: 'Khám phá',
-    icon: MapPin,
-    to: '/explore',
-    links: [
-      { label: 'Địa điểm', description: 'Tìm điểm đến và tiện ích', to: '/explore' },
-      { label: 'Tỉnh thành', description: 'Xem cẩm nang theo nơi chốn', to: '/explore?layer=destinations' },
-      { label: 'Địa điểm đã lưu', description: 'Mở danh sách muốn đi', to: '/explore?layer=saved' },
-    ],
-  },
-  {
     id: 'community',
     label: 'Cộng đồng',
     icon: BookOpen,
@@ -24,6 +13,17 @@ const groups = [
       { label: 'Đang theo dõi', description: 'Chuyện từ người bạn theo dõi', to: '/community?feed=following' },
       { label: 'Bài viết đã lưu', description: 'Bộ sưu tập cộng đồng', to: '/community?feed=saved' },
       { label: 'Chia sẻ chuyến đi', description: 'Đăng câu chuyện của bạn', to: '/community?compose=1' },
+    ],
+  },
+  {
+    id: 'explore',
+    label: 'Khám phá',
+    icon: MapPin,
+    to: '/explore',
+    links: [
+      { label: 'Địa điểm', description: 'Tìm điểm đến và tiện ích', to: '/explore' },
+      { label: 'Tỉnh thành', description: 'Xem cẩm nang theo nơi chốn', to: '/explore?layer=destinations' },
+      { label: 'Địa điểm đã lưu', description: 'Mở danh sách muốn đi', to: '/explore?layer=saved' },
     ],
   },
   {

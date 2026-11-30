@@ -20,18 +20,7 @@ export const BottomNav = () => {
           <span className="text-[11px] font-bold tracking-tight">Trang chủ</span>
         </button>
 
-        {/* 2. Khám phá */}
-        <button
-          onClick={() => setUserTab('explore')}
-          className={`flex-1 flex flex-col items-center justify-center gap-1 h-full transition-colors cursor-pointer ${
-            userTab === 'explore' ? 'text-clay-700 font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
-          }`}
-        >
-          <Compass className={`w-5 h-5 ${userTab === 'explore' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
-          <span className="text-[11px] font-bold tracking-tight">Khám phá</span>
-        </button>
-
-        {/* 3. Cộng đồng — nội dung chính của Wayfare */}
+        {/* 2. Cộng đồng — nội dung chính của Wayfare */}
         <button
           onClick={() => setUserTab('community')}
           className={`flex-1 flex flex-col items-center justify-center gap-1 h-full transition-colors cursor-pointer ${
@@ -40,6 +29,17 @@ export const BottomNav = () => {
         >
           <BookOpen className={`w-5 h-5 ${userTab === 'community' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
           <span className="text-[11px] font-bold tracking-tight">Cộng đồng</span>
+        </button>
+
+        {/* 3. Khám phá */}
+        <button
+          onClick={() => setUserTab('explore')}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 h-full transition-colors cursor-pointer ${
+            userTab === 'explore' ? 'text-clay-700 font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
+          }`}
+        >
+          <Compass className={`w-5 h-5 ${userTab === 'explore' ? 'stroke-[2.5px]' : 'stroke-2'}`} />
+          <span className="text-[11px] font-bold tracking-tight">Khám phá</span>
         </button>
 
         {/* 4. Lịch trình */}
