@@ -2630,14 +2630,20 @@ export const adminPermissionApi = {
 };
 
 // ─── Site Settings & Theme Management APIs ────────────────────────────────────
+async function parseAdminThemeResponse(res, fallbackMsg) {
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json?.message || `${fallbackMsg} (HTTP ${res.status})`);
+  }
+  return json.data;
+}
+
 export const adminThemeApi = {
   async getTheme() {
     const res = await fetch(`${BASE_URL}/admin/theme`, {
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
     });
-    if (!res.ok) throw new Error('Không thể tải cấu hình giao diện');
-    const json = await res.json();
-    return json.data || {};
+    return (await parseAdminThemeResponse(res, 'Không thể tải cấu hình giao diện')) || {};
   },
 
   async saveDraft(themeData, note = 'Lưu bản nháp') {
@@ -2646,9 +2652,7 @@ export const adminThemeApi = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
       body: JSON.stringify({ theme: themeData, note })
     });
-    if (!res.ok) throw new Error('Không thể lưu bản nháp giao diện');
-    const json = await res.json();
-    return json.data;
+    return parseAdminThemeResponse(res, 'Không thể lưu bản nháp giao diện');
   },
 
   async publishTheme() {
@@ -2656,9 +2660,7 @@ export const adminThemeApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
     });
-    if (!res.ok) throw new Error('Không thể xuất bản giao diện');
-    const json = await res.json();
-    return json.data;
+    return parseAdminThemeResponse(res, 'Không thể xuất bản giao diện');
   },
 
   async resetTheme() {
@@ -2666,18 +2668,14 @@ export const adminThemeApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
     });
-    if (!res.ok) throw new Error('Không thể khôi phục giao diện mặc định');
-    const json = await res.json();
-    return json.data;
+    return parseAdminThemeResponse(res, 'Không thể khôi phục giao diện mặc định');
   },
 
   async getVersions() {
     const res = await fetch(`${BASE_URL}/admin/theme/versions`, {
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
     });
-    if (!res.ok) throw new Error('Không thể tải lịch sử phiên bản');
-    const json = await res.json();
-    return json.data || [];
+    return (await parseAdminThemeResponse(res, 'Không thể tải lịch sử phiên bản')) || [];
   },
 
   async rollbackVersion(versionId) {
@@ -2685,9 +2683,7 @@ export const adminThemeApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
     });
-    if (!res.ok) throw new Error('Không thể rollback phiên bản');
-    const json = await res.json();
-    return json.data;
+    return parseAdminThemeResponse(res, 'Không thể rollback phiên bản');
   }
 };
 
