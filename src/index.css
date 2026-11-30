@@ -120,7 +120,8 @@
 
 .user-portal button:not(:disabled):active,
 .user-portal [role='button']:active {
-  transform: scale(0.975);
+  transform: translateY(1px) scale(0.94);
+  box-shadow: 0 0 0 4px rgb(164 92 64 / 15%);
 }
 
 .user-portal a:active {
@@ -130,22 +131,36 @@
 @media (hover: hover) {
   .user-portal button:not(:disabled):hover,
   .user-portal [role='button']:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(28 28 26 / 12%);
+  }
+
+  .user-portal a:is([class*='card'], [class*='place'], [class*='story'], [class*='trip']):hover {
+    transform: translateY(-5px) scale(1.012);
+    box-shadow: 0 14px 28px rgb(28 28 26 / 15%);
   }
 
   .user-portal :is(article, [data-motion-card]):hover {
-    border-color: rgb(85 87 83 / 32%);
-    box-shadow: 0 8px 22px rgb(28 28 26 / 8%);
-    transform: translateY(-2px);
+    border-color: rgb(85 87 83 / 42%);
+    box-shadow: 0 14px 30px rgb(28 28 26 / 13%);
+    transform: translateY(-4px) scale(1.006);
+  }
+
+  .user-portal a:is([class*='place'], [class*='story'], [class*='city'], [class*='trip']) img {
+    transition: transform 560ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+
+  .user-portal a:is([class*='place'], [class*='story'], [class*='city'], [class*='trip']):hover img {
+    transform: scale(1.065);
   }
 }
 
 .user-portal .wf-motion-reveal {
   opacity: 0;
-  transform: translate3d(0, 0.75rem, 0);
+  transform: translate3d(0, 1.5rem, 0) scale(0.985);
   transition:
-    opacity 420ms ease,
-    transform 420ms cubic-bezier(0.2, 0.65, 0.3, 1);
+    opacity 620ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--wf-route-reveal-delay, 0ms),
+    transform 620ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--wf-route-reveal-delay, 0ms);
 }
 
 .user-portal .wf-motion-reveal.wf-motion-visible {
@@ -158,20 +173,20 @@
 }
 
 ::view-transition-old(wf-user-route-page) {
-  animation: wf-user-route-out 150ms ease-in both;
+  animation: wf-user-route-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 ::view-transition-new(wf-user-route-page) {
-  animation: wf-user-route-in 240ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  animation: wf-user-route-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes wf-user-route-out {
-  to { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 0; transform: translate3d(-1rem, 0, 0) scale(0.985); }
 }
 
 @keyframes wf-user-route-in {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(1rem, 0, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -191,6 +206,14 @@
   .user-portal .wf-motion-reveal,
   .user-portal .wf-motion-reveal.wf-motion-visible {
     opacity: 1;
+  }
+
+  .user-portal img,
+  .user-portal :is(article, [data-motion-card]):hover,
+  .user-portal a:is([class*='card'], [class*='place'], [class*='story'], [class*='trip']):hover {
+    animation: none !important;
+    transform: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

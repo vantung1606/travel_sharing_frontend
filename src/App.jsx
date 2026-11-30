@@ -215,6 +215,7 @@ const AppContent = () => {
     const selector = 'section:not(.wf-reveal), article:not(.wf-reveal), [data-motion-card]';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const observed = new WeakSet();
+    let revealOrder = 0;
 
     if (reduceMotion || !('IntersectionObserver' in window)) {
       main.querySelectorAll(selector).forEach(element => element.classList.add('wf-motion-visible'));
@@ -233,11 +234,13 @@ const AppContent = () => {
       if (!(node instanceof Element)) return;
       if (node.matches(selector) && !observed.has(node)) {
         observed.add(node);
+        node.style.setProperty('--wf-route-reveal-delay', `${Math.min(revealOrder++, 6) * 55}ms`);
         revealObserver.observe(node);
       }
       node.querySelectorAll?.(selector).forEach(element => {
         if (observed.has(element)) return;
         observed.add(element);
+        element.style.setProperty('--wf-route-reveal-delay', `${Math.min(revealOrder++, 6) * 55}ms`);
         revealObserver.observe(element);
       });
     };
