@@ -454,10 +454,10 @@ export const ItineraryManagerPage = () => {
         {/* ─── 1. HEADER GỌN GÀNG: TIÊU ĐỀ + 2 NÚT TẠO ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-base font-semibold text-slate-800">
               Lịch trình của tôi
             </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
               {(itineraries || []).length} chuyến đi
               {nextUpcomingTrip ? ` · Sắp khởi hành: ${nextUpcomingTrip.destination}` : ''}
             </p>

@@ -12,10 +12,10 @@ export const ExploreHeader = ({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-base font-semibold text-slate-800">
           Khám phá điểm đến
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           {placesCount} địa điểm · {provincesCount} tỉnh thành trên toàn quốc
         </p>
       </div>
