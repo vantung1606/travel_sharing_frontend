@@ -626,6 +626,7 @@ export const MessagesPage = ({
   const chatScrollContainerRef = useRef(null);
   const prevMessagesCountRef = useRef(0);
   const isFirstLoadOfRoomRef = useRef(true);
+  const isUserNearBottomRef = useRef(true);
 
   const scrollToBottom = useCallback((smooth = true) => {
     const container = chatScrollContainerRef.current;
@@ -640,9 +641,17 @@ export const MessagesPage = ({
     }
   }, []);
 
+  const handleChatScroll = useCallback((e) => {
+    const container = e.currentTarget;
+    if (!container) return;
+    isUserNearBottomRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 220;
+  }, []);
+
   // Đổi phòng -> Đặt lại trạng thái cuộn ban đầu
   useEffect(() => {
     isFirstLoadOfRoomRef.current = true;
+    isUserNearBottomRef.current = true;
     prevMessagesCountRef.current = 0;
     messagesRef.current = [];
     setAnimatedAiMessageIds(new Set());
@@ -652,7 +661,7 @@ export const MessagesPage = ({
     messagesRef.current = messages;
   }, [messages]);
 
-  // Chỉ cuộn khi cần thiết (mở phòng lần đầu, người dùng gửi tin, hoặc đang ở đáy khi có tin nhắn mới)
+  // Chỉ cuộn khi cần thiết (mở phòng lần đầu, người dùng gửi tin, hoặc đang ở gần đáy trước khi có tin nhắn mới)
   useEffect(() => {
     const container = chatScrollContainerRef.current;
     if (!container) return;
@@ -663,6 +672,7 @@ export const MessagesPage = ({
     // Lần tải đầu tiên khi mở phòng: Cuộn tức thì xuống đáy khung chat
     if (isFirstLoadOfRoomRef.current && count > 0) {
       isFirstLoadOfRoomRef.current = false;
+      isUserNearBottomRef.current = true;
       prevMessagesCountRef.current = count;
       setTimeout(() => scrollToBottom(false), 50);
       return;
@@ -674,13 +684,14 @@ export const MessagesPage = ({
       return;
     }
 
-    // Có tin nhắn mới: Nếu người dùng đang gần đáy hoặc là tin do chính mình gửi -> Cuộn mượt
-    const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 160;
+    // Có tin nhắn mới: dựa vào trạng thái gần đáy TRƯỚC khi tin nhắn mới giãn scrollHeight
     const latestMsg = messages[messages.length - 1];
     const isSentByMe = isMessageFromMe(latestMsg);
 
-    if (isNearBottom || isSentByMe) {
-      setTimeout(() => scrollToBottom(true), 50);
+    if (isUserNearBottomRef.current || isSentByMe) {
+      isUserNearBottomRef.current = true;
+      setTimeout(() => scrollToBottom(true), 40);
+      setTimeout(() => scrollToBottom(true), 220);
     }
 
     prevMessagesCountRef.current = count;
@@ -2225,7 +2236,7 @@ export const MessagesPage = ({
               </div>
 
               {/* Lịch sử tin nhắn */}
-              <div ref={chatScrollContainerRef} className={`flex-1 min-h-0 min-w-0 overflow-y-auto ${embedded ? 'px-3' : 'px-4 sm:px-6'} py-4 space-y-3 bg-[#F8F4EC] custom-dropdown-scroll`}>
+              <div ref={chatScrollContainerRef} onScroll={handleChatScroll} className={`flex-1 min-h-0 min-w-0 overflow-y-auto ${embedded ? 'px-3' : 'px-4 sm:px-6'} py-4 space-y-3 bg-[#F8F4EC] custom-dropdown-scroll`}>
                 {isLoadingMessages ? (
                   <div className="py-20 text-center text-ink-300 text-xs space-y-2">
                     <Loader2 className="w-5 h-5 animate-spin mx-auto text-clay-600" />
