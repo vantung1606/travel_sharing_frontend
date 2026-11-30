@@ -25,10 +25,10 @@ export const ExploreHeader = ({
           type="button"
           onClick={onGetLiveLocation}
           disabled={isLocating}
-          className={`h-9 px-3.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-60 shadow-2xs ${
+          className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-60 ${
             userCoords
-              ? 'bg-clay-50 text-clay-700 border-clay-400'
-              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+              ? 'bg-clay-50 text-clay-700 border-clay-300'
+              : 'bg-white/90 hover:bg-white text-slate-700 border-ink-200/90'
           }`}
         >
           <Navigation className={`w-3.5 h-3.5 shrink-0 ${isLocating ? 'animate-spin text-clay-600' : 'text-clay-600'}`} />
@@ -38,7 +38,7 @@ export const ExploreHeader = ({
         <button
           type="button"
           onClick={onOpenAddPlaceModal}
-          className="h-9 px-3.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          className="h-8 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <PlusCircle className="w-3.5 h-3.5 shrink-0" />
           <span>Đăng địa điểm</span>

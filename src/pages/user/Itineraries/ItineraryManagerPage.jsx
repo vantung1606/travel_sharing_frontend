@@ -463,16 +463,16 @@ export const ItineraryManagerPage = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 if (!requireAuth('lập lịch trình bằng AI')) return;
                 setIsAIGeneratorOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Tạo bằng AI</span>
             </button>
             <button
@@ -481,9 +481,9 @@ export const ItineraryManagerPage = () => {
                 if (!requireAuth('tạo chuyến đi mới')) return;
                 setIsManualCreateOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition-colors border border-slate-300 cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/90 hover:bg-white text-slate-700 font-medium text-xs transition-colors border border-ink-200/90 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Tạo thủ công</span>
             </button>
           </div>
@@ -491,8 +491,8 @@ export const ItineraryManagerPage = () => {
 
         {/* Guest Banner */}
         {!isLoggedIn && (
-          <div className="bg-white border border-slate-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-            <p className="text-sm text-slate-600">
+          <div className="bg-white/90 border border-ink-200/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-slate-600">
               Đăng nhập để tạo, chỉnh sửa và đồng bộ lịch trình của bạn trên mọi thiết bị.
             </p>
             <button
@@ -501,7 +501,7 @@ export const ItineraryManagerPage = () => {
                 setAuthMode('login');
                 setIsAuthModalOpen(true);
               }}
-              className="shrink-0 px-4 py-2 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-colors cursor-pointer"
+              className="shrink-0 px-3.5 py-1.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               Đăng nhập
             </button>
@@ -509,7 +509,7 @@ export const ItineraryManagerPage = () => {
         )}
 
         {/* ─── 2. THANH LỌC & TÌM KIẾM 1 HÀNG GỌN ─── */}
-        <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-300/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="pb-3 border-b border-ink-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           {/* Status Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
             {[
@@ -524,14 +524,14 @@ export const ItineraryManagerPage = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => changeItineraryTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
+                  className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
                     isActive
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-clay-50 text-clay-700 border-clay-300 font-semibold'
+                      : 'bg-white/80 text-slate-600 border-ink-200/80 hover:bg-white hover:text-slate-800 font-medium'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`text-sm font-bold ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>
+                  <span className={`text-xs font-normal ${isActive ? 'text-clay-500' : 'text-slate-400'}`}>
                     {tab.count}
                   </span>
                 </button>
@@ -540,21 +540,21 @@ export const ItineraryManagerPage = () => {
           </div>
 
           {/* Search + Sort */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:w-[460px] shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[440px] shrink-0">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm theo tên, điểm đến..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-clay-600 focus:bg-white transition-colors"
+                className="w-full h-9 pl-8 pr-3 rounded-lg bg-white/90 border border-ink-200/90 text-xs sm:text-[13px] text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 focus:bg-white transition-colors"
               />
             </div>
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-700 outline-none focus:border-clay-600 focus:bg-white cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-white/90 border border-ink-200/90 text-xs font-medium text-slate-700 outline-none focus:border-clay-500 focus:bg-white cursor-pointer"
             >
               <option value="nearest">Khởi hành gần nhất</option>
               <option value="newest">Mới tạo gần đây</option>
