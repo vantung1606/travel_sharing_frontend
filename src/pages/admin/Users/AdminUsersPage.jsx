@@ -49,6 +49,7 @@ export const AdminUsersPage = () => {
     lockedUsers: 0,
     adminCount: 0,
     moderatorCount: 0,
+    staffCount: 0,
     newUsersToday: 0
   });
   const [loading, setLoading] = useState(true);
@@ -524,7 +525,7 @@ export const AdminUsersPage = () => {
             <div>
               <span className="admin-stat-label text-xs text-ink-400 font-medium block">Ban quản trị</span>
               <div className="admin-stat-value font-display font-black text-2xl lg:text-3xl text-ink-800 mt-1">
-                {metrics.adminCount}
+                {metrics.staffCount ?? ((metrics.adminCount || 0) + (metrics.moderatorCount || 0))}
               </div>
             </div>
             <div className="admin-stat-icon w-9 h-9 rounded-[5px] bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center">
@@ -583,8 +584,8 @@ export const AdminUsersPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ink-200/80 pb-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5 p-1 bg-[#EBE5D8] rounded-[5px]">
           {[
-            { id: 'all', label: 'Tất cả', count: pagination.totalElements || usersList.length },
-            { id: 'staff', label: 'Ban quản trị', count: metrics.adminCount },
+            { id: 'all', label: 'Tất cả', count: metrics.totalUsers || pagination.totalElements || usersList.length },
+            { id: 'staff', label: 'Ban quản trị', count: metrics.staffCount ?? ((metrics.adminCount || 0) + (metrics.moderatorCount || 0)) },
             { id: 'locked', label: 'Bị khóa', count: metrics.lockedUsers, isUrgent: true }
           ].map(t => (
             <button
