@@ -28,7 +28,8 @@ import { AtSign, Heart, MessageCircle, MessageSquare, Share2, Bookmark, MapPin, 
 const FEED_SCOPES = [
   { id: 'all', label: 'Khám phá dành cho bạn', icon: Compass },
   { id: 'following', label: 'Đang theo dõi', icon: UserCheck },
-  { id: 'saved', label: 'Bài viết đã lưu', icon: Bookmark }
+  { id: 'saved', label: 'Bài viết đã lưu', icon: Bookmark },
+  { id: 'mine', label: 'Bài của tôi', icon: BookOpen }
 ];
 const VALID_FEED_SCOPES = new Set(FEED_SCOPES.map(scope => scope.id));
 
@@ -134,7 +135,8 @@ export const CommunityPage = () => {
 
   const changeFeedScope = (scope) => {
     if (!VALID_FEED_SCOPES.has(scope)) return;
-    if ((scope === 'following' || scope === 'saved') && !requireAuth(`xem mục "${scope === 'saved' ? 'Bài viết đã lưu' : 'Đang theo dõi'}"`)) return;
+    const scopeLabel = scope === 'saved' ? 'Bài viết đã lưu' : scope === 'mine' ? 'Bài của tôi' : 'Đang theo dõi';
+    if ((scope === 'following' || scope === 'saved' || scope === 'mine') && !requireAuth(`xem mục "${scopeLabel}"`)) return;
     setFeedScope(scope);
     setSearchParams(previous => {
       const next = new URLSearchParams(previous);
@@ -146,8 +148,9 @@ export const CommunityPage = () => {
   useEffect(() => {
     const requestedFeed = searchParams.get('feed');
     if (VALID_FEED_SCOPES.has(requestedFeed)) {
-      if ((requestedFeed === 'following' || requestedFeed === 'saved') && !isLoggedIn) {
-        requireAuth(`xem mục "${requestedFeed === 'saved' ? 'Bài viết đã lưu' : 'Đang theo dõi'}"`);
+      const scopeLabel = requestedFeed === 'saved' ? 'Bài viết đã lưu' : requestedFeed === 'mine' ? 'Bài của tôi' : 'Đang theo dõi';
+      if ((requestedFeed === 'following' || requestedFeed === 'saved' || requestedFeed === 'mine') && !isLoggedIn) {
+        requireAuth(`xem mục "${scopeLabel}"`);
         setSearchParams(previous => {
           const next = new URLSearchParams(previous);
           next.delete('feed');
@@ -525,6 +528,16 @@ export const CommunityPage = () => {
         if (Array.isArray(bookmarkedList)) {
           setPosts(bookmarkedList);
           setBookmarkedPostIds(new Set(bookmarkedList.map(p => Number(p.id))));
+        } else {
+          setPosts([]);
+        }
+        return;
+      }
+
+      if (feedScope === 'mine') {
+        const myList = await postApi.getMyPosts(currentUser?.email);
+        if (Array.isArray(myList)) {
+          setPosts(myList);
         } else {
           setPosts([]);
         }
@@ -1450,7 +1463,8 @@ export const CommunityPage = () => {
         });
         toast.showWarning(isDebt 
           ? 'Bài viết bị chặn xuất bản do vi phạm quy tắc: Đòi nợ / Tranh chấp tài chính! 🚫'
-          : 'Bài viết đã chuyển vào hàng đợi CHỜ ADMIN DUYỆT THỦ CÔNG. ⚠️');
+          : 'Bài viết đã chuyển vào mục "Bài của tôi" để chờ Admin duyệt thủ công. ⚠️');
+        changeFeedScope('mine');
       } else {
         setModerationFeedback({
           type: 'APPROVED',
@@ -1823,7 +1837,7 @@ export const CommunityPage = () => {
                   <button
                     key={scope.id}
                     onClick={() => {
-                      if ((scope.id === 'following' || scope.id === 'saved') && !isLoggedIn) {
+                      if ((scope.id === 'following' || scope.id === 'saved' || scope.id === 'mine') && !isLoggedIn) {
                         requireAuth(`xem mục "${scope.label}"`);
                         return;
                       }
@@ -1970,6 +1984,8 @@ export const CommunityPage = () => {
                   <UserCheck className="w-8 h-8 text-sky-600" />
                 ) : feedScope === 'saved' ? (
                   <Bookmark className="w-8 h-8 text-amber-500 fill-amber-500/20" />
+                ) : feedScope === 'mine' ? (
+                  <BookOpen className="w-8 h-8 text-clay-600" />
                 ) : topicFilter === 'video' ? (
                   <Video className="w-8 h-8 text-rose-500" />
                 ) : (
@@ -1984,6 +2000,8 @@ export const CommunityPage = () => {
                         : 'Các tác giả bạn theo dõi chưa có bài viết mới')
                     : feedScope === 'saved'
                     ? 'Chưa có bài viết nào trong bộ sưu tập'
+                    : feedScope === 'mine'
+                    ? 'Bạn chưa đăng bài viết nào'
                     : topicFilter === 'video'
                     ? 'Chưa có video thước phim nào'
                     : 'Chưa tìm thấy bài viết phù hợp'}
@@ -1995,6 +2013,8 @@ export const CommunityPage = () => {
                         : 'Hãy khám phá thêm bài viết hấp dẫn tại mục Khám phá hoặc chia sẻ chuyến đi của riêng bạn!')
                     : feedScope === 'saved'
                     ? 'Bạn có thể bấm vào biểu tượng Bookmark trên các bài viết hay để lưu vào bộ sưu tập cá nhân và xem lại bất cứ lúc nào!'
+                    : feedScope === 'mine'
+                    ? 'Tất cả bài viết bạn đã đăng và các bài đang chờ Quản trị viên duyệt sẽ hiển thị tại đây để bạn dễ theo dõi.'
                     : topicFilter === 'video'
                     ? 'Hãy là người đầu tiên đăng tải video thước phim ngắn chia sẻ trải nghiệm du lịch tuyệt vời của bạn!'
                     : 'Hãy thử tìm kiếm với từ khóa khác, chọn danh mục khác hoặc là người đầu tiên chia sẻ chuyến đi của bạn!'}
@@ -2063,7 +2083,7 @@ export const CommunityPage = () => {
                           </span>
                         </div>
                         <p className="text-xs text-amber-800 mt-1 leading-relaxed">
-                          <strong>Ghi chú hệ thống:</strong> {post.aiFlagReason || 'Nội dung chứa yếu tố cần xác thực thêm trước khi công khai.'} <span className="text-[#6B6154] italic">(Hiện tại chỉ hiển thị trong feed của bạn)</span>
+                          <strong>Ghi chú hệ thống:</strong> {post.aiFlagReason || 'Nội dung chứa yếu tố cần xác thực thêm trước khi công khai.'} <span className="text-[#6B6154] italic">(Chỉ hiển thị trong mục "Bài của tôi", chưa xuất hiện trên bảng tin chung)</span>
                         </p>
                       </div>
                     </div>

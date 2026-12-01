@@ -1412,6 +1412,29 @@ export const postApi = {
     }
   },
 
+  async getMyPosts(email = '') {
+    try {
+      const token = getAuthToken();
+      if (!token) return [];
+      const user = JSON.parse(localStorage.getItem('wayfare_user') || '{}');
+      const userEmail = email || user.email || '';
+      if (!userEmail) return [];
+      const url = `${BASE_URL}/posts/my?email=${encodeURIComponent(userEmail)}`;
+      const res = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        }
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      const list = json.data || [];
+      return Array.isArray(list) ? list.map(normalizePost) : list;
+    } catch {
+      return [];
+    }
+  },
+
   async getBookmarkedPosts(email = '') {
     try {
       const token = getAuthToken();
