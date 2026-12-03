@@ -611,10 +611,14 @@ export const CommunityPage = () => {
 
   // Handle URL query ?postId=<id> or ?post=<id> to auto-open post detail modal from notification or share link
   const lastOpenedDeepLinkPostIdRef = useRef(null);
+  const postsRef = useRef(posts);
+  postsRef.current = posts;
+  const selectedPostIdRef = useRef(null);
+  selectedPostIdRef.current = selectedPostForDetail?.id ? String(selectedPostForDetail.id) : null;
 
   const handleOpenPostDetail = useCallback((targetPostId) => {
     if (!targetPostId) return;
-    const found = posts.find(p => String(p.id) === String(targetPostId));
+    const found = postsRef.current.find(p => String(p.id) === String(targetPostId));
     if (found) {
       setSelectedPostForDetail(found);
     } else {
@@ -624,13 +628,17 @@ export const CommunityPage = () => {
         })
         .catch(err => console.warn('Could not fetch target deep link post:', err));
     }
-  }, [posts, currentUser?.email]);
+  }, [currentUser?.email]);
 
   useEffect(() => {
     const onOpenPostEvent = (e) => {
-      if (e.detail?.postId) {
-        handleOpenPostDetail(e.detail.postId);
+      const pid = e.detail?.postId ? String(e.detail.postId) : null;
+      if (!pid) return;
+      if (lastOpenedDeepLinkPostIdRef.current === pid && selectedPostIdRef.current === pid) {
+        return;
       }
+      lastOpenedDeepLinkPostIdRef.current = pid;
+      handleOpenPostDetail(pid);
     };
     window.addEventListener('wayfare_open_post', onOpenPostEvent);
     return () => window.removeEventListener('wayfare_open_post', onOpenPostEvent);
@@ -638,14 +646,17 @@ export const CommunityPage = () => {
 
   useEffect(() => {
     const targetPostId = searchParams.get('postId') || searchParams.get('post');
-    if (targetPostId) {
-      if (lastOpenedDeepLinkPostIdRef.current === targetPostId && selectedPostForDetail?.id === Number(targetPostId)) {
-        return;
-      }
-      lastOpenedDeepLinkPostIdRef.current = targetPostId;
-      handleOpenPostDetail(targetPostId);
+    if (!targetPostId) {
+      lastOpenedDeepLinkPostIdRef.current = null;
+      return;
     }
-  }, [searchParams, handleOpenPostDetail, selectedPostForDetail?.id]);
+    const normalizedId = String(targetPostId);
+    if (lastOpenedDeepLinkPostIdRef.current === normalizedId) {
+      return;
+    }
+    lastOpenedDeepLinkPostIdRef.current = normalizedId;
+    handleOpenPostDetail(normalizedId);
+  }, [searchParams, handleOpenPostDetail]);
 
   // Real System Itineraries for "Tour được sao chép nhiều"
   const [trendingTours, setTrendingTours] = useState([]);
@@ -4059,7 +4070,6 @@ export const CommunityPage = () => {
           post={selectedPostForDetail}
           onClose={() => {
             setSelectedPostForDetail(null);
-            lastOpenedDeepLinkPostIdRef.current = null;
             setSearchParams(prev => {
               const next = new URLSearchParams(prev);
               next.delete('postId');
