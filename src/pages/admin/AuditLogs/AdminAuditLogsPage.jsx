@@ -484,7 +484,7 @@ export const AdminAuditLogsPage = () => {
           <div className="border-t border-ink-100 pt-2.5 flex flex-wrap gap-2">
             {archiveSummary.archives.slice(0, 6).map((arc) => (
               <a
-                key={arc.id}
+                key={arc.cloudinaryPublicId || arc.fileName}
                 href={arc.cloudUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -494,7 +494,7 @@ export const AdminAuditLogsPage = () => {
                 <Download className="w-3.5 h-3.5 text-clay-600 shrink-0" />
                 <span className="font-mono font-semibold text-[11px]">{arc.fileName}</span>
                 <span className="text-[10px] text-ink-500">
-                  ({arc.recordCount} log · {Math.max(1, Math.round((arc.fileSizeBytes || 0) / 1024))} KB)
+                  ({arc.recordCount ? `${arc.recordCount} log · ` : ''}{Math.max(1, Math.round((arc.fileSizeBytes || 0) / 1024))} KB)
                 </span>
               </a>
             ))}
