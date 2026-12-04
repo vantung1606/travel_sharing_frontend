@@ -1256,6 +1256,37 @@ export const auditLogApi = {
     a.click();
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
+  },
+
+  async getArchives() {
+    try {
+      const res = await fetch(`${BASE_URL}/admin/audit-logs/archives`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        }
+      });
+      if (!res.ok) return { retentionDays: 30, pendingArchiveCount: 0, archives: [] };
+      const json = await res.json();
+      return json.data || { retentionDays: 30, pendingArchiveCount: 0, archives: [] };
+    } catch {
+      return { retentionDays: 30, pendingArchiveCount: 0, archives: [] };
+    }
+  },
+
+  async archiveNow() {
+    const res = await fetch(`${BASE_URL}/admin/audit-logs/archive-now`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      }
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.message || `Đẩy log lên Cloud thất bại: HTTP ${res.status}`);
+    }
+    return json;
   }
 };
 

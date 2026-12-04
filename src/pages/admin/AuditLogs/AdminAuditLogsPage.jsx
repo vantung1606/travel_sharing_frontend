@@ -49,19 +49,30 @@ export const AdminAuditLogsPage = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
 
+  // Cloud Archive State (30-day retention)
+  const [archiveSummary, setArchiveSummary] = useState({
+    retentionDays: 30,
+    pendingArchiveCount: 0,
+    cloudinaryActive: true,
+    archives: []
+  });
+  const [archivingNow, setArchivingNow] = useState(false);
+
   // Selected Log for Modal
   const [selectedLog, setSelectedLog] = useState(null);
 
   // Fetch Stats & Filters Meta
   const fetchMetadata = useCallback(async () => {
     try {
-      const [statsData, actionsData, usersData] = await Promise.all([
+      const [statsData, actionsData, usersData, archivesData] = await Promise.all([
         auditLogApi.getStats(),
         auditLogApi.getActions(),
-        adminUserApi.getUsers({ size: 100 })
+        adminUserApi.getUsers({ size: 100 }),
+        auditLogApi.getArchives()
       ]);
       setStats(statsData || { totalLogs: 0, logsToday: 0, distinctActionsCount: 0 });
       setActionsList(Array.isArray(actionsData) ? actionsData : []);
+      if (archivesData) setArchiveSummary(archivesData);
       // usersData is Page<UserDto> object: { content: [...] } or array
       const safeUsers = Array.isArray(usersData)
         ? usersData
@@ -416,15 +427,79 @@ export const AdminAuditLogsPage = () => {
           <div className="admin-stat-icon w-9 h-9 rounded-[5px] bg-clay-50 border border-clay-200/80 text-clay-700 flex items-center justify-center shrink-0">
             <History className="w-4 h-4" />
           </div>
-          <div>
-            <p className="admin-stat-label font-mono text-[10px] uppercase tracking-wider text-ink-500">Cơ chế File Rolling</p>
+          <div className="min-w-0 flex-1">
+            <p className="admin-stat-label font-mono text-[10px] uppercase tracking-wider text-ink-500">Lưu trữ Cloud</p>
             <p className="admin-stat-value admin-stat-value--text font-serif font-bold text-sm text-ink-800 mt-0.5 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
-              Xoay vòng 30 ngày
+              CSDL {archiveSummary.retentionDays || 30} ngày → Cloud
             </p>
-            <span className="font-mono text-[10px] text-ink-400">Tự động nén .gz</span>
+            <span className="font-mono text-[10px] text-ink-500 block truncate">
+              {archiveSummary.pendingArchiveCount > 0
+                ? `${archiveSummary.pendingArchiveCount} log quá 30 ngày chờ đẩy`
+                : `${(archiveSummary.archives || []).length} gói .jsonl.gz trên Cloud`}
+            </span>
           </div>
         </div>
+      </div>
+
+      {/* 2B. Cloud Archive Bar (30-Day Retention) */}
+      <div className="admin-panel bg-[#FFFDF8] border border-ink-200/80 rounded-[6px] p-4 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif font-bold text-sm text-ink-800">
+              Lưu trữ đám mây sau {archiveSummary.retentionDays || 30} ngày (Cloudinary)
+            </h2>
+            <p className="text-xs text-ink-500 mt-0.5">
+              Hệ thống tự động nén (.jsonl.gz) và đẩy toàn bộ audit log quá {archiveSummary.retentionDays || 30} ngày lên Cloudinary vào 02:15 mỗi ngày, sau đó dọn khỏi CSDL MySQL.
+              {archiveSummary.pendingArchiveCount > 0 && (
+                <span className="ml-1 font-semibold text-amber-700">
+                  Hiện có {archiveSummary.pendingArchiveCount} bản ghi quá hạn đang chờ đẩy.
+                </span>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={archivingNow}
+            onClick={async () => {
+              try {
+                setArchivingNow(true);
+                const res = await auditLogApi.archiveNow();
+                toast.success(res?.message || 'Đã kiểm tra và đẩy log quá 30 ngày lên Cloud.');
+                await Promise.all([fetchMetadata(), fetchLogs()]);
+              } catch (err) {
+                toast.error(err?.message || 'Không thể đẩy log lên Cloud.');
+              } finally {
+                setArchivingNow(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-white font-serif font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${archivingNow ? 'animate-spin' : ''}`} />
+            <span>{archivingNow ? 'Đang đẩy lên Cloud...' : 'Đẩy log >30 ngày lên Cloud'}</span>
+          </button>
+        </div>
+
+        {Array.isArray(archiveSummary.archives) && archiveSummary.archives.length > 0 && (
+          <div className="border-t border-ink-100 pt-2.5 flex flex-wrap gap-2">
+            {archiveSummary.archives.slice(0, 6).map((arc) => (
+              <a
+                key={arc.id}
+                href={arc.cloudUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-[#EBE5D8] border border-ink-200/80 text-xs text-ink-700 transition-colors"
+                title={`Đẩy lúc ${arc.archivedAt || ''} (${arc.triggeredBy || ''})`}
+              >
+                <Download className="w-3.5 h-3.5 text-clay-600 shrink-0" />
+                <span className="font-mono font-semibold text-[11px]">{arc.fileName}</span>
+                <span className="text-[10px] text-ink-500">
+                  ({arc.recordCount} log · {Math.max(1, Math.round((arc.fileSizeBytes || 0) / 1024))} KB)
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 3. Search & Filter Bar */}
