@@ -487,6 +487,114 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     setNewActNote('');
   };
 
+  const renderActivityForm = (targetDayNum) => (
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-3 animate-in fade-in duration-150">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-extrabold text-xs sm:text-sm text-sky-900 flex items-center gap-1.5">
+          {editingActivityId ? <Edit3 className="w-4 h-4 text-sky-600 shrink-0" /> : <Plus className="w-4 h-4 text-sky-600 shrink-0" />}
+          <span>{editingActivityId ? `Chỉnh sửa hoạt động (Ngày ${targetDayNum})` : `Thêm hoạt động mới vào Ngày ${targetDayNum}`}</span>
+        </span>
+        <button
+          type="button"
+          onClick={handleCancelActivityForm}
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Mốc thời gian</label>
+          <input
+            type="text"
+            placeholder="vd: 08:30 - 10:00"
+            value={newActTime}
+            onChange={(e) => setNewActTime(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-mono font-bold outline-none focus:border-sky-500"
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="text-xs font-bold text-slate-600 block mb-1">Tên hoạt động / Điểm đến *</label>
+          <input
+            type="text"
+            placeholder="vd: Tham quan Thác Datanla, Ăn sáng..."
+            value={newActTitle}
+            onChange={(e) => setNewActTitle(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-sky-500"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="sm:col-span-2">
+          <label className="text-xs font-bold text-slate-600 block mb-1">Địa chỉ / Vị trí cụ thể</label>
+          <input
+            type="text"
+            placeholder={`vd: 120 Phan Trung, ${destinationName}`}
+            value={newActLocation}
+            onChange={(e) => setNewActLocation(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-sky-500"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Chi phí dự kiến</label>
+          <input
+            type="text"
+            placeholder="vd: 150.000đ"
+            value={newActCost}
+            onChange={(e) => setNewActCost(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-sky-500"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Danh mục</label>
+          <select
+            value={newActCategory}
+            onChange={(e) => setNewActCategory(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-sky-500"
+          >
+            <option value="Tham quan">Tham quan</option>
+            <option value="Ẩm thực">Ẩm thực</option>
+            <option value="Nghỉ ngơi">Nghỉ ngơi</option>
+            <option value="Di chuyển">Di chuyển</option>
+            <option value="Mua sắm">Mua sắm</option>
+          </select>
+        </div>
+        <div className="sm:col-span-2">
+          <label className="text-xs font-bold text-slate-600 block mb-1">Ghi chú thêm</label>
+          <input
+            type="text"
+            placeholder="Lưu ý giờ mở cửa, đặt bàn..."
+            value={newActNote}
+            onChange={(e) => setNewActNote(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-sky-500"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onClick={handleCancelActivityForm}
+          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSaveNewActivity(targetDayNum)}
+          className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-all cursor-pointer"
+        >
+          {editingActivityId ? 'Lưu thay đổi' : 'Lưu hoạt động'}
+        </button>
+      </div>
+    </div>
+  );
+
   // Quản lý danh sách ngày linh hoạt (tôn trọng 100% dữ liệu người dùng tự nhập)
   const resolveDays = useCallback((itin) => {
     if (!itin) return [];
@@ -548,13 +656,17 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       return;
     }
 
+    const trimmedLoc = newActLocation.trim();
+    const destText = itinerary?.destination || 'Việt Nam';
+    const resolvedAddress = trimmedLoc
+      ? (trimmedLoc.toLowerCase().includes(destText.toLowerCase()) ? trimmedLoc : `${trimmedLoc}, ${destText}`)
+      : `${destText}, Việt Nam`;
+
     const activityData = {
       time: newActTime.trim() || '08:30',
       title: newActTitle.trim(),
-      location: newActLocation.trim() || newActTitle.trim(),
-      address: newActLocation.trim()
-        ? `${newActLocation.trim()}, ${itinerary?.destination || 'Việt Nam'}`
-        : `${itinerary?.destination || 'Việt Nam'}, Việt Nam`,
+      location: trimmedLoc || newActTitle.trim(),
+      address: resolvedAddress,
       category: newActCategory || 'Tham quan',
       cost: newActCost.trim() || 'Theo chi tiêu',
       note: newActNote.trim() || ''
@@ -613,8 +725,9 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     // Đồng bộ lên backend nếu lịch trình đã có ID trên MySQL
     try {
       if (itinerary?.id && typeof itinerary.id === 'number') {
-        const timeFormatted = activityData.time.includes(':')
-          ? (activityData.time.length === 5 ? `${activityData.time}:00` : activityData.time)
+        const tm = activityData.time.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+        const timeFormatted = tm
+          ? `${String(Math.min(23, Math.max(0, Number(tm[1])))).padStart(2, '0')}:${tm[2]}:00`
           : '08:30:00';
         const costNum = parseInt(activityData.cost.replace(/\D/g, '')) || 0;
 
@@ -1208,6 +1321,20 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                         ? `https://www.google.com/maps/search/?api=1&query=${matchedPt.lat},${matchedPt.lng}`
                         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${cleanPlaceName}, ${act.address || destinationName}`)}`;
 
+                      const isEditingThis =
+                        isOwner &&
+                        editingActivityId &&
+                        addingDayNumber === (dayItem.dayNumber || dayIdx + 1) &&
+                        (act.id === editingActivityId || act.title === editingActivityId);
+
+                      if (isEditingThis) {
+                        return (
+                          <React.Fragment key={act.id || actIdx}>
+                            {renderActivityForm(dayItem.dayNumber || dayIdx + 1)}
+                          </React.Fragment>
+                        );
+                      }
+
                       return (
                         <div
                           key={act.id || actIdx}
@@ -1364,113 +1491,9 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                     })
                   )}
 
-                  {/* Form thêm / sửa hoạt động inline (chỉ chủ sở hữu) */}
-                  {isOwner && (addingDayNumber === (dayItem.dayNumber || dayIdx + 1) ? (
-                    <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3 animate-in fade-in duration-150">
-                      <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-sm text-sky-900 flex items-center gap-1.5">
-                          <Plus className="w-4 h-4 text-sky-600" />
-                          <span>{editingActivityId ? `Chỉnh sửa hoạt động (Ngày ${dayItem.dayNumber || dayIdx + 1})` : `Thêm hoạt động mới vào Ngày ${dayItem.dayNumber || dayIdx + 1}`}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleCancelActivityForm}
-                          className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Mốc thời gian</label>
-                          <input
-                            type="text"
-                            placeholder="vd: 08:30 - 10:00"
-                            value={newActTime}
-                            onChange={(e) => setNewActTime(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-mono font-bold outline-none focus:border-sky-500"
-                          />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Tên hoạt động / Điểm đến *</label>
-                          <input
-                            type="text"
-                            placeholder="vd: Tham quan Thác Datanla, Ăn sáng bánh ướt..."
-                            value={newActTitle}
-                            onChange={(e) => setNewActTitle(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-900 outline-none focus:border-sky-500"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div className="sm:col-span-2">
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Địa chỉ / Vị trí cụ thể</label>
-                          <input
-                            type="text"
-                            placeholder="vd: Đèo Prenn, TP. Đà Lạt"
-                            value={newActLocation}
-                            onChange={(e) => setNewActLocation(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-sky-500"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Danh mục</label>
-                          <select
-                            value={newActCategory}
-                            onChange={(e) => setNewActCategory(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 outline-none focus:border-sky-500 cursor-pointer"
-                          >
-                            <option value="Tham quan">Tham quan danh thắng</option>
-                            <option value="Ẩm thực">Ẩm thực & Cà phê</option>
-                            <option value="Check-in">Check-in chụp ảnh</option>
-                            <option value="Nghỉ ngơi">Nghỉ ngơi & Chill</option>
-                            <option value="Mua sắm">Mua sắm đặc sản</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div>
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Ghi chú / Mẹo nhỏ</label>
-                          <input
-                            type="text"
-                            placeholder="vd: Đi buổi sáng vắng, chuẩn bị áo khoác nhẹ..."
-                            value={newActNote}
-                            onChange={(e) => setNewActNote(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-sky-500"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-bold text-slate-600 block mb-1">Dự tính chi phí</label>
-                          <input
-                            type="text"
-                            placeholder="vd: 50.000đ hoặc Miễn phí"
-                            value={newActCost}
-                            onChange={(e) => setNewActCost(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-sky-500"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-end gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={handleCancelActivityForm}
-                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold cursor-pointer"
-                        >
-                          Hủy
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSaveNewActivity(dayItem.dayNumber || dayIdx + 1)}
-                          className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-extrabold shadow-xs transition-all cursor-pointer"
-                        >
-                          {editingActivityId ? 'Lưu thay đổi' : 'Lưu hoạt động 🎉'}
-                        </button>
-                      </div>
-                    </div>
+                  {/* Form thêm hoạt động mới inline (chỉ chủ sở hữu) */}
+                  {isOwner && (!editingActivityId && addingDayNumber === (dayItem.dayNumber || dayIdx + 1) ? (
+                    renderActivityForm(dayItem.dayNumber || dayIdx + 1)
                   ) : (
                     <button
                       type="button"
