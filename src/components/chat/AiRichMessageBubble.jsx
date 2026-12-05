@@ -960,7 +960,8 @@ export const AiRichMessageBubble = ({
           ...(payload.budgetTotal !== undefined ? { budgetTotal: Number(payload.budgetTotal) } : {}),
           ...(payload.groupType ? { groupType: payload.groupType } : {}),
           ...(payload.travelStyle ? { travelStyle: payload.travelStyle } : {}),
-          ...(payload.status ? { status: payload.status } : {})
+          ...(payload.status ? { status: payload.status } : {}),
+          ...(payload.isPublic !== undefined ? { isPublic: Boolean(payload.isPublic) } : {})
         };
         await itineraryApi.updateItinerary(payload.itineraryId, merged, effectiveEmail);
         await fetchItineraries(effectiveEmail);
@@ -998,7 +999,7 @@ export const AiRichMessageBubble = ({
           {
             ...(payload.locationName ? { locationName: payload.locationName } : {}),
             ...(payload.dayNumber ? { dayNumber: Number(payload.dayNumber) } : {}),
-            ...(payload.startTime ? { startTime: payload.startTime.slice(0, 5) } : {}),
+            ...(payload.startTime ? { startTime: formatBackendTime(payload.startTime) } : {}),
             ...(payload.estimatedCost !== undefined ? { estimatedCost: Number(payload.estimatedCost) } : {}),
             ...(payload.note !== undefined ? { note: payload.note } : {})
           },

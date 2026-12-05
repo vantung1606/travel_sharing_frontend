@@ -672,9 +672,52 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       note: newActNote.trim() || ''
     };
 
-    let updatedDays;
-    let savedActivityId = editingActivityId;
+    const toDbId = (val) => {
+      if (val === null || val === undefined || String(val).startsWith('itin-')) return null;
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    };
 
+    const itineraryDbId = toDbId(itinerary?.id);
+    const editingDbId = toDbId(editingActivityId);
+
+    const tm = activityData.time.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+    const timeFormatted = tm
+      ? `${String(Math.min(23, Math.max(0, Number(tm[1])))).padStart(2, '0')}:${String(Math.min(59, Math.max(0, Number(tm[2])))).padStart(2, '0')}:00`
+      : '08:30:00';
+    const costNum = parseInt(String(activityData.cost || '').replace(/\D/g, ''), 10) || 0;
+
+    let savedDetailFromServer = null;
+    try {
+      if (itineraryDbId) {
+        if (editingActivityId && editingDbId) {
+          savedDetailFromServer = await itineraryApi.updateItineraryDetail(editingDbId, {
+            dayNumber: targetDayNumber,
+            startTime: timeFormatted,
+            locationName: activityData.title,
+            locationAddress: activityData.address,
+            category: activityData.category,
+            estimatedCost: costNum,
+            note: activityData.note
+          });
+        } else if (!editingActivityId) {
+          savedDetailFromServer = await itineraryApi.addItineraryDetail(itineraryDbId, {
+            dayNumber: targetDayNumber,
+            startTime: timeFormatted,
+            locationName: activityData.title,
+            locationAddress: activityData.address,
+            category: activityData.category,
+            estimatedCost: costNum,
+            note: activityData.note
+          });
+        }
+      }
+    } catch (e) {
+      toast.showError(e?.response?.data?.message || e?.message || 'Không thể lưu điểm dừng vào cơ sở dữ liệu!');
+      return;
+    }
+
+    let updatedDays;
     if (editingActivityId) {
       updatedDays = currentDays.map(d => {
         const dNum = d.dayNumber || 1;
@@ -683,8 +726,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             ...d,
             activities: (d.activities || []).map(act => {
               if (act.id === editingActivityId || act.title === editingActivityId) {
-                savedActivityId = act.id;
-                return { ...act, ...activityData };
+                return { ...act, ...activityData, ...(savedDetailFromServer?.id ? { id: savedDetailFromServer.id } : {}) };
               }
               return act;
             })
@@ -694,9 +736,8 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       });
       toast.showSuccess(`Đã cập nhật hoạt động "${activityData.title}"! 🎉`);
     } else {
-      const tempId = Date.now();
       const createdActivity = {
-        id: tempId,
+        id: savedDetailFromServer?.id || Date.now(),
         ...activityData
       };
       updatedDays = currentDays.map(d => {
@@ -721,62 +762,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       placesCount: updatedDays.reduce((acc, d) => acc + (d.activities?.length || 0), 0)
     };
     onUpdate?.(updatedItin);
-
-    // Đồng bộ lên backend nếu lịch trình đã có ID trên MySQL
-    try {
-      if (itinerary?.id && typeof itinerary.id === 'number') {
-        const tm = activityData.time.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
-        const timeFormatted = tm
-          ? `${String(Math.min(23, Math.max(0, Number(tm[1])))).padStart(2, '0')}:${tm[2]}:00`
-          : '08:30:00';
-        const costNum = parseInt(activityData.cost.replace(/\D/g, '')) || 0;
-
-        if (editingActivityId && typeof savedActivityId === 'number') {
-          await itineraryApi.updateItineraryDetail(savedActivityId, {
-            dayNumber: targetDayNumber,
-            startTime: timeFormatted,
-            locationName: activityData.title,
-            locationAddress: activityData.address,
-            category: activityData.category,
-            estimatedCost: costNum,
-            note: activityData.note
-          });
-        } else if (!editingActivityId) {
-          const savedDetail = await itineraryApi.addItineraryDetail(itinerary.id, {
-            dayNumber: targetDayNumber,
-            startTime: timeFormatted,
-            locationName: activityData.title,
-            locationAddress: activityData.address,
-            category: activityData.category,
-            estimatedCost: costNum,
-            note: activityData.note
-          });
-          if (savedDetail?.id) {
-            setCurrentDays((prevDays) => {
-              const syncedDays = prevDays.map((d) => {
-                if ((d.dayNumber || 1) !== targetDayNumber) return d;
-                return {
-                  ...d,
-                  activities: (d.activities || []).map((a) =>
-                    a.id === updatedDays.find((ud) => (ud.dayNumber || 1) === targetDayNumber)?.activities?.slice(-1)?.[0]?.id
-                      ? { ...a, id: savedDetail.id }
-                      : a
-                  )
-                };
-              });
-              onUpdate?.({ ...updatedItin, days: syncedDays });
-              return syncedDays;
-            });
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('Backend sync detail warning:', e.message);
-    }
   };
 
   // Xóa hoạt động khỏi ngày
   const handleDeleteActivity = async (targetDayNumber, actIndex, activity) => {
+    const prevDays = currentDays;
     const updatedDays = currentDays.map(d => {
       const dNum = d.dayNumber || 1;
       if (dNum === targetDayNumber) {
@@ -789,8 +779,6 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     });
 
     setCurrentDays(updatedDays);
-    toast.showSuccess(`Đã xóa hoạt động "${activity.title}".`);
-
     const updatedItin = {
       ...itinerary,
       days: updatedDays,
@@ -798,18 +786,23 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     };
     onUpdate?.(updatedItin);
 
-    // Đồng bộ xóa lên backend nếu activity có ID số
+    // Đồng bộ xóa lên backend nếu activity có ID số trên DB
+    const detailDbId = Number(activity?.id);
     try {
-      if (activity?.id && typeof activity.id === 'number') {
-        await itineraryApi.deleteItineraryDetail(activity.id);
+      if (activity?.id && Number.isFinite(detailDbId) && detailDbId > 0 && !String(itinerary?.id || '').startsWith('itin-')) {
+        await itineraryApi.deleteItineraryDetail(detailDbId);
       }
+      toast.showSuccess(`Đã xóa hoạt động "${activity.title}".`);
     } catch (e) {
-      console.warn('Backend delete detail warning:', e.message);
+      setCurrentDays(prevDays);
+      onUpdate?.(itinerary);
+      toast.showError(e?.response?.data?.message || e?.message || 'Không thể xóa hoạt động khỏi cơ sở dữ liệu!');
     }
   };
 
   // Di chuyển thứ tự hoạt động trong ngày (Lên / Xuống)
   const handleMoveActivity = async (targetDayNumber, actIndex, direction) => {
+    const prevDays = currentDays;
     let reorderPayload = [];
     const updatedDays = currentDays.map(d => {
       const dNum = d.dayNumber || 1;
@@ -825,9 +818,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         // Chuẩn bị payload reorder cho backend
         activities.forEach((act, idx) => {
-          if (act.id && typeof act.id === 'number') {
+          const actDbId = Number(act.id);
+          if (act.id && Number.isFinite(actDbId) && actDbId > 0) {
             reorderPayload.push({
-              detailId: act.id,
+              detailId: actDbId,
               visitOrder: idx + 1,
               dayNumber: targetDayNumber
             });
@@ -849,15 +843,17 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     };
     onUpdate?.(updatedItin);
 
-    toast.showSuccess(direction < 0 ? 'Đã di chuyển hoạt động lên trên 🔼' : 'Đã di chuyển hoạt động xuống dưới 🔽');
-
-    // Đồng bộ lên backend nếu lịch trình có id số
+    // Đồng bộ lên backend nếu lịch trình có id số trên DB
+    const itineraryDbId = Number(itinerary?.id);
     try {
-      if (itinerary?.id && typeof itinerary.id === 'number' && reorderPayload.length > 0) {
-        await itineraryApi.reorderItineraryDetails(itinerary.id, reorderPayload);
+      if (itinerary?.id && Number.isFinite(itineraryDbId) && itineraryDbId > 0 && !String(itinerary.id).startsWith('itin-') && reorderPayload.length > 0) {
+        await itineraryApi.reorderItineraryDetails(itineraryDbId, reorderPayload);
       }
+      toast.showSuccess(direction < 0 ? 'Đã di chuyển hoạt động lên trên 🔼' : 'Đã di chuyển hoạt động xuống dưới 🔽');
     } catch (e) {
-      console.warn('Backend reorder detail warning:', e.message);
+      setCurrentDays(prevDays);
+      onUpdate?.(itinerary);
+      toast.showError(e?.response?.data?.message || e?.message || 'Không thể lưu thứ tự hoạt động mới!');
     }
   };
 
@@ -1933,22 +1929,27 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         )}
         onAddToTrip={async (payload) => {
           const targetItem = payload.item || addToTripItem;
-          await itineraryApi.addItineraryDetail(
-            payload.itinerary.id,
-            {
-              placeId: targetItem?.id || null,
-              locationName: targetItem?.name || 'Điểm dừng chân',
-              locationAddress: targetItem?.address || '',
-              dayNumber: payload.dayNumber || 1,
-              startTime: payload.startTime || '09:00:00',
-              category: payload.category || 'Tham quan',
-              estimatedCost: Number(payload.estimatedCost) || 0,
-              note: payload.note || ''
-            },
-            currentUser?.email
-          );
-          await fetchItineraries?.();
-          toast.showSuccess(`Đã thêm "${targetItem?.name || 'điểm dừng'}" vào Ngày ${payload.dayNumber} của "${payload.itinerary.title}"!`);
+          try {
+            await itineraryApi.addItineraryDetail(
+              payload.itinerary.id,
+              {
+                placeId: targetItem?.id || null,
+                locationName: targetItem?.name || 'Điểm dừng chân',
+                locationAddress: targetItem?.address || '',
+                dayNumber: payload.dayNumber || 1,
+                startTime: payload.startTime || '09:00:00',
+                category: payload.category || 'Tham quan',
+                estimatedCost: Number(payload.estimatedCost) || 0,
+                note: payload.note || ''
+              },
+              currentUser?.email
+            );
+            await fetchItineraries?.();
+            toast.showSuccess(`Đã thêm "${targetItem?.name || 'điểm dừng'}" vào Ngày ${payload.dayNumber} của "${payload.itinerary.title}"!`);
+          } catch (err) {
+            toast.showError(err?.response?.data?.message || err?.message || 'Không thể thêm điểm dừng vào lịch trình!');
+            throw err;
+          }
         }}
         onCreateNewTripWithItem={async (maybeItem) => {
           const itemToCreate = maybeItem && typeof maybeItem === 'object' && maybeItem.name ? maybeItem : addToTripItem;

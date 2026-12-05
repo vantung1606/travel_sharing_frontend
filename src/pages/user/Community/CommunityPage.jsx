@@ -57,6 +57,7 @@ export const CommunityPage = () => {
     itineraries,
     setItineraries,
     setIsAIGeneratorOpen,
+    fetchItineraries,
     fetchNotifications
   } = useApp();
   const toast = useToast();
@@ -1204,10 +1205,15 @@ export const CommunityPage = () => {
       setCloningPostId(post.id);
       const result = await postApi.cloneItinerary(post.id);
 
-      if (result && result.itinerary) {
-        setItineraries(prev => [result.itinerary, ...prev]);
+      const cloned = result?.itinerary || (result?.id ? result : null);
+      if (cloned) {
+        if (typeof fetchItineraries === 'function') {
+          await fetchItineraries();
+        } else {
+          setItineraries(prev => [cloned, ...prev]);
+        }
         toast.showSuccess(
-          `Đã sao chép thành công "${post.itineraryTitle || 'Lịch trình'}" vào kho Lịch trình của bạn! 🎉`
+          `Đã sao chép thành công "${post.itineraryTitle || cloned.title || 'Lịch trình'}" vào kho Lịch trình của bạn! 🎉`
         );
       } else {
         throw new Error('Máy chủ không phản hồi lịch trình nhân bản.');

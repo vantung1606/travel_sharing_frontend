@@ -384,11 +384,12 @@ export const AppProvider = ({ children }) => {
 
   const toggleSavePlace = (place) => {
     if (!place) return false;
-    const exists = savedPlaces.some(p => p.id === place.id || p.name === place.name);
+    const prevSaved = savedPlaces;
+    const exists = prevSaved.some(p => p.id === place.id || p.name === place.name);
     const isSavedNow = !exists;
     const next = exists
-      ? savedPlaces.filter(p => p.id !== place.id && p.name !== place.name)
-      : [place, ...savedPlaces];
+      ? prevSaved.filter(p => p.id !== place.id && p.name !== place.name)
+      : [place, ...prevSaved];
     setSavedPlaces(next);
     try {
       localStorage.setItem('wayfare_saved_places', JSON.stringify(next));
@@ -401,7 +402,14 @@ export const AppProvider = ({ children }) => {
     const placeId = Number(place.rawId);
     if (currentUser?.email && Number.isFinite(placeId) && placeId > 0) {
       const syncCall = isSavedNow ? savedPlaceApi.addSavedPlace : savedPlaceApi.removeSavedPlace;
-      syncCall(placeId).catch(() => {});
+      syncCall(placeId).catch(() => {
+        setSavedPlaces(prevSaved);
+        try {
+          localStorage.setItem('wayfare_saved_places', JSON.stringify(prevSaved));
+        } catch {
+          // Ignore storage quota
+        }
+      });
     }
     return isSavedNow;
   };
@@ -1055,13 +1063,9 @@ export const AppProvider = ({ children }) => {
   };
 
   const deleteItineraryFromBackend = async (id, email) => {
-    try {
-      const activeEmail = email || currentUser?.email || '';
-      if (activeEmail && (typeof id === 'number' || !String(id).startsWith('itin-'))) {
-        await itineraryApi.deleteItinerary(id, activeEmail);
-      }
-    } catch {
-      // Ignore network errors on itinerary delete
+    const activeEmail = email || currentUser?.email || '';
+    if (activeEmail && !String(id).startsWith('itin-')) {
+      await itineraryApi.deleteItinerary(id, activeEmail);
     }
     setItineraries(prev => prev.filter(item => String(item.id) !== String(id)));
   };
@@ -1091,18 +1095,36 @@ export const AppProvider = ({ children }) => {
   };
 
   const markNotificationAsRead = async (id) => {
+    const prevList = notifications;
     setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)));
-    await notificationApi.markAsRead(id, currentUser?.email);
+    try {
+      await notificationApi.markAsRead(id, currentUser?.email);
+    } catch (err) {
+      setNotifications(prevList);
+      throw err;
+    }
   };
 
   const markAllNotificationsAsRead = async () => {
+    const prevList = notifications;
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-    await notificationApi.markAllAsRead(currentUser?.email);
+    try {
+      await notificationApi.markAllAsRead(currentUser?.email);
+    } catch (err) {
+      setNotifications(prevList);
+      throw err;
+    }
   };
 
   const deleteNotification = async (id) => {
+    const prevList = notifications;
     setNotifications(prev => prev.filter(n => n.id !== id));
-    await notificationApi.deleteNotification(id, currentUser?.email);
+    try {
+      await notificationApi.deleteNotification(id, currentUser?.email);
+    } catch (err) {
+      setNotifications(prevList);
+      throw err;
+    }
   };
 
   const addTestNotification = async (payload) => {

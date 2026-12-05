@@ -306,16 +306,18 @@ export const PostDetailModal = ({
   const handleToggleLike = async () => {
     if (!requireAuth('thích bài viết')) return;
     if (!effectivePostId || likeLoading) return;
+    const wasLiked = isLiked;
+    const prevCount = likeCount;
     try {
       setLikeLoading(true);
-      const nextLiked = !isLiked;
+      const nextLiked = !wasLiked;
       setIsLiked(nextLiked);
-      setLikeCount(prev => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+      setLikeCount(nextLiked ? prevCount + 1 : Math.max(0, prevCount - 1));
 
       const res = await postApi.toggleLike(effectivePostId, currentUser?.email);
       const finalLiked = res?.isLiked !== undefined ? res.isLiked : nextLiked;
-      const finalCount = res?.likeCount !== undefined ? res.likeCount : (nextLiked ? likeCount + 1 : Math.max(0, likeCount - 1));
-      
+      const finalCount = res?.likeCount !== undefined ? res.likeCount : (nextLiked ? prevCount + 1 : Math.max(0, prevCount - 1));
+
       setIsLiked(finalLiked);
       setLikeCount(finalCount);
 
@@ -324,8 +326,8 @@ export const PostDetailModal = ({
       }
     } catch (err) {
       // Revert on error
-      setIsLiked(!isLiked);
-      setLikeCount(prev => (!isLiked ? prev + 1 : Math.max(0, prev - 1)));
+      setIsLiked(wasLiked);
+      setLikeCount(prevCount);
       toast.showError('Thao tác thích bài viết thất bại: ' + err.message);
     } finally {
       setLikeLoading(false);

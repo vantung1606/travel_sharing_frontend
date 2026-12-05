@@ -119,8 +119,16 @@ export const AddToTripModal = ({
     let timeSlotLabel = 'Buổi sáng (08:30)';
 
     if (selectedTimeSlot === 'custom') {
-      finalStartTime = `${customTime}:00`;
-      timeSlotLabel = `${customTime}`;
+      const m = String(customTime || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (m) {
+        const hh = String(Math.min(23, Math.max(0, parseInt(m[1], 10)))).padStart(2, '0');
+        const mm = String(Math.min(59, Math.max(0, parseInt(m[2], 10)))).padStart(2, '0');
+        finalStartTime = `${hh}:${mm}:00`;
+        timeSlotLabel = `${hh}:${mm}`;
+      } else {
+        finalStartTime = '09:00:00';
+        timeSlotLabel = '09:00';
+      }
     } else {
       const preset = TIME_SLOT_PRESETS.find((p) => p.id === selectedTimeSlot);
       if (preset) {
