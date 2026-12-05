@@ -1204,16 +1204,27 @@ export const AppProvider = ({ children }) => {
   // Badge thật cho sidebar admin: địa điểm chờ duyệt / đánh giá đã ẩn / báo cáo chờ xử lý.
   // Trước đây các badge này là số ảo (pendingCheckins không bao giờ được nạp từ backend).
   useEffect(() => {
-    if (!location.pathname.startsWith('/admin')) return undefined;
+    if (!location.pathname.startsWith('/admin') || !currentUser) return undefined;
+    const roles = Array.isArray(currentUser.roles) ? currentUser.roles : [currentUser.role].filter(Boolean);
+    const perms = Array.isArray(currentUser.permissions) ? currentUser.permissions : [];
+    const isAdmin = roles.includes('ROLE_ADMIN');
+    const canViewPlaces = isAdmin || perms.includes('PLACES_VIEW');
+    const canViewReviews = isAdmin || perms.includes('REVIEWS_VIEW');
+    const canViewReports = isAdmin || perms.includes('REPORTS_VIEW');
+    if (!canViewPlaces && !canViewReviews && !canViewReports) return undefined;
+
     let cancelled = false;
     const loadAdminBadges = async () => {
       try {
-        const [pendingList, reviewMetrics, reportMetrics] = await Promise.all([
-          placeApi.getPendingPlaces(),
-          adminReviewApi.getMetrics(),
-          adminReportApi.getMetrics()
+        const [pendingRes, reviewRes, reportRes] = await Promise.allSettled([
+          canViewPlaces ? placeApi.getPendingPlaces() : Promise.resolve(null),
+          canViewReviews ? adminReviewApi.getMetrics() : Promise.resolve(null),
+          canViewReports ? adminReportApi.getMetrics() : Promise.resolve(null)
         ]);
         if (cancelled) return undefined;
+        const pendingList = pendingRes.status === 'fulfilled' ? pendingRes.value : null;
+        const reviewMetrics = reviewRes.status === 'fulfilled' ? reviewRes.value : null;
+        const reportMetrics = reportRes.status === 'fulfilled' ? reportRes.value : null;
         setStats(prev => ({
           ...prev,
           pendingPlaces: Array.isArray(pendingList) ? pendingList.length : (prev.pendingPlaces || 0),
@@ -1228,7 +1239,7 @@ export const AppProvider = ({ children }) => {
     loadAdminBadges();
     const refreshTimer = setInterval(loadAdminBadges, 60000);
     return () => { cancelled = true; clearInterval(refreshTimer); };
-  }, [location.pathname]);
+  }, [location.pathname, currentUser]);
 
   const toggleUserStatus = (userId) => {
     setUsers(prev =>

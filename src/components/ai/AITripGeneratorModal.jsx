@@ -589,12 +589,13 @@ QUY TẮC BẮT BUỘC:
   ]
 }`;
 
-      // 4. GỌI GEMINI FLASH QUA BACKEND PROXY (CẤP ĐỦ 8192 TOKENS CHO LỊCH TRÌNH DÀI 7-14 NGÀY)
+      // 4. GỌI GEMINI FLASH QUA BACKEND PROXY (CẤP ĐỦ 16384 TOKENS & ÉP JSON)
       const aiResponse = await aiService.generateText({
         prompt,
         model: 'gemini-2.5-flash',
-        maxTokens: 8192,
-        temperature: 0.3
+        maxTokens: 16384,
+        temperature: 0.3,
+        responseMimeType: 'application/json'
       });
 
       clearInterval(progressTimer);
@@ -607,19 +608,54 @@ QUY TẮC BẮT BUỘC:
         logs: [...(prev.logs || []), { time: getTimeString(), message: `Google Gemini đã phản hồi thành công. Đang đóng gói dữ liệu...` }]
       }));
 
-      // Parse JSON an toàn
-      let parsedData = {};
-      try {
-        const cleaned = typeof aiResponse === 'string'
-          ? aiResponse.replace(/```json/gi, '').replace(/```/g, '').trim()
-          : '';
-        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          parsedData = JSON.parse(jsonMatch[0]);
+      // Parse JSON an toàn (tự động sửa trailing comma, ký tự điều khiển hoặc cắt cụt cuối chuỗi)
+      const parseAiJsonSafely = (rawText) => {
+        if (typeof rawText !== 'string' || !rawText.trim()) return {};
+        const stripped = rawText
+          .replace(/```json/gi, '')
+          .replace(/```/g, '')
+          .trim();
+        const startIdx = stripped.indexOf('{');
+        if (startIdx === -1) return {};
+        let candidate = stripped.slice(startIdx);
+        const endIdx = candidate.lastIndexOf('}');
+        if (endIdx !== -1) {
+          candidate = candidate.slice(0, endIdx + 1);
         }
-      } catch (e) {
-        console.warn('Could not parse JSON from Gemini:', e);
-      }
+
+        // 1. Thử parse trực tiếp
+        try {
+          return JSON.parse(candidate);
+        } catch {
+          // Tiếp tục thử sửa nhẹ
+        }
+
+        // 2. Xóa trailing commas & ký tự điều khiển không hợp lệ
+        const sanitized = candidate
+          .replace(/,\s*([}\]])/g, '$1')
+          .replace(/[\u0000-\u0019]+/g, ' ');
+        try {
+          return JSON.parse(sanitized);
+        } catch {
+          // 3. Nếu bị cắt cụt giữa chừng, cắt lùi về ngày hoàn chỉnh gần nhất trong mảng "days"
+          const dayMatches = [...sanitized.matchAll(/"dayNumber"\s*:/g)];
+          for (let i = dayMatches.length - 1; i >= 1; i--) {
+            const cutPoint = sanitized.lastIndexOf('}', dayMatches[i].index);
+            if (cutPoint > 0) {
+              const recovered = sanitized.slice(0, cutPoint + 1).replace(/,\s*$/, '') + ']}';
+              try {
+                const obj = JSON.parse(recovered);
+                if (Array.isArray(obj.days) && obj.days.length > 0) return obj;
+              } catch {
+                // Thử lùi thêm 1 ngày nữa
+              }
+            }
+          }
+          return {};
+        }
+      };
+
+      const parsedData = parseAiJsonSafely(aiResponse);
 
       // Nếu kết quả AI không có cấu trúc days hợp lệ, báo lỗi rõ ràng
       if (!parsedData.days || !Array.isArray(parsedData.days) || parsedData.days.length === 0) {
