@@ -1521,13 +1521,6 @@ export const CommunityPage = () => {
     return places.find(p => String(p.id) === String(attachedPlaceId));
   }, [attachedPlaceId, places]);
 
-  // Fetch available places for check-in picker
-  useEffect(() => {
-    placeApi.getPlaces({ status: 'ACTIVE' })
-      .then(data => setPlaces(Array.isArray(data) ? data : []))
-      .catch(err => console.warn('Could not load places for check-in picker:', err));
-  }, []);
-
   // Handle auto-open create modal if navigated with ?checkinPlaceId=...
   useEffect(() => {
     const checkinId = searchParams.get('checkinPlaceId');

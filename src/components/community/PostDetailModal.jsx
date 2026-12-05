@@ -1205,6 +1205,7 @@ export const PostDetailModal = ({
                     const isMyComment = Boolean(
                       (currentUser?.id && (Number(c.userId || c.authorId) === Number(currentUser.id))) ||
                       (currentUser?.email && c.userEmail && c.userEmail.toLowerCase() === currentUser.email.toLowerCase()) ||
+                      (Array.isArray(currentUser?.roles) && currentUser.roles.some(r => r === 'ADMIN' || r === 'ROLE_ADMIN')) ||
                       currentUser?.role === 'ADMIN' || currentUser?.role === 'ROLE_ADMIN'
                     );
 
@@ -1290,6 +1291,7 @@ export const PostDetailModal = ({
                               const isMyReply = Boolean(
                                 (currentUser?.id && (Number(reply.userId || reply.authorId) === Number(currentUser.id))) ||
                                 (currentUser?.email && reply.userEmail && reply.userEmail.toLowerCase() === currentUser.email.toLowerCase()) ||
+                                (Array.isArray(currentUser?.roles) && currentUser.roles.some(r => r === 'ADMIN' || r === 'ROLE_ADMIN')) ||
                                 currentUser?.role === 'ADMIN' || currentUser?.role === 'ROLE_ADMIN'
                               );
 

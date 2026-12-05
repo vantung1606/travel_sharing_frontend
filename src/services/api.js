@@ -869,7 +869,8 @@ export const adminUserApi = {
   },
 
   async createUser(payload) {
-    const response = await fetch(`${BASE_URL}/admin/users`, {
+    const roleParam = payload?.role ? `?role=${encodeURIComponent(payload.role)}` : '';
+    const response = await fetch(`${BASE_URL}/admin/users${roleParam}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

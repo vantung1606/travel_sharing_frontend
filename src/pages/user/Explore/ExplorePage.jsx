@@ -407,7 +407,7 @@ export const ExplorePage = () => {
 
   useEffect(() => {
     const layer = searchParams.get('layer');
-    if (['spots', 'destinations', 'saved'].includes(layer) && layer !== exploreLayer) {
+    if (['spots', 'destinations', 'saved', 'submitted'].includes(layer) && layer !== exploreLayer) {
       setExploreLayer(layer);
       setSelectedCategory('Tất cả');
     } else if (!layer && exploreLayer !== 'spots') {
@@ -692,13 +692,14 @@ export const ExplorePage = () => {
 
   const canDeleteSpot = useCallback((item) => {
     if (!item || !currentUser?.email) return false;
-    if (currentUser?.role === 'ROLE_ADMIN') return true;
+    const isAdmin = (Array.isArray(currentUser?.roles) && currentUser.roles.some(r => r === 'ROLE_ADMIN' || r === 'ADMIN')) || currentUser?.role === 'ROLE_ADMIN';
+    if (isAdmin) return true;
     if (exploreLayer === 'submitted') return true;
     if (item.ownerId != null && currentUser?.id != null) {
       return Number(item.ownerId) === Number(currentUser.id);
     }
     return false;
-  }, [currentUser?.email, currentUser?.id, currentUser?.role, exploreLayer]);
+  }, [currentUser?.email, currentUser?.id, currentUser?.role, currentUser?.roles, exploreLayer]);
 
   const handleConfirmDeletePlace = async () => {
     if (!deleteTargetPlace) return;
@@ -772,7 +773,7 @@ export const ExplorePage = () => {
           cleanTagline.includes(cleanQ) ||
           cleanCategory.includes(cleanQ) ||
           cleanAddress.includes(cleanQ) ||
-          item.name.toLowerCase().includes(rawQ);
+          (item.name || '').toLowerCase().includes(rawQ);
 
         // Region
         const matchesRegion =

@@ -208,6 +208,7 @@ export const AddPlaceModal = ({
     setIsUploading(true);
 
     // Instant local preview so user sees it right away
+    const prevUrl = newPlaceForm.coverImageUrl;
     const localUrl = URL.createObjectURL(file);
     setNewPlaceForm(prev => ({ ...prev, coverImageUrl: localUrl }));
 
@@ -218,8 +219,10 @@ export const AddPlaceModal = ({
       }
     } catch (err) {
       console.error('Lỗi tải ảnh lên máy chủ:', err);
+      setNewPlaceForm(prev => ({ ...prev, coverImageUrl: prevUrl && !prevUrl.startsWith('blob:') ? prevUrl : '' }));
       setUploadError('Không thể tải ảnh lên hệ thống: ' + (err.message || 'Lỗi kết nối'));
     } finally {
+      URL.revokeObjectURL(localUrl);
       setIsUploading(false);
     }
   };
