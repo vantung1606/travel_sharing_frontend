@@ -68,7 +68,54 @@ const VIETNAM_COORDINATES = {
   'mai châu': { lat: 20.6622, lng: 105.0847, zoom: 12 },
   'hòa bình': { lat: 20.8167, lng: 105.3333, zoom: 11 },
   'tam đảo': { lat: 21.4589, lng: 105.6483, zoom: 13 },
-  'vĩnh phúc': { lat: 21.3089, lng: 105.6044, zoom: 11 }
+  'vĩnh phúc': { lat: 21.3089, lng: 105.6044, zoom: 11 },
+  'đồng nai': { lat: 10.9574, lng: 106.8427, zoom: 11 },
+  'biên hòa': { lat: 10.9574, lng: 106.8427, zoom: 12 },
+  'long khánh': { lat: 10.9355, lng: 107.2430, zoom: 12 },
+  'cát tiên': { lat: 11.4239, lng: 107.4286, zoom: 12 },
+  'bình dương': { lat: 11.1730, lng: 106.6714, zoom: 11 },
+  'thủ dầu một': { lat: 10.9804, lng: 106.6519, zoom: 12 },
+  'tây ninh': { lat: 11.3352, lng: 106.1099, zoom: 11 },
+  'bình phước': { lat: 11.7512, lng: 106.7235, zoom: 11 },
+  'long an': { lat: 10.5330, lng: 106.4053, zoom: 11 },
+  'tiền giang': { lat: 10.3600, lng: 106.3600, zoom: 11 },
+  'mỹ tho': { lat: 10.3600, lng: 106.3600, zoom: 12 },
+  'bến tre': { lat: 10.2434, lng: 106.3756, zoom: 11 },
+  'vĩnh long': { lat: 10.2537, lng: 105.9722, zoom: 11 },
+  'đồng tháp': { lat: 10.4592, lng: 105.6329, zoom: 11 },
+  'an giang': { lat: 10.5216, lng: 105.1259, zoom: 11 },
+  'châu đốc': { lat: 10.7037, lng: 105.1180, zoom: 12 },
+  'cà mau': { lat: 9.1768, lng: 105.1524, zoom: 11 },
+  'bạc liêu': { lat: 9.2941, lng: 105.7278, zoom: 11 },
+  'sóc trăng': { lat: 9.6025, lng: 105.9739, zoom: 11 },
+  'trà vinh': { lat: 9.9347, lng: 106.3453, zoom: 11 },
+  'hậu giang': { lat: 9.7845, lng: 105.4701, zoom: 11 },
+  'ninh thuận': { lat: 11.5646, lng: 108.9886, zoom: 11 },
+  'phan rang': { lat: 11.5646, lng: 108.9886, zoom: 12 },
+  'gia lai': { lat: 13.9833, lng: 108.0000, zoom: 11 },
+  'pleiku': { lat: 13.9833, lng: 108.0000, zoom: 12 },
+  'kon tum': { lat: 14.3545, lng: 108.0076, zoom: 11 },
+  'măng đen': { lat: 14.6020, lng: 108.2886, zoom: 12 },
+  'đắk nông': { lat: 12.0033, lng: 107.6907, zoom: 11 },
+  'quảng trị': { lat: 16.8163, lng: 107.1003, zoom: 11 },
+  'quảng ngãi': { lat: 15.1205, lng: 108.7923, zoom: 11 },
+  'lý sơn': { lat: 15.3806, lng: 109.1156, zoom: 13 },
+  'phú thọ': { lat: 21.3227, lng: 105.4020, zoom: 11 },
+  'thái nguyên': { lat: 21.5942, lng: 105.8482, zoom: 11 },
+  'bắc giang': { lat: 21.2731, lng: 106.1946, zoom: 11 },
+  'bắc ninh': { lat: 21.1861, lng: 106.0763, zoom: 11 },
+  'hải dương': { lat: 20.9373, lng: 106.3146, zoom: 11 },
+  'hải phòng': { lat: 20.8449, lng: 106.6881, zoom: 12 },
+  'cát bà': { lat: 20.7272, lng: 107.0481, zoom: 12 },
+  'hưng yên': { lat: 20.6464, lng: 106.0511, zoom: 11 },
+  'nam định': { lat: 20.4388, lng: 106.1621, zoom: 11 },
+  'thái bình': { lat: 20.4463, lng: 106.3366, zoom: 11 },
+  'hà nam': { lat: 20.5453, lng: 105.9122, zoom: 11 },
+  'lạng sơn': { lat: 21.8537, lng: 106.7615, zoom: 11 },
+  'tuyên quang': { lat: 21.8236, lng: 105.2142, zoom: 11 },
+  'bắc kạn': { lat: 22.1470, lng: 105.8348, zoom: 11 },
+  'điện biên': { lat: 21.3860, lng: 103.0230, zoom: 11 },
+  'lai châu': { lat: 22.3964, lng: 103.4582, zoom: 11 }
 };
 
 // Từ điển tọa độ GPS thực tế có thật 100% của danh lam, di tích và điểm ẩm thực nổi tiếng tại Việt Nam
@@ -192,14 +239,47 @@ const getCleanPlaceName = (raw) => {
     .trim();
 };
 
-const getDestinationCoordinates = (destName) => {
-  if (!destName) return { lat: 16.0544, lng: 108.2022, zoom: 12 };
-  const clean = destName.toLowerCase().trim();
-  for (const [key, coords] of Object.entries(VIETNAM_COORDINATES)) {
-    if (clean.includes(key) || key.includes(clean)) {
-      return coords;
+const stripDiacritics = (str = '') =>
+  String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+
+const getDestinationCoordinates = (destName, activities = []) => {
+  if (destName) {
+    const clean = destName.toLowerCase().trim();
+    const cleanNoAccent = stripDiacritics(clean);
+    for (const [key, coords] of Object.entries(VIETNAM_COORDINATES)) {
+      const keyNoAccent = stripDiacritics(key);
+      if (
+        clean.includes(key) ||
+        key.includes(clean) ||
+        cleanNoAccent.includes(keyNoAccent) ||
+        (cleanNoAccent.length >= 4 && keyNoAccent.includes(cleanNoAccent))
+      ) {
+        return coords;
+      }
     }
   }
+
+  // Fallback thông minh: lấy tâm tọa độ hợp lệ từ các điểm dừng trong lịch trình (nếu có)
+  if (Array.isArray(activities) && activities.length > 0) {
+    const valid = activities
+      .map((a) => ({
+        lat: parseFloat(a?.lat ?? a?.latitude),
+        lng: parseFloat(a?.lng ?? a?.longitude),
+      }))
+      .filter((p) => !isNaN(p.lat) && !isNaN(p.lng) && p.lat >= 8.0 && p.lat <= 24.0 && p.lng >= 102.0 && p.lng <= 110.0);
+    if (valid.length > 0) {
+      const avgLat = valid.reduce((s, p) => s + p.lat, 0) / valid.length;
+      const avgLng = valid.reduce((s, p) => s + p.lng, 0) / valid.length;
+      return { lat: avgLat, lng: avgLng, zoom: 12 };
+    }
+  }
+
   return { lat: 16.0544, lng: 108.2022, zoom: 12 };
 };
 
@@ -678,7 +758,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   };
 
   const destinationName = formatDestination(itinerary?.destination || 'Điểm Đến');
-  const baseCoords = useMemo(() => getDestinationCoordinates(itinerary?.destination), [itinerary?.destination]);
+  const baseCoords = useMemo(
+    () => getDestinationCoordinates(itinerary?.destination, itinerary?.details || itinerary?.activities),
+    [itinerary?.destination, itinerary?.details, itinerary?.activities]
+  );
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/itineraries?id=${itinerary.id}`;
