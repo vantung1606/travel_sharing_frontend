@@ -1610,7 +1610,13 @@ export const CommunityPage = () => {
                     <h3 className="font-extrabold text-sm text-[#1E1A15] truncate">{currentUser?.name}</h3>
                     <p className="text-xs text-[#6B6154] truncate">{currentUser?.handle || '@wanderer'}</p>
                     {(() => {
-                      const tier = getUserTier(currentUser);
+                      const myActivePostsCount = posts.filter(p => p.author?.email === currentUser?.email && p.status === 'ACTIVE').length;
+                      const tier = getUserTier({
+                        ...currentUser,
+                        itinerariesCount: itineraries.length,
+                        postsCount: myActivePostsCount,
+                        followersCount: currentUser?.followersCount || 0
+                      });
                       return (
                         <div className={`inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-sm text-[10px] font-bold border ${tier.badgeBg}`}>
                           <span>{tier.icon}</span>
