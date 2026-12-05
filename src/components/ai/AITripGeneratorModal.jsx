@@ -676,7 +676,7 @@ QUY TẮC BẮT BUỘC:
       // Chờ 600ms để người dùng thấy con số 100%
       await new Promise(resolve => setTimeout(resolve, 600));
 
-      generateAITrip({ fullItinerary });
+      await generateAITrip({ fullItinerary });
 
       // Đóng thanh tiến trình
       setAiGeneratingStatus({

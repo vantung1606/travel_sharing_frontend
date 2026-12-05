@@ -427,23 +427,25 @@ export const ItineraryManagerPage = () => {
       days: finalDays
     };
 
-    setIsManualCreateOpen(false);
-    setSelectedItinerary(newTrip);
-    toast.showSuccess(`Đã tạo thành công chuyến đi mới: ${newTrip.title}! 🎉`);
-
-    setManualTitle('');
-    setManualDest('');
-    setManualNote('');
-    setManualDaysSchedule([]);
-
-    // Persist to MySQL backend database
-    if (createManualItinerary) {
-      const persisted = await createManualItinerary(newTrip);
-      if (persisted && persisted.id) {
-        setSelectedItinerary(persisted);
+    // Persist to MySQL backend database before confirming success
+    try {
+      let persisted = newTrip;
+      if (createManualItinerary) {
+        persisted = await createManualItinerary(newTrip);
+      } else {
+        setItineraries(prev => [newTrip, ...prev]);
       }
-    } else {
-      setItineraries(prev => [newTrip, ...prev]);
+
+      setIsManualCreateOpen(false);
+      setSelectedItinerary(persisted);
+      toast.showSuccess(`Đã tạo thành công chuyến đi mới: ${persisted.title || newTrip.title}! 🎉`);
+
+      setManualTitle('');
+      setManualDest('');
+      setManualNote('');
+      setManualDaysSchedule([]);
+    } catch (err) {
+      toast.showError(err?.response?.data?.message || err?.message || 'Không thể lưu lịch trình vào cơ sở dữ liệu. Vui lòng thử lại!');
     }
   };
 
@@ -813,37 +815,37 @@ export const ItineraryManagerPage = () => {
       {/* ─── 7. MODAL TẠO CHUYẾN ĐI THỦ CÔNG (LUXURY POPUP) ─────────────────────── */}
       {isManualCreateOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto animate-fade-in">
-          <div className="wf-modal-panel bg-[#FFFDF8] rounded-xl max-w-2xl w-full border border-[#1E1A15]/15 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+          <div className="wf-modal-panel bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             
             {/* Modal Header */}
-            <div className="px-6 py-5 border-b border-[#1E1A15]/10 flex items-center justify-between shrink-0 bg-[#F8F4EC]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-sm bg-clay-600 text-white flex items-center justify-center">
-                  <Plus className="w-5 h-5" />
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-clay-50 border border-clay-200 text-clay-600 flex items-center justify-center">
+                  <Plus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-[#1E1A15]">
-                    Tạo Chuyến Đi Mới
+                  <h3 className="font-semibold text-base text-slate-800">
+                    Tạo chuyến đi mới
                   </h3>
-                  <p className="text-xs text-[#7A6F60]">Tự do lên kế hoạch, điểm dừng chân và dự toán ngân sách</p>
+                  <p className="text-xs text-slate-500">Tự do lên kế hoạch, điểm dừng chân và dự toán ngân sách</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setIsManualCreateOpen(false)}
-                className="w-9 h-9 rounded-sm bg-[#E7DFD2] hover:bg-[#D9CFC0] text-[#5A5145] flex items-center justify-center cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Form Body */}
-            <form onSubmit={handleCreateManualTrip} className="p-6 overflow-y-auto flex-1 space-y-4 text-sm">
+            <form onSubmit={handleCreateManualTrip} className="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
               
               {/* Trip Title */}
               <div className="space-y-1.5">
-                <label className="font-bold text-[#3A332B] flex items-center gap-1">
+                <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
                   <span>Tên chuyến đi / Tiêu đề hành trình</span>
                   <span className="text-rose-500">*</span>
                 </label>
@@ -853,14 +855,14 @@ export const ItineraryManagerPage = () => {
                   value={manualTitle}
                   onChange={(e) => setManualTitle(e.target.value)}
                   placeholder="Ví dụ: Nghỉ dưỡng biển Mỹ Khê 3N2Đ, Phượt săn mây Đà Lạt..."
-                  className="w-full px-4 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#1E1A15] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600 focus:ring-2 focus:ring-clay-600/15 transition-all"
+                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/15 transition-all placeholder:text-slate-400"
                 />
               </div>
 
               {/* Destination */}
               <div className="space-y-1.5">
-                <label className="font-bold text-[#3A332B] flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-clay-600" />
+                <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-clay-600" />
                   <span>Điểm đến chính</span>
                   <span className="text-rose-500">*</span>
                 </label>
@@ -870,25 +872,25 @@ export const ItineraryManagerPage = () => {
                   value={manualDest}
                   onChange={(e) => setManualDest(e.target.value)}
                   placeholder="Ví dụ: Đà Nẵng, Hà Giang, Phú Quốc, Sa Pa..."
-                  className="w-full px-4 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#1E1A15] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600"
+                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/15 transition-all placeholder:text-slate-400"
                 />
               </div>
 
               {/* Dates & Auto-calculated Days */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-[#3A332B] flex items-center gap-1.5 text-sm">
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-clay-600" />
                     <span>Thời gian chuyến đi</span>
                   </label>
-                  <div className="px-3 py-1 rounded-sm bg-clay-50 border border-clay-200 text-clay-800 font-bold text-sm">
+                  <div className="px-2.5 py-0.5 rounded-full bg-clay-50 border border-clay-200 text-clay-700 font-semibold text-xs">
                     {manualDaysCount} Ngày {manualDaysCount > 1 ? `(${manualDaysCount}N${manualDaysCount - 1}Đ)` : '(Đi về trong ngày)'}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-[#7A6F60] block">Ngày khởi hành</span>
+                    <span className="text-xs font-medium text-slate-500 block">Ngày khởi hành</span>
                     <input
                       type="date"
                       required
@@ -899,12 +901,12 @@ export const ItineraryManagerPage = () => {
                           setManualEndDate(e.target.value);
                         }
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#2A241D] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600 text-sm"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-slate-800 outline-none focus:border-clay-500 text-sm"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-[#7A6F60] block">Ngày kết thúc</span>
+                    <span className="text-xs font-medium text-slate-500 block">Ngày kết thúc</span>
                     <input
                       type="date"
                       required
@@ -917,23 +919,23 @@ export const ItineraryManagerPage = () => {
                           setManualEndDate(e.target.value);
                         }
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#2A241D] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600 text-sm"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-slate-800 outline-none focus:border-clay-500 text-sm"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Group Type & Budget */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1.5">
-                  <label className="font-bold text-[#3A332B] flex items-center gap-1">
-                    <Users className="w-4 h-4 text-clay-600" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 text-clay-600" />
                     <span>Hình thức nhóm</span>
                   </label>
                   <select
                     value={manualGroup}
                     onChange={(e) => setManualGroup(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#1E1A15] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600 cursor-pointer"
+                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm outline-none focus:border-clay-500 cursor-pointer"
                   >
                     <option value="Cá nhân">Cá nhân (Solo)</option>
                     <option value="Cặp đôi">Cặp đôi</option>
@@ -942,15 +944,15 @@ export const ItineraryManagerPage = () => {
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-bold text-[#3A332B] flex items-center gap-1">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-clay-600" />
                     <span>Phong cách du lịch</span>
                   </label>
                   <select
                     value={manualTravelStyle}
                     onChange={(e) => setManualTravelStyle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#1E1A15] font-medium outline-none focus:bg-[#FFFDF8] focus:border-clay-600 cursor-pointer"
+                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm outline-none focus:border-clay-500 cursor-pointer"
                   >
                     <option value="Nghỉ dưỡng & Khám phá">Nghỉ dưỡng & Khám phá</option>
                     <option value="Phượt bụi & Khám phá mạo hiểm">Phượt bụi & Mạo hiểm</option>
@@ -961,9 +963,9 @@ export const ItineraryManagerPage = () => {
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-bold text-[#3A332B] flex items-center gap-1">
-                    <DollarSign className="w-4 h-4 text-clay-600" />
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                    <DollarSign className="w-3.5 h-3.5 text-clay-600" />
                     <span>Dự toán ngân sách (VNĐ)</span>
                   </label>
                   <input
@@ -971,7 +973,7 @@ export const ItineraryManagerPage = () => {
                     value={manualBudgetFormatted}
                     onChange={handleManualBudgetChange}
                     placeholder="Ví dụ: 5,000,000"
-                    className="w-full px-4 py-2.5 rounded-sm border border-[#1E1A15]/12 bg-[#F8F4EC] text-[#1E1A15] font-semibold outline-none focus:bg-[#FFFDF8] focus:border-clay-600"
+                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm outline-none focus:border-clay-500"
                   />
                 </div>
               </div>

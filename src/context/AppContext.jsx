@@ -951,28 +951,44 @@ export const AppProvider = ({ children }) => {
     fetchItineraries();
   }, [fetchItineraries]);
 
+  const normalizeBackendTime = (rawTime, fallback = '08:30:00') => {
+    const str = String(rawTime || '').trim();
+    const match = str.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+    if (!match) return fallback;
+    const hh = Math.min(23, Math.max(0, parseInt(match[1], 10)));
+    const mm = Math.min(59, Math.max(0, parseInt(match[2], 10)));
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+  };
+
   const saveItineraryToBackend = async (itineraryObj, email) => {
     const activeEmail = email || currentUser?.email || '';
     if (!activeEmail) {
       throw new Error('Vui lòng đăng nhập để lưu lịch trình chuyến đi!');
     }
+    const rawCover = itineraryObj.coverImage || itineraryObj.coverImageUrl || null;
+    const safeCover = (typeof rawCover === 'string' && !rawCover.startsWith('data:') && rawCover.length <= 500) ? rawCover : null;
+    const rawBudget = itineraryObj.totalBudget ?? (itineraryObj.budgetPerPerson ? itineraryObj.budgetPerPerson * 2 : null);
+    const safeBudget = rawBudget !== null && rawBudget !== undefined && Number.isFinite(Number(rawBudget)) && Number(rawBudget) >= 0
+      ? Number(rawBudget)
+      : null;
+
     const payload = {
-      title: itineraryObj.title || 'Chuyến đi mới',
-      destination: itineraryObj.destination || 'Việt Nam',
+      title: String(itineraryObj.title || 'Chuyến đi mới').trim().slice(0, 200),
+      destination: String(itineraryObj.destination || 'Việt Nam').trim().slice(0, 150),
       startDate: itineraryObj.startDate || (new Date().toISOString().split('T')[0]),
       endDate: itineraryObj.endDate || null,
-      budgetTotal: itineraryObj.totalBudget || (itineraryObj.budgetPerPerson ? itineraryObj.budgetPerPerson * 2 : null),
-      coverImageUrl: itineraryObj.coverImage || itineraryObj.coverImageUrl || null,
+      budgetTotal: safeBudget,
+      coverImageUrl: safeCover,
       isAiGenerated: Boolean(itineraryObj.isAiGenerated ?? true),
       isPublic: itineraryObj.isPublic !== false,
-      status: (itineraryObj.status || 'ACTIVE').toUpperCase(),
-      groupType: itineraryObj.groupType || 'Cá nhân',
-      travelStyle: itineraryObj.travelStyle || 'Nghỉ dưỡng & Khám phá',
+      status: String(itineraryObj.status || 'ACTIVE').toUpperCase().slice(0, 30),
+      groupType: String(itineraryObj.groupType || 'Cá nhân').slice(0, 50),
+      travelStyle: String(itineraryObj.travelStyle || 'Nghỉ dưỡng & Khám phá').slice(0, 100),
       details: (itineraryObj.days || []).flatMap(day => {
         const rawTitle = day.title?.trim() || '';
-        const dayTitle = rawTitle.startsWith(`Ngày ${day.dayNumber}`)
+        const dayTitle = (rawTitle.startsWith(`Ngày ${day.dayNumber}`)
           ? rawTitle
-          : (rawTitle ? `Ngày ${day.dayNumber}: ${rawTitle}` : `Ngày ${day.dayNumber}: Khám phá ${itineraryObj.destination || 'Điểm đến'}`);
+          : (rawTitle ? `Ngày ${day.dayNumber}: ${rawTitle}` : `Ngày ${day.dayNumber}: Khám phá ${itineraryObj.destination || 'Điểm đến'}`)).slice(0, 150);
 
         const validActivities = (day.activities || []).filter(act => act.title && act.title.trim());
 
@@ -981,13 +997,13 @@ export const AppProvider = ({ children }) => {
             dayNumber: day.dayNumber || 1,
             dayTitle: dayTitle,
             visitOrder: idx + 1,
-            startTime: act.time ? (act.time.length === 5 ? `${act.time}:00` : (act.time.includes(':') ? act.time.substring(0, 5) + ':00' : '08:30:00')) : '08:30:00',
-            locationName: act.title || act.location || 'Điểm dừng chân',
-            locationAddress: act.address || itineraryObj.destination || 'Việt Nam',
-            category: act.category || 'Khám phá',
-            estimatedCost: typeof act.cost === 'number' ? act.cost : (parseInt((act.cost || '').replace(/\D/g, '')) || 0),
+            startTime: normalizeBackendTime(act.time, '08:30:00'),
+            locationName: String(act.title || act.location || 'Điểm dừng chân').trim().slice(0, 150),
+            locationAddress: String(act.address || itineraryObj.destination || 'Việt Nam').trim().slice(0, 255),
+            category: String(act.category || 'Khám phá').trim().slice(0, 50),
+            estimatedCost: typeof act.cost === 'number' ? act.cost : (parseInt(String(act.cost || '').replace(/\D/g, ''), 10) || 0),
             aiTip: act.aiTip || '',
-            transitInfo: act.transit || '',
+            transitInfo: String(act.transit || '').trim().slice(0, 150),
             note: act.note || ''
           }));
         }
@@ -999,7 +1015,7 @@ export const AppProvider = ({ children }) => {
           visitOrder: 1,
           startTime: '08:00:00',
           locationName: dayTitle,
-          locationAddress: itineraryObj.destination || 'Việt Nam',
+          locationAddress: String(itineraryObj.destination || 'Việt Nam').trim().slice(0, 255),
           category: 'Kế hoạch ngày',
           estimatedCost: 0,
           aiTip: '',
@@ -1012,10 +1028,17 @@ export const AppProvider = ({ children }) => {
     const saved = await itineraryApi.createItinerary(payload, activeEmail);
     if (saved && saved.id) {
       const mapped = mapBackendItineraryToFrontend(saved);
-      setItineraries(prev => prev.map(item => item.id === itineraryObj.id ? mapped : item));
+      setItineraries(prev => {
+        const exists = prev.some(item => String(item.id) === String(itineraryObj.id) || String(item.id) === String(mapped.id));
+        if (exists) {
+          return prev.map(item => (String(item.id) === String(itineraryObj.id) || String(item.id) === String(mapped.id)) ? mapped : item);
+        }
+        return [mapped, ...prev];
+      });
+      setActiveViewingItinerary(prev => (prev && String(prev.id) === String(itineraryObj.id) ? mapped : prev));
       return mapped;
     }
-    return itineraryObj;
+    throw new Error('Không nhận được phản hồi lưu lịch trình từ cơ sở dữ liệu.');
   };
 
   // Thêm 1 điểm dừng chân vào lịch trình có sẵn (API thật: POST /itineraries/{id}/details)
@@ -1044,7 +1067,6 @@ export const AppProvider = ({ children }) => {
   };
 
   const createManualItinerary = async (tripData, email) => {
-    setItineraries(prev => [tripData, ...prev]);
     return await saveItineraryToBackend(tripData, email);
   };
 
@@ -1134,7 +1156,7 @@ export const AppProvider = ({ children }) => {
     setPosts([newPost, ...posts]);
   };
 
-  const generateAITrip = (tripParams) => {
+  const generateAITrip = async (tripParams) => {
     let newItinerary;
     if (tripParams.fullItinerary) {
       newItinerary = tripParams.fullItinerary;
@@ -1176,13 +1198,11 @@ export const AppProvider = ({ children }) => {
       };
     }
 
-    setItineraries(prev => [newItinerary, ...prev]);
+    const saved = await saveItineraryToBackend(newItinerary);
     setStats(prev => ({ ...prev, aiGenerationsToday: prev.aiGenerationsToday + 1 }));
-    setActiveViewingItinerary(newItinerary);
+    setActiveViewingItinerary(saved);
     setUserTab('itineraries');
-    // Asynchronously persist to MySQL backend database
-    saveItineraryToBackend(newItinerary);
-    return newItinerary;
+    return saved;
   };
 
   // Admin Actions
