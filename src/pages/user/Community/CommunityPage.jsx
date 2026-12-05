@@ -1611,8 +1611,10 @@ export const CommunityPage = () => {
                     <p className="text-xs text-[#6B6154] truncate">{currentUser?.handle || '@wanderer'}</p>
                     {(() => {
                       const myActivePostsCount = posts.filter(p => p.author?.email === currentUser?.email && p.status === 'ACTIVE').length;
+                      const myAuthorTier = posts.find(p => (p.author?.email === currentUser?.email || (currentUser?.id && String(p.author?.id) === String(currentUser.id))) && p.authorTier)?.authorTier;
                       const tier = getUserTier({
                         ...currentUser,
+                        tier: myAuthorTier || currentUser?.tier,
                         itinerariesCount: itineraries.length,
                         postsCount: myActivePostsCount,
                         followersCount: currentUser?.followersCount || 0
