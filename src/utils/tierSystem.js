@@ -88,6 +88,7 @@ export const calculateUserXP = (user) => {
     user.itinerariesCount ?? 
     user.itinsCount ?? 
     user.itineraryCount ?? 
+    user.tripsCount ??
     user._count?.itineraries ?? 
     0
   );
