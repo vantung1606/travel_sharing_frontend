@@ -98,7 +98,8 @@ export const AuthModal = () => {
   if (!isAuthModalOpen) return null;
 
   const handleSendOtp = async (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
+    if (isLoading) return;
     if (!forgotEmail.trim()) {
       toast.error('Vui lòng nhập địa chỉ email của bạn!');
       return;
