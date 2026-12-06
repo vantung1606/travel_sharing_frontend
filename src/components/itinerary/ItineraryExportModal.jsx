@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useToast } from '../common/Toast';
-import { X, Download, Printer, Calendar, FileText, Copy, Check, FileCode } from 'lucide-react';
+import { X, Download, Calendar, FileText, Copy, Check, FileCode } from 'lucide-react';
 
 export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) => {
   const toast = useToast();
@@ -244,176 +244,159 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-  const handlePrintPDF = () => {
+  const handleDownloadPDF = async () => {
     setIsExporting(true);
-    toast.info('Đang chuẩn bị bản in / PDF chuẩn A4 sắc nét...');
-
-    const printWindow = window.open('', '_blank', 'width=900,height=800');
-    if (!printWindow) {
-      toast.showError('Trình duyệt đã chặn cửa sổ pop-up. Vui lòng cho phép pop-up để in/lưu PDF.');
-      setIsExporting(false);
-      return;
-    }
+    toast.info('Đang tạo file PDF...');
 
     const safeTitle = escapeHtml(title);
     const safeDestination = escapeHtml(destination);
     const safeDuration = escapeHtml(duration);
+    const safeFileName = `Wayfare_${destination.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, '_').replace(/^_+|_+$/g, '') || 'LichTrinh'}.pdf`;
 
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html lang="vi">
-      <head>
-        <meta charset="UTF-8">
-        <title>Cẩm nang Hành trình - ${safeTitle} - Wayfare</title>
-        <style>
-          @page {
-            size: A4;
-            margin: 15mm 15mm 15mm 15mm;
-          }
-          * {
-            box-sizing: border-box;
-            font-family: "Arimo", sans-serif;
-          }
-          body {
-            color: #1e293b;
-            background: #fff;
-            margin: 0;
-            padding: 0;
-            font-size: 11pt;
-            line-height: 1.5;
-          }
-          .header-banner {
-            border-bottom: 3px solid #0284c7;
-            padding-bottom: 12px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-          }
-          .brand-logo {
-            font-size: 18pt;
-            font-weight: 900;
-            color: #0284c7;
-            letter-spacing: 0;
-          }
-          .brand-sub {
-            font-size: 9pt;
-            color: #64748b;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          }
-          .qr-box {
-            text-align: right;
-            font-size: 8pt;
-            color: #64748b;
-          }
-          .title-section {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 14px 18px;
-            margin-bottom: 20px;
-          }
-          .main-title {
-            font-size: 16pt;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0 0 6px 0;
-          }
-          .meta-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            font-size: 9.5pt;
-            color: #475569;
-          }
-          .meta-item strong {
-            color: #0f172a;
-          }
-          .day-card {
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            margin-bottom: 18px;
-            page-break-inside: avoid;
-            overflow: hidden;
-          }
-          .day-header {
-            background: #e0f2fe;
-            color: #0369a1;
-            font-weight: 800;
-            font-size: 11pt;
-            padding: 8px 14px;
-            border-bottom: 1px solid #bae6fd;
-          }
-          .activity-row {
-            padding: 10px 14px;
-            border-bottom: 1px dashed #e2e8f0;
-          }
-          .activity-row:last-child {
-            border-bottom: none;
-          }
-          .act-title {
-            font-size: 10.5pt;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 2px;
-          }
-          .act-meta {
-            font-size: 9pt;
-            color: #64748b;
-            margin-bottom: 4px;
-          }
-          .act-note {
-            font-size: 9pt;
-            color: #334155;
-            margin-bottom: 4px;
-          }
-          .act-tip {
-            background: #fffbeb;
-            border-left: 3px solid #f59e0b;
-            padding: 4px 8px;
-            font-size: 8.5pt;
-            color: #92400e;
-            border-radius: 4px;
-            margin-top: 4px;
-          }
-          .info-grid {
-            display: flex;
-            gap: 16px;
-            margin-top: 20px;
-            page-break-inside: avoid;
-          }
-          .info-col {
-            flex: 1;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 12px 14px;
-            font-size: 9pt;
-          }
-          .info-col h4 {
-            margin: 0 0 6px 0;
-            color: #0f172a;
-            font-size: 10pt;
-            border-bottom: 1px solid #cbd5e1;
-            padding-bottom: 4px;
-          }
-          .footer-note {
-            margin-top: 24px;
-            text-align: center;
-            font-size: 8pt;
-            color: #94a3b8;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 10px;
-          }
-          @media print {
-            .no-print { display: none !important; }
-            body { padding: 0; }
-          }
-        </style>
-      </head>
-      <body>
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    container.style.top = '0';
+    container.style.width = '794px';
+    container.style.backgroundColor = '#ffffff';
+    container.style.zIndex = '-1';
+
+    container.innerHTML = `
+      <style>
+        .wayfare-pdf-root, .wayfare-pdf-root * {
+          box-sizing: border-box;
+          font-family: "Be Vietnam Pro", "Arimo", "Segoe UI", Arial, sans-serif;
+        }
+        .wayfare-pdf-root {
+          color: #1e293b;
+          background: #ffffff;
+          padding: 8px 12px;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .wayfare-pdf-root .header-banner {
+          border-bottom: 3px solid #0284c7;
+          padding-bottom: 12px;
+          margin-bottom: 18px;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+        .wayfare-pdf-root .brand-logo {
+          font-size: 22px;
+          font-weight: 900;
+          color: #0284c7;
+        }
+        .wayfare-pdf-root .brand-sub {
+          font-size: 11px;
+          color: #64748b;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+        }
+        .wayfare-pdf-root .qr-box {
+          text-align: right;
+          font-size: 11px;
+          color: #64748b;
+        }
+        .wayfare-pdf-root .title-section {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 14px 18px;
+          margin-bottom: 18px;
+        }
+        .wayfare-pdf-root .main-title {
+          font-size: 20px;
+          font-weight: 800;
+          color: #0f172a;
+          margin: 0 0 6px 0;
+        }
+        .wayfare-pdf-root .meta-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px;
+          font-size: 12px;
+          color: #475569;
+        }
+        .wayfare-pdf-root .meta-item strong { color: #0f172a; }
+        .wayfare-pdf-root .day-card {
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          margin-bottom: 16px;
+          page-break-inside: avoid;
+          overflow: hidden;
+        }
+        .wayfare-pdf-root .day-header {
+          background: #e0f2fe;
+          color: #0369a1;
+          font-weight: 800;
+          font-size: 14px;
+          padding: 8px 14px;
+          border-bottom: 1px solid #bae6fd;
+        }
+        .wayfare-pdf-root .activity-row {
+          padding: 10px 14px;
+          border-bottom: 1px dashed #e2e8f0;
+          page-break-inside: avoid;
+        }
+        .wayfare-pdf-root .activity-row:last-child { border-bottom: none; }
+        .wayfare-pdf-root .act-title {
+          font-size: 13px;
+          font-weight: 700;
+          color: #0f172a;
+          margin-bottom: 2px;
+        }
+        .wayfare-pdf-root .act-meta {
+          font-size: 11.5px;
+          color: #64748b;
+          margin-bottom: 4px;
+        }
+        .wayfare-pdf-root .act-note {
+          font-size: 11.5px;
+          color: #334155;
+          margin-bottom: 4px;
+        }
+        .wayfare-pdf-root .act-tip {
+          background: #fffbeb;
+          border-left: 3px solid #f59e0b;
+          padding: 4px 8px;
+          font-size: 11px;
+          color: #92400e;
+          border-radius: 4px;
+          margin-top: 4px;
+        }
+        .wayfare-pdf-root .info-grid {
+          display: flex;
+          gap: 14px;
+          margin-top: 18px;
+          page-break-inside: avoid;
+        }
+        .wayfare-pdf-root .info-col {
+          flex: 1;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 12px 14px;
+          font-size: 11.5px;
+        }
+        .wayfare-pdf-root .info-col h4 {
+          margin: 0 0 6px 0;
+          color: #0f172a;
+          font-size: 12.5px;
+          border-bottom: 1px solid #cbd5e1;
+          padding-bottom: 4px;
+        }
+        .wayfare-pdf-root .footer-note {
+          margin-top: 20px;
+          text-align: center;
+          font-size: 10.5px;
+          color: #94a3b8;
+          border-top: 1px solid #e2e8f0;
+          padding-top: 10px;
+        }
+      </style>
+      <div class="wayfare-pdf-root">
         <div class="header-banner">
           <div>
             <div class="brand-logo">Wayfare</div>
@@ -435,7 +418,6 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
           </div>
         </div>
 
-        <!-- DAYS ITINERARY -->
         ${days.map((d, dIdx) => `
           <div class="day-card">
             <div class="day-header">${escapeHtml(d.title || `Ngày ${dIdx + 1}: Lộ trình khám phá`)}</div>
@@ -443,7 +425,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
               <div class="activity-row">
                 <div class="act-title">${escapeHtml(act.time || '08:30')} • ${escapeHtml(act.title)}</div>
                 <div class="act-meta">
-                  📍 <strong>${escapeHtml(act.location || '')}</strong>: ${escapeHtml(act.address || 'Khu vực trung tâm')} 
+                  📍 <strong>${escapeHtml(act.location || '')}</strong>: ${escapeHtml(act.address || 'Khu vực trung tâm')}
                   ${includeBudget && act.cost ? `| 💵 ${escapeHtml(act.cost)}` : ''}
                 </div>
                 ${act.note ? `<div class="act-note">${escapeHtml(act.note)}</div>` : ''}
@@ -453,7 +435,6 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
           </div>
         `).join('')}
 
-        <!-- OPTIONAL SECTIONS -->
         <div class="info-grid">
           ${includeChecklist ? `
             <div class="info-col">
@@ -462,7 +443,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
               <div>☑ Sạc dự phòng & máy ảnh/điện thoại</div>
               <div>☑ Thuốc y tế cơ bản, hạ sốt, băng gạc</div>
               <div>☑ Quần áo thoáng mát & chống nắng</div>
-              <div>☑ Bản đồ offline hoặc cẩm nang này</div>
+              <div>☑ Bản đồ offline hoặc cẩm nang PDF này</div>
             </div>
           ` : ''}
 
@@ -478,24 +459,36 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
         </div>
 
         <div class="footer-note">
-          Tài liệu cẩm nang được biên soạn tự động bởi nền tảng Wayfare. Bạn có thể in cẩm nang này hoặc lưu dưới dạng PDF trên điện thoại để sử dụng ngoại tuyến (Offline) trong suốt chuyến đi.
+          Tài liệu cẩm nang được xuất tự động bởi nền tảng Wayfare để lưu trữ và sử dụng ngoại tuyến (Offline) trong suốt chuyến đi.
         </div>
-
-        <script>
-          window.onload = function() {
-            setTimeout(function() {
-              window.print();
-            }, 300);
-          };
-        </script>
-      </body>
-      </html>
+      </div>
     `;
 
-    printWindow.document.open();
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-    setIsExporting(false);
+    document.body.appendChild(container);
+    try {
+      const html2pdf = (await import('html2pdf.js')).default;
+      const rootEl = container.querySelector('.wayfare-pdf-root');
+      await html2pdf()
+        .set({
+          margin: [10, 10, 10, 10],
+          filename: safeFileName,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        })
+        .from(rootEl)
+        .save();
+      toast.showSuccess('Đã xuất và tải xuống file PDF thành công!');
+    } catch (err) {
+      console.error('PDF export error:', err);
+      toast.showError('Không thể tạo file PDF. Vui lòng thử lại.');
+    } finally {
+      if (container.parentNode) {
+        container.parentNode.removeChild(container);
+      }
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -545,7 +538,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
-                { id: 'pdf', label: 'Cẩm nang PDF (In A4)', icon: Printer, badge: 'Phổ biến nhất' },
+                { id: 'pdf', label: 'Cẩm nang PDF (.pdf)', icon: Download, badge: 'Phổ biến nhất' },
                 { id: 'calendar', label: 'Lịch ĐT (.ics)', icon: Calendar, badge: 'Apple / Google' },
                 { id: 'text', label: 'Bản Tóm tắt Zalo', icon: FileText, badge: 'Gửi nhóm' },
                 { id: 'json', label: 'Dữ liệu JSON', icon: FileCode, badge: 'Sao lưu' }
@@ -635,14 +628,14 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
             <div className="p-4.5 rounded-2xl border border-sky-100 bg-sky-50/40 space-y-3">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
-                  <Printer className="w-5 h-5" />
+                  <Download className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-slate-900">
-                    Cẩm nang Hành trình PDF / Bản in chuẩn A4
+                    Cẩm nang Hành trình PDF (.pdf)
                   </h4>
                   <p className="text-sm text-slate-600 mt-0.5">
-                    Xuất cẩm nang có đầy đủ logo Wayfare, chi tiết lộ trình từng ngày, địa chỉ chính xác, mẹo hay và mã QR. Phù hợp để in ra giấy hoặc lưu thành file PDF mang theo khi không có sóng mạng.
+                    Xuất trực tiếp file PDF chuẩn A4 có đầy đủ logo Wayfare, chi tiết lộ trình từng ngày, địa chỉ chính xác và mẹo hay để lưu trên máy tính hoặc điện thoại khi không có sóng mạng.
                   </p>
                 </div>
               </div>
@@ -650,12 +643,12 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
               <div className="pt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={handlePrintPDF}
+                  onClick={handleDownloadPDF}
                   disabled={isExporting}
-                  className="ocean-gradient text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-500/20 hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  className="ocean-gradient text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-500/20 hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
                 >
-                  <Printer className="w-4 h-4" />
-                  <span>Mở Cửa Sổ In / Lưu PDF (A4)</span>
+                  <Download className="w-4 h-4" />
+                  <span>{isExporting ? 'Đang tạo file PDF...' : 'Tải xuống file PDF (.pdf)'}</span>
                 </button>
               </div>
             </div>
