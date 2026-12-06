@@ -968,6 +968,20 @@ export const AppProvider = ({ children }) => {
     return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
   };
 
+  const parseSafeCost = (rawVal, fallback = 0) => {
+    const MAX_COST = 9999999999;
+    if (typeof rawVal === 'number') {
+      return Number.isFinite(rawVal) ? Math.min(MAX_COST, Math.max(0, Math.round(rawVal))) : fallback;
+    }
+    const str = String(rawVal || '').trim();
+    if (!str) return fallback;
+    const firstToken = str.match(/\d[\d.,]*/)?.[0];
+    if (!firstToken) return fallback;
+    const digitsOnly = firstToken.replace(/[.,]/g, '');
+    const parsed = parseInt(digitsOnly, 10);
+    return Number.isFinite(parsed) ? Math.min(MAX_COST, Math.max(0, parsed)) : fallback;
+  };
+
   const saveItineraryToBackend = async (itineraryObj, email) => {
     const activeEmail = email || currentUser?.email || '';
     if (!activeEmail) {
@@ -1009,7 +1023,7 @@ export const AppProvider = ({ children }) => {
             locationName: String(act.title || act.location || 'Điểm dừng chân').trim().slice(0, 150),
             locationAddress: String(act.address || itineraryObj.destination || 'Việt Nam').trim().slice(0, 255),
             category: String(act.category || 'Khám phá').trim().slice(0, 50),
-            estimatedCost: typeof act.cost === 'number' ? act.cost : (parseInt(String(act.cost || '').replace(/\D/g, ''), 10) || 0),
+            estimatedCost: parseSafeCost(act.cost, 0),
             aiTip: act.aiTip || '',
             transitInfo: String(act.transit || '').trim().slice(0, 150),
             note: act.note || ''
