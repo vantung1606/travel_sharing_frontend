@@ -570,8 +570,8 @@ export const ExplorePage = () => {
       await addPlaceToItinerary(itin.id, detail, currentUser.email);
       toast.success(
         <div>
-          <p className="font-bold">Đã thêm vào lịch trình thành công! 🚀</p>
-          <p className="text-sm text-slate-100 mt-0.5">
+          <p className="font-bold text-ink-900">Đã thêm vào lịch trình thành công! 🚀</p>
+          <p className="text-xs text-ink-600 mt-0.5 leading-snug">
             "{targetItem.name}" • Ngày {dayNumber} ({timeSlotLabel}) của chuyến đi "{itin.title}"
           </p>
         </div>
