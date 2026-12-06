@@ -212,11 +212,11 @@ export const Navbar = () => {
                   {/* Floating Tooltip on Hover (ẩn khi dropdown mở) */}
                   {!isProfileDropdownOpen && (
                     <div className="absolute right-0 top-full pt-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200 z-40 hidden sm:block">
-                      <div className="bg-slate-900/95 text-white backdrop-blur-md px-3 py-1.5 rounded-xl shadow-xl border border-slate-700/60 flex flex-col items-end whitespace-nowrap">
-                        <span className="text-xs font-bold text-slate-100">{currentUser.name}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">Bấm để mở menu tài khoản</span>
+                      <div className="relative bg-white/95 text-slate-800 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg border border-slate-200/90 flex flex-col items-end whitespace-nowrap">
+                        <span className="text-xs font-bold text-slate-900">{currentUser.name}</span>
+                        <span className="text-[10px] text-slate-500 font-normal">Bấm để mở menu tài khoản</span>
                         {/* Tooltip pointer triangle */}
-                        <div className="w-2 h-2 bg-slate-900/95 rotate-45 absolute -top-1 right-3.5 border-t border-l border-slate-700/60"></div>
+                        <div className="w-2 h-2 bg-white rotate-45 absolute -top-1 right-3.5 border-t border-l border-slate-200/90"></div>
                       </div>
                     </div>
                   )}
