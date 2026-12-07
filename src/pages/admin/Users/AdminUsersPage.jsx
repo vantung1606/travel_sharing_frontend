@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { adminUserApi } from '../../../services/api';
 import {
   Users,
@@ -56,6 +57,7 @@ export const AdminUsersPage = () => {
   const { currentUser } = useApp();
   const { can } = usePermission();
   const toast = useToast();
+  const confirm = useConfirm();
 
   // State
   const [usersList, setUsersList] = useState([]);
@@ -430,7 +432,13 @@ export const AdminUsersPage = () => {
       toast.warning('Không thể tự khóa tài khoản của chính mình!');
       return;
     }
-    if (!window.confirm(`Bạn có chắc muốn đổi trạng thái khóa/mở cho ${safeIds.length} tài khoản đã chọn?`)) {
+    const ok = await confirm({
+      title: 'Cập nhật trạng thái tài khoản',
+      message: `Bạn có chắc muốn đổi trạng thái khóa/mở cho ${safeIds.length} tài khoản đã chọn?`,
+      confirmText: 'Xác nhận',
+      variant: 'warning'
+    });
+    if (!ok) {
       return;
     }
     try {

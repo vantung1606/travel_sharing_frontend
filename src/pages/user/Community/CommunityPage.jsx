@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { postApi, uploadApi, userApi, itineraryApi, placeApi } from '../../../services/api';
 import { useCommunityRealtime } from '../../../hooks/useCommunityRealtime';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
@@ -61,6 +62,7 @@ export const CommunityPage = () => {
     fetchNotifications
   } = useApp();
   const toast = useToast();
+  const confirm = useConfirm();
 
   // Guard helper for guest actions (require login)
   const requireAuth = (actionName = 'thực hiện thao tác này') => {
@@ -1197,7 +1199,13 @@ export const CommunityPage = () => {
       return;
     }
 
-    if (!window.confirm(`Bạn có chắc chắn muốn sao chép lịch trình "${post.itineraryTitle || 'Lịch trình'}" vào kho chuyến đi của bạn không?`)) {
+    const ok = await confirm({
+      title: 'Sao chép lịch trình',
+      message: `Bạn có chắc chắn muốn sao chép lịch trình "${post.itineraryTitle || 'Lịch trình'}" vào kho chuyến đi của bạn không?`,
+      confirmText: 'Sao chép ngay',
+      variant: 'primary'
+    });
+    if (!ok) {
       return;
     }
 
@@ -1375,7 +1383,13 @@ export const CommunityPage = () => {
 
   // Delete Post
   const handleDeletePost = async (post) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa bài viết "${post.title}" không? Hành động này không thể hoàn tác.`)) {
+    const ok = await confirm({
+      title: 'Xóa bài viết',
+      message: `Bạn có chắc chắn muốn xóa bài viết "${post.title}" không? Hành động này không thể hoàn tác.`,
+      confirmText: 'Xóa bài viết',
+      variant: 'danger'
+    });
+    if (!ok) {
       return;
     }
     try {

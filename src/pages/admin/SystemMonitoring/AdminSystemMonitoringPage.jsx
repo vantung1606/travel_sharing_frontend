@@ -28,9 +28,11 @@ import {
 } from 'lucide-react';
 import { adminSystemApi } from '../../../services/api';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 
 export const AdminSystemMonitoringPage = () => {
   const toast = useToast();
+  const confirm = useConfirm();
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -81,7 +83,13 @@ export const AdminSystemMonitoringPage = () => {
 
   // Trigger GC
   const handleTriggerGc = async () => {
-    if (!window.confirm('Bạn có chắc muốn gửi yêu cầu JVM thu dọn rác bộ nhớ (Garbage Collection)? Thao tác này sẽ giải phóng RAM không sử dụng.')) {
+    const ok = await confirm({
+      title: 'Thu dọn bộ nhớ JVM (GC)',
+      message: 'Bạn có chắc muốn gửi yêu cầu JVM thu dọn rác bộ nhớ (Garbage Collection)? Thao tác này sẽ giải phóng RAM không sử dụng.',
+      confirmText: 'Thực hiện GC',
+      variant: 'warning'
+    });
+    if (!ok) {
       return;
     }
     setGcLoading(true);

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, MapPin, Users, UserPlus, UserCheck, Compass, Route, Heart, MessageCircle, Eye, Copy, DollarSign, Sparkles, Loader2, Lock, Globe, ArrowRight, Award, Flag } from 'lucide-react';
 import { userApi, itineraryApi } from '../../services/api';
 import { useToast } from '../common/Toast';
+import { useConfirm } from '../common/ConfirmModal';
 import { useApp } from '../../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { PostDetailModal } from './PostDetailModal';
@@ -29,6 +30,7 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   const toast = useToast();
+  const confirm = useConfirm();
   const { currentUser, setItineraries, isLoggedIn, setIsAuthModalOpen, setAuthMode } = useApp();
 
   // Keep activeUserId updated if parent prop changes
@@ -140,7 +142,13 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
       return;
     }
 
-    if (!window.confirm(`Bạn có chắc chắn muốn sao chép lịch trình "${itin.title}" vào kho của bạn không?`)) {
+    const ok = await confirm({
+      title: 'Sao chép lịch trình',
+      message: `Bạn có chắc chắn muốn sao chép lịch trình "${itin.title}" vào kho của bạn không?`,
+      confirmText: 'Sao chép ngay',
+      variant: 'primary'
+    });
+    if (!ok) {
       return;
     }
 

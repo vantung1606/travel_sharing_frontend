@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { itineraryApi, uploadApi } from '../../../services/api';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
@@ -35,6 +36,7 @@ export const ItineraryManagerPage = () => {
     toggleItineraryVisibility
   } = useApp();
   const toast = useToast();
+  const confirm = useConfirm();
 
   // Guard helper for unauthenticated guest actions
   const requireAuth = (actionName = 'thực hiện thao tác này') => {
@@ -359,7 +361,13 @@ export const ItineraryManagerPage = () => {
   const handleDeleteItinerary = async (itinId, itinTitle, e) => {
     e.stopPropagation();
     if (!requireAuth('xóa lịch trình')) return;
-    if (window.confirm(`Bạn có chắc chắn muốn xóa lịch trình "${itinTitle}" không?`)) {
+    const ok = await confirm({
+      title: 'Xóa lịch trình',
+      message: `Bạn có chắc chắn muốn xóa lịch trình "${itinTitle}" không?`,
+      confirmText: 'Xóa lịch trình',
+      variant: 'danger'
+    });
+    if (ok) {
       if (deleteItineraryFromBackend) {
         await deleteItineraryFromBackend(itinId);
       } else {

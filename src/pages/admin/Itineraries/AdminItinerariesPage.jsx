@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { useApp } from '../../../context/AppContext';
 import { usePermission } from '../../../context/PermissionContext';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
@@ -15,6 +16,7 @@ import {
 
 export const AdminItinerariesPage = () => {
   const toast = useToast();
+  const confirm = useConfirm();
   const { currentUser } = useApp();
   const { can, isSuperAdmin } = usePermission();
   const canUpdateVisibility = can('ITINERARIES_UPDATE');
@@ -335,7 +337,13 @@ export const AdminItinerariesPage = () => {
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
     if (!canDeleteItineraries) return;
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn ${selectedIds.length} lịch trình đã chọn khỏi hệ thống CSDL?`)) return;
+    const ok = await confirm({
+      title: 'Xóa hàng loạt lịch trình',
+      message: `Bạn có chắc chắn muốn xóa vĩnh viễn ${selectedIds.length} lịch trình đã chọn khỏi hệ thống CSDL?`,
+      confirmText: 'Xóa vĩnh viễn',
+      variant: 'danger'
+    });
+    if (!ok) return;
 
     setIsSubmitting(true);
     try {

@@ -8,6 +8,7 @@ import { UserProfileModal } from '../../../components/community/UserProfileModal
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { TravelPassportCardModal } from '../../../components/profile/TravelPassportCardModal';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { User, MapPin, Heart, Award, Sparkles, Share2, Bookmark, MessageCircle, Route, Edit, Camera, Star, PlusCircle, Zap, Globe, X, Users, UserCheck, Loader2, Copy, Eye, ArrowRight, Lock, Compass, Phone, CheckCircle2, ChevronLeft, ChevronRight, Crown, Trash2, Settings } from 'lucide-react';
 import { TierPromotionModal } from '../../../components/common/TierPromotionModal';
 import { TravelFootprintSection } from '../../../components/profile/TravelFootprintSection';
@@ -21,6 +22,7 @@ export const ProfilePage = () => {
   const { userId: routeUserId } = useParams();
   const { currentUser, updateCurrentUser, itineraries, posts, destinations, savedPlaces = [], toggleSavePlace = () => {}, setIsAIGeneratorOpen, setUserTab, setItineraries, isLoggedIn, setIsAuthModalOpen, setAuthMode } = useApp();
   const toast = useToast();
+  const confirm = useConfirm();
 
   const [activeTab, setActiveTab] = useState('itineraries'); // 'itineraries' | 'posts' | 'ai-dna' | 'saved' | 'badges'
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -158,7 +160,13 @@ export const ProfilePage = () => {
   }, [myUserId, currentUser?.email]);
 
   const handleDeleteItinerary = async (itin) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa chuyến đi "${itin.title}" khỏi kho cá nhân của bạn không?`)) {
+    const ok = await confirm({
+      title: 'Xóa chuyến đi',
+      message: `Bạn có chắc chắn muốn xóa chuyến đi "${itin.title}" khỏi kho cá nhân của bạn không?`,
+      confirmText: 'Xóa chuyến đi',
+      variant: 'danger'
+    });
+    if (!ok) {
       return;
     }
     try {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { adminReportApi, auditLogApi, reportApi } from '../../../services/api';
 import { formatVietnam24h, formatVietnamRelativeTime } from '../../../utils/dateUtils';
 import { 
@@ -28,6 +29,7 @@ const getSafeImageUrl = (url) => {
 
 export const AdminReportsPage = () => {
   const toast = useToast();
+  const confirm = useConfirm();
   const { currentUser } = useApp();
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || 'pending';
@@ -85,8 +87,14 @@ export const AdminReportsPage = () => {
   };
 
   const handleResolveSystemReport = async (id, action, notes = '', confirmMsg = '') => {
-    if (confirmMsg && !window.confirm(confirmMsg)) {
-      return;
+    if (confirmMsg) {
+      const ok = await confirm({
+        title: 'Xác nhận xử lý báo cáo',
+        message: confirmMsg,
+        confirmText: 'Xác nhận xử lý',
+        variant: 'warning'
+      });
+      if (!ok) return;
     }
     try {
       setResolvingReportId(id);

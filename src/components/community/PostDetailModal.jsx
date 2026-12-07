@@ -4,6 +4,7 @@ import { X, Heart, MessageCircle, Share2, Bookmark, MapPin, Sparkles, Route, Eye
 import { useNavigate } from 'react-router-dom';
 import { postApi, userApi } from '../../services/api';
 import { useToast } from '../common/Toast';
+import { useConfirm } from '../common/ConfirmModal';
 import { useApp } from '../../context/AppContext';
 import { ShareModal } from './ShareModal';
 import { ReportPostModal } from './ReportPostModal';
@@ -49,6 +50,7 @@ export const PostDetailModal = ({
   const postMenuRef = useRef(null);
 
   const toast = useToast();
+  const confirm = useConfirm();
   const { currentUser, isLoggedIn, setIsAuthModalOpen, setAuthMode } = useApp();
 
   // Require auth guard helper for guests
@@ -423,7 +425,13 @@ export const PostDetailModal = ({
 
   // Delete Comment / Reply
   const handleDeleteComment = async (commentId, isReply = false, parentId = null) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+    const ok = await confirm({
+      title: 'Xóa bình luận',
+      message: 'Bạn có chắc chắn muốn xóa bình luận này?',
+      confirmText: 'Xóa bình luận',
+      variant: 'danger'
+    });
+    if (!ok) return;
     try {
       await postApi.deleteComment(effectivePostId, commentId, currentUser?.email);
       if (isReply && parentId) {

@@ -5,6 +5,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { PermissionProvider } from './context/PermissionContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, useToast } from './components/common/Toast';
+import { ConfirmProvider } from './components/common/ConfirmModal';
 import { chatSocket } from './services/chatSocket';
 import { appPreferences } from './services/appPreferences';
 import { Navbar } from './components/common/Navbar';
@@ -504,7 +505,9 @@ export function App() {
         <PermissionProvider>
           <ThemeProvider>
             <ToastProvider>
-              <AppContent />
+              <ConfirmProvider>
+                <AppContent />
+              </ConfirmProvider>
             </ToastProvider>
           </ThemeProvider>
         </PermissionProvider>

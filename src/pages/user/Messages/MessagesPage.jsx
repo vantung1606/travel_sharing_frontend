@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
+import { useConfirm } from '../../../components/common/ConfirmModal';
 import { chatApi, uploadApi } from '../../../services/api';
 import chatSocket from '../../../services/chatSocket';
 import {
@@ -201,6 +202,7 @@ export const MessagesPage = ({
   const navigate = useNavigate();
   const { currentUser } = useApp();
   const toast = useToast();
+  const confirm = useConfirm();
 
   const [threads, setThreads] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -774,7 +776,12 @@ export const MessagesPage = ({
   // Xóa vĩnh viễn một cuộc trò chuyện
   const handleDeleteRoom = async (roomId) => {
     if (!roomId) return;
-    const ok = window.confirm('Bạn có chắc chắn muốn xóa cuộc trò chuyện này? Toàn bộ tin nhắn sẽ bị xóa vĩnh viễn.');
+    const ok = await confirm({
+      title: 'Xóa cuộc trò chuyện',
+      message: 'Bạn có chắc chắn muốn xóa cuộc trò chuyện này? Toàn bộ tin nhắn sẽ bị xóa vĩnh viễn.',
+      confirmText: 'Xóa vĩnh viễn',
+      variant: 'danger'
+    });
     if (!ok) return;
 
     try {
