@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   X, Plus, Calendar, Clock, Sparkles, MapPin, ChevronRight,
-  ArrowLeft, Check, Compass, DollarSign, Tag, Info
+  ArrowLeft, Check, Compass, DollarSign, Tag, Info, AlertTriangle
 } from 'lucide-react';
+import { findTimeConflict, suggestNextFreeTime, normalizeHHMM } from '../../../../utils/itineraryTimeUtils';
 
 const TIME_SLOT_PRESETS = [
   { id: 'morning', label: 'Buổi sáng', time: '08:30:00', displayTime: '08:30 - 11:30', icon: '🌅' },
@@ -111,8 +112,16 @@ export const AddToTripModal = ({
     setSelectedDayNumber(nextDays);
   };
 
+  const activeSelectedHHMM = selectedTimeSlot === 'custom'
+    ? (normalizeHHMM(customTime) || '09:00')
+    : (normalizeHHMM(TIME_SLOT_PRESETS.find((p) => p.id === selectedTimeSlot)?.time) || '08:30');
+  const timeConflict = selectedTrip ? findTimeConflict(selectedTrip, selectedDayNumber, activeSelectedHHMM) : null;
+  const suggestedFreeTime = selectedTrip && timeConflict
+    ? suggestNextFreeTime(selectedTrip, selectedDayNumber, activeSelectedHHMM)
+    : null;
+
   const handleConfirmAdd = async () => {
-    if (!selectedTrip) return;
+    if (!selectedTrip || timeConflict) return;
     setIsSubmitting(true);
 
     let finalStartTime = '09:00:00';
@@ -364,6 +373,9 @@ export const AddToTripModal = ({
               <div className="grid grid-cols-2 gap-2">
                 {TIME_SLOT_PRESETS.map((preset) => {
                   const isSelected = selectedTimeSlot === preset.id;
+                  const presetConflict = preset.id !== 'custom' && selectedTrip
+                    ? findTimeConflict(selectedTrip, selectedDayNumber, preset.time)
+                    : null;
                   return (
                     <button
                       key={preset.id}
@@ -371,19 +383,52 @@ export const AddToTripModal = ({
                       onClick={() => setSelectedTimeSlot(preset.id)}
                       className={`p-2.5 rounded-[5px] border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                         isSelected
-                          ? 'border-sky-600 bg-sky-50/70 text-sky-900 ring-1 ring-sky-500'
+                          ? presetConflict
+                            ? 'border-amber-500 bg-amber-50/70 text-amber-900 ring-1 ring-amber-500'
+                            : 'border-sky-600 bg-sky-50/70 text-sky-900 ring-1 ring-sky-500'
                           : 'border-ink-200 hover:border-ink-200 hover:bg-[#F8F4EC] text-ink-600'
                       }`}
                     >
                       <span className="text-base">{preset.icon}</span>
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm">{preset.label}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <p className="font-bold text-sm truncate">{preset.label}</p>
+                          {presetConflict && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
+                              Đã có lịch
+                            </span>
+                          )}
+                        </div>
                         <p className="text-sm text-ink-400">{preset.displayTime}</p>
                       </div>
                     </button>
                   );
                 })}
               </div>
+
+              {timeConflict && (
+                <div className="p-2.5 rounded-[5px] bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>
+                      Khung giờ <strong>{timeConflict.hhmm}</strong> của Ngày {selectedDayNumber} đã có hoạt động{' '}
+                      <strong>"{timeConflict.existingTitle}"</strong>.
+                    </span>
+                  </div>
+                  {suggestedFreeTime && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTimeSlot('custom');
+                        setCustomTime(suggestedFreeTime);
+                      }}
+                      className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shrink-0"
+                    >
+                      Đổi sang {suggestedFreeTime} (trống)
+                    </button>
+                  )}
+                </div>
+              )}
 
               {selectedTimeSlot === 'custom' && (
                 <div className="pt-2 flex items-center gap-2 p-3 bg-[#F8F4EC] rounded-[5px] border border-ink-200">
@@ -466,7 +511,7 @@ export const AddToTripModal = ({
 
               <button
                 type="button"
-                disabled={isSubmitting}
+                disabled={isSubmitting || Boolean(timeConflict)}
                 onClick={handleConfirmAdd}
                 className="flex-1 px-4 py-2.5 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-all shadow-none hover:shadow-none flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >

@@ -4,7 +4,8 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
-import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, Users, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown } from 'lucide-react';
+import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, Users, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
+import { findTimeConflict, suggestNextFreeTime } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
@@ -487,7 +488,12 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     setNewActNote('');
   };
 
-  const renderActivityForm = (targetDayNum) => (
+  const renderActivityForm = (targetDayNum) => {
+    const actTimeConflict = findTimeConflict(currentDays, targetDayNum, newActTime, editingActivityId);
+    const suggestedFree = actTimeConflict
+      ? suggestNextFreeTime(currentDays, targetDayNum, newActTime, editingActivityId)
+      : null;
+    return (
     <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-3 animate-in fade-in duration-150">
       <div className="flex items-center justify-between gap-2">
         <span className="font-extrabold text-xs sm:text-sm text-sky-900 flex items-center gap-1.5">
@@ -576,6 +582,27 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </div>
       </div>
 
+      {actTimeConflict && (
+        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              Khung giờ <strong>{actTimeConflict.hhmm}</strong> của Ngày {targetDayNum} đã có hoạt động{' '}
+              <strong>"{actTimeConflict.existingTitle}"</strong>.
+            </span>
+          </div>
+          {suggestedFree && (
+            <button
+              type="button"
+              onClick={() => setNewActTime(suggestedFree)}
+              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shrink-0"
+            >
+              Đổi sang {suggestedFree} (trống)
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
@@ -586,14 +613,16 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </button>
         <button
           type="button"
+          disabled={Boolean(actTimeConflict)}
           onClick={() => handleSaveNewActivity(targetDayNum)}
-          className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-all cursor-pointer"
+          className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-all cursor-pointer disabled:opacity-50"
         >
           {editingActivityId ? 'Lưu thay đổi' : 'Lưu hoạt động'}
         </button>
       </div>
     </div>
-  );
+    );
+  };
 
   // Quản lý danh sách ngày linh hoạt (tôn trọng 100% dữ liệu người dùng tự nhập)
   const resolveDays = useCallback((itin) => {
@@ -680,6 +709,12 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
     const itineraryDbId = toDbId(itinerary?.id);
     const editingDbId = toDbId(editingActivityId);
+
+    const timeConflict = findTimeConflict(currentDays, targetDayNumber, activityData.time, editingActivityId);
+    if (timeConflict) {
+      toast.showWarning(`Khung giờ ${timeConflict.hhmm} của Ngày ${targetDayNumber} đã có hoạt động "${timeConflict.existingTitle}". Vui lòng chọn giờ khác.`);
+      return;
+    }
 
     const tm = activityData.time.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
     const timeFormatted = tm
