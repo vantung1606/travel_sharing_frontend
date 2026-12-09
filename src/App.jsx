@@ -321,6 +321,15 @@ const AppContent = () => {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/home" element={<Navigate to="/" replace />} />
                 <Route path="/explore" element={<ExplorePage />} />
+                <Route path="/map" element={<ExplorePage />} />
+                <Route
+                  path="/saved"
+                  element={
+                    <UserAuthGuard title="Địa điểm đã lưu">
+                      <ExplorePage />
+                    </UserAuthGuard>
+                  }
+                />
                 <Route path="/places/:placeId" element={<PlaceDetailPage />} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/ai-planner" element={<Navigate to="/itineraries" replace />} />

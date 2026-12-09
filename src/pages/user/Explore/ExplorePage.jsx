@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { RealMapView } from '../../../components/map/RealMapView';
@@ -84,16 +84,23 @@ export const ExplorePage = () => {
     isPlaceSaved = () => false
   } = useApp();
   const toast = useToast();
+  const location = useLocation();
 
   // 1. Primary Discovery Layer: 'spots' | 'destinations' | 'saved' | 'submitted'
   const [exploreLayer, setExploreLayer] = useState(() => {
+    if (window.location.pathname === '/saved') return 'saved';
     const layer = new URLSearchParams(window.location.search).get('layer');
     return ['saved', 'destinations', 'submitted'].includes(layer) ? layer : 'spots';
   });
 
   // 2. View Mode: 'grid' (Mặc định: Lưới trực quan) | 'split' (Chia đôi) | 'map' (Toàn bản đồ)
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState(() => (window.location.pathname === '/map' ? 'map' : 'grid'));
   const [mapStyle, setMapStyle] = useState('osm');
+
+  useEffect(() => {
+    if (location.pathname === '/map') setViewMode('map');
+    if (location.pathname === '/saved') setExploreLayer('saved');
+  }, [location.pathname]);
 
   // 3. Filter States
   const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(window.location.search).get('keyword') || '');
