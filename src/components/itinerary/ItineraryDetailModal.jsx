@@ -493,75 +493,72 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     const suggestedFree = actTimeConflict
       ? suggestNextFreeTime(currentDays, targetDayNum, newActTime, editingActivityId)
       : null;
+    const fieldClass =
+      'w-full h-8 px-2 rounded-md border border-ink-200 bg-white text-[12px] text-slate-800 outline-none focus:border-clay-500';
+    const labelClass = 'text-[10px] font-semibold text-slate-500 block mb-0.5';
     return (
-    <div className="p-3.5 sm:p-4 rounded-xl bg-clay-50/80 border border-clay-200 space-y-3 animate-in fade-in duration-150">
+    <div className="p-2.5 rounded-xl bg-white border border-ink-200 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-xs sm:text-sm text-clay-900 flex items-center gap-1.5">
-          {editingActivityId ? <Edit3 className="w-4 h-4 text-clay-600 shrink-0" /> : <Plus className="w-4 h-4 text-clay-600 shrink-0" />}
-          <span>{editingActivityId ? `Chỉnh sửa hoạt động (Ngày ${targetDayNum})` : `Thêm hoạt động mới vào Ngày ${targetDayNum}`}</span>
+        <span className="font-semibold text-[12px] text-slate-800 flex items-center gap-1">
+          {editingActivityId ? <Edit3 className="w-3.5 h-3.5 text-clay-600 shrink-0" /> : <Plus className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
+          <span>{editingActivityId ? `Sửa hoạt động · Ngày ${targetDayNum}` : `Thêm hoạt động · Ngày ${targetDayNum}`}</span>
         </span>
         <button
           type="button"
           onClick={handleCancelActivityForm}
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white cursor-pointer"
+          className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-clay-50 cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5">
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Mốc thời gian</label>
+          <label className={labelClass}>Giờ</label>
           <input
             type="text"
-            placeholder="vd: 08:30 - 10:00"
+            placeholder="08:00"
             value={newActTime}
             onChange={(e) => setNewActTime(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-mono font-bold outline-none focus:border-clay-500"
+            className={`${fieldClass} font-mono`}
           />
         </div>
-        <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-slate-600 block mb-1">Tên hoạt động / Điểm đến *</label>
+        <div className="col-span-2">
+          <label className={labelClass}>Tên / điểm đến *</label>
           <input
             type="text"
-            placeholder="vd: Tham quan Thác Datanla, Ăn sáng..."
+            placeholder="vd: Ăn sáng..."
             value={newActTitle}
             onChange={(e) => setNewActTitle(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-clay-500"
+            className={fieldClass}
           />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-slate-600 block mb-1">Địa chỉ / Vị trí cụ thể</label>
+        <div className="col-span-2">
+          <label className={labelClass}>Địa chỉ</label>
           <input
             type="text"
-            placeholder={`vd: 120 Phan Trung, ${destinationName}`}
+            placeholder={destinationName}
             value={newActLocation}
             onChange={(e) => setNewActLocation(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-clay-500"
+            className={fieldClass}
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Chi phí dự kiến</label>
+          <label className={labelClass}>Chi phí</label>
           <input
             type="text"
-            placeholder="vd: 150.000đ"
+            placeholder="25.000đ"
             value={newActCost}
             onChange={(e) => setNewActCost(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-clay-500"
+            className={fieldClass}
           />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Danh mục</label>
+          <label className={labelClass}>Danh mục</label>
           <select
             value={newActCategory}
             onChange={(e) => setNewActCategory(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-clay-500"
+            className={fieldClass}
           >
             <option value="Tham quan">Tham quan</option>
             <option value="Ẩm thực">Ẩm thực</option>
@@ -570,44 +567,44 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <option value="Mua sắm">Mua sắm</option>
           </select>
         </div>
-        <div className="sm:col-span-2">
-          <label className="text-xs font-bold text-slate-600 block mb-1">Ghi chú thêm</label>
+        <div className="col-span-2">
+          <label className={labelClass}>Ghi chú</label>
           <input
             type="text"
-            placeholder="Lưu ý giờ mở cửa, đặt bàn..."
+            placeholder="Giờ mở cửa, đặt bàn..."
             value={newActNote}
             onChange={(e) => setNewActNote(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-clay-500"
+            className={fieldClass}
           />
         </div>
       </div>
 
       {actTimeConflict && (
-        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="px-2 py-1.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
             <span>
-              Khung giờ <strong>{actTimeConflict.hhmm}</strong> của Ngày {targetDayNum} đã có hoạt động{' '}
-              <strong>"{actTimeConflict.existingTitle}"</strong>.
+              Giờ <strong>{actTimeConflict.hhmm}</strong> đã có{' '}
+              <strong>"{actTimeConflict.existingTitle}"</strong>
             </span>
           </div>
           {suggestedFree && (
             <button
               type="button"
               onClick={() => setNewActTime(suggestedFree)}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shrink-0"
+              className="h-6 px-2 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] cursor-pointer shrink-0"
             >
-              Đổi sang {suggestedFree} (trống)
+              Đổi {suggestedFree}
             </button>
           )}
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-2 pt-1">
+      <div className="flex items-center justify-end gap-1.5">
         <button
           type="button"
           onClick={handleCancelActivityForm}
-          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-bold cursor-pointer"
+          className="h-7 px-2.5 rounded-lg bg-white border border-ink-200 hover:bg-clay-50 text-slate-700 text-[12px] font-semibold cursor-pointer"
         >
           Hủy
         </button>
@@ -615,9 +612,9 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           type="button"
           disabled={Boolean(actTimeConflict)}
           onClick={() => handleSaveNewActivity(targetDayNum)}
-          className="px-4 py-1.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+          className="h-7 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
         >
-          {editingActivityId ? 'Lưu thay đổi' : 'Lưu hoạt động'}
+          {editingActivityId ? 'Lưu' : 'Thêm'}
         </button>
       </div>
     </div>
