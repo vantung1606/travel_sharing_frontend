@@ -520,7 +520,7 @@ export function AdminAppearancePage() {
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
-        accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon"
+        accept="image/png,image/jpeg,image/webp,image/x-icon"
         className="hidden"
       />
 

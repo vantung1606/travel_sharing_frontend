@@ -27,7 +27,7 @@ export const ShareModal = ({ post, onClose, onPostShared }) => {
 
   const audienceConfig = {
     PUBLIC: { label: 'Công khai', icon: Globe },
-    FRIENDS: { label: 'Bạn bè', icon: Users },
+    FRIENDS: { label: 'Bạn bè (theo dõi lẫn nhau)', icon: Users },
     PRIVATE: { label: 'Chỉ mình tôi', icon: Lock }
   };
 

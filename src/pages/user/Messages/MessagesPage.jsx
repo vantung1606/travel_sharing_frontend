@@ -5,6 +5,7 @@ import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
 import { chatApi, uploadApi } from '../../../services/api';
 import chatSocket from '../../../services/chatSocket';
+import { reconcileIncomingMessage, mergeFetchedWithPending } from '../../../utils/messageReconciliation';
 import {
   MessageSquare,
   Users,
@@ -322,7 +323,12 @@ export const MessagesPage = ({
       if (Array.isArray(data)) {
         setThreads(data);
         if (data.length > 0) {
-          setActiveThreadId(prev => (prev && data.some(r => r.id === prev)) ? prev : (embedded ? null : data[0].id));
+          setActiveThreadId(prev => {
+            if (prev && data.some(r => String(r.id) === String(prev))) return prev;
+            const pinned = deepLinkRoomIdRef.current;
+            if (pinned && data.some(r => String(r.id) === String(pinned))) return pinned;
+            return embedded ? null : data[0].id;
+          });
         } else {
           setActiveThreadId(null);
           setMessages([]);
@@ -386,16 +392,16 @@ export const MessagesPage = ({
             setAnimatedAiMessageIds(prev => new Set([...prev, ...newAssistantReplies.map(message => String(message.id))]));
           }
         }
-        messagesRef.current = normalizedMsgs;
         setMessages(prev => {
-          // Tránh cập nhật mảng mới nếu danh sách tin nhắn không đổi (chặn kích hoạt useEffect khi polling)
+          const merged = silent ? mergeFetchedWithPending(prev, normalizedMsgs) : normalizedMsgs;
+          messagesRef.current = merged;
           if (
-            prev.length === normalizedMsgs.length &&
-            (prev.length === 0 || prev[prev.length - 1]?.id === normalizedMsgs[normalizedMsgs.length - 1]?.id)
+            prev.length === merged.length &&
+            (prev.length === 0 || prev[prev.length - 1]?.id === merged[merged.length - 1]?.id)
           ) {
             return prev;
           }
-          return normalizedMsgs;
+          return merged;
         });
         setThreads(prev => prev.map(t => (t.id === roomId ? { ...t, unread: 0 } : t)));
         window.dispatchEvent(new CustomEvent('wayfare_chat_updated'));
@@ -510,26 +516,7 @@ export const MessagesPage = ({
         setAnimatedAiMessageIds(prev => new Set([...prev, String(normalizedIncoming.id)]));
       }
 
-      setMessages(prev => {
-        // Tránh trùng lặp nếu tin nhắn đã có theo ID thật
-        if (prev.some(m => m.id === normalizedIncoming.id)) {
-          return prev;
-        }
-
-        // Nếu là tin nhắn do chính mình gửi, thay thế optimistic temp message tương ứng
-        if (isFromMe) {
-          const tempIndex = prev.findIndex(m => m.isPending || (typeof m.id === 'string' && m.id.startsWith('temp-')));
-          if (tempIndex !== -1) {
-            const next = [...prev];
-            next[tempIndex] = normalizedIncoming;
-            return next;
-          }
-        }
-
-        // Xóa optimistic message cũ nếu cùng nội dung
-        const cleanPrev = prev.filter(m => !(m.isPending && m.content === normalizedIncoming.content));
-        return [...cleanPrev, normalizedIncoming];
-      });
+      setMessages(prev => reconcileIncomingMessage(prev, normalizedIncoming, { isFromMe }));
 
       // Nếu tin nhắn mới từ người khác gửi đến phòng đang mở, tự động đánh dấu đã đọc
       if (!isFromMe) {
@@ -701,11 +688,13 @@ export const MessagesPage = ({
 
   // 5. Xử lý mở nhanh cuộc trò chuyện từ Query Params (ví dụ: bấm nút Nhắn tin ở Profile người khác)
   const openingDirectUserIdRef = useRef(null);
+  const deepLinkRoomIdRef = useRef(null);
 
   useEffect(() => {
     const onOpenChatEvent = (e) => {
       if (e.detail?.roomId) {
         const parsedId = Number(e.detail.roomId) || e.detail.roomId;
+        deepLinkRoomIdRef.current = parsedId;
         setActiveThreadId(parsedId);
         setShowMobileChat(true);
         loadMessages(parsedId);
@@ -716,6 +705,7 @@ export const MessagesPage = ({
           try {
             const room = await chatApi.openDirectRoom(targetUserId, effectiveEmail);
             if (room) {
+              deepLinkRoomIdRef.current = room.id;
               await loadRooms();
               setActiveThreadId(room.id);
               setShowMobileChat(true);
@@ -735,6 +725,7 @@ export const MessagesPage = ({
     const targetRoomId = searchParams.get('roomId');
     if (targetRoomId) {
       const parsedId = Number(targetRoomId) || targetRoomId;
+      deepLinkRoomIdRef.current = parsedId;
       setActiveThreadId(parsedId);
       setShowMobileChat(true);
       loadMessages(parsedId);
@@ -759,6 +750,7 @@ export const MessagesPage = ({
           try {
             const room = await chatApi.openDirectRoom(targetUserId, effectiveEmail);
             if (room) {
+              deepLinkRoomIdRef.current = room.id;
               setSearchParams({}, { replace: true });
               await loadRooms();
               setActiveThreadId(room.id);
@@ -833,6 +825,7 @@ export const MessagesPage = ({
     const tempId = 'temp-text-' + Date.now();
     const tempMsg = {
       id: tempId,
+      clientMessageId: tempId,
       roomId: activeThreadId,
       senderId: currentUser?.id,
       senderEmail: effectiveEmail,
@@ -847,7 +840,7 @@ export const MessagesPage = ({
     setMessages(prev => [...prev, tempMsg]);
 
     try {
-      const savedMsg = await chatApi.sendMessage(activeThreadId, { content: contentToSend, messageType: 'TEXT' }, effectiveEmail);
+      const savedMsg = await chatApi.sendMessage(activeThreadId, { content: contentToSend, messageType: 'TEXT', clientMessageId: tempId }, effectiveEmail);
       if (savedMsg) {
         setMessages(prev => prev.map(m => m.id === tempId ? { ...savedMsg, isMe: true } : m));
       }
@@ -886,6 +879,7 @@ export const MessagesPage = ({
     const tempId = 'temp-text-' + Date.now();
     const tempMsg = {
       id: tempId,
+      clientMessageId: tempId,
       roomId: activeThreadId,
       senderId: currentUser?.id,
       senderEmail: effectiveEmail,
@@ -900,7 +894,7 @@ export const MessagesPage = ({
     setMessages(prev => [...prev, tempMsg]);
 
     try {
-      const savedMsg = await chatApi.sendMessage(activeThreadId, { content: contentToSend, messageType: 'TEXT' }, effectiveEmail);
+      const savedMsg = await chatApi.sendMessage(activeThreadId, { content: contentToSend, messageType: 'TEXT', clientMessageId: tempId }, effectiveEmail);
       if (savedMsg) {
         const normalizedSaved = {
           ...savedMsg,
@@ -954,6 +948,7 @@ export const MessagesPage = ({
     const localPreviewUrl = URL.createObjectURL(file);
     const tempMsg = {
       id: tempId,
+      clientMessageId: tempId,
       roomId: activeThreadId,
       senderId: currentUser?.id,
       senderEmail: effectiveEmail,
@@ -979,7 +974,7 @@ export const MessagesPage = ({
       // Gửi tin nhắn chứa URL CDN
       const savedMsg = await chatApi.sendMessage(
         activeThreadId,
-        { content: secureUrl, messageType: msgType },
+        { content: secureUrl, messageType: msgType, clientMessageId: tempId },
         effectiveEmail
       );
 
@@ -1374,7 +1369,7 @@ export const MessagesPage = ({
   return (
     <div className={embedded
       ? 'messages-page w-full min-h-0 flex-1 bg-[#F8F4EC] text-ink-800 flex flex-col overflow-hidden'
-      : 'messages-page w-full h-[calc(100vh-64px)] sm:h-[calc(100dvh-64px)] bg-[#F8F4EC] text-ink-800 flex flex-col py-3 sm:py-4 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden'}>
+      : 'messages-page w-full h-[calc(100dvh-var(--wf-shell-offset,64px))] bg-[#F8F4EC] text-ink-800 flex flex-col py-3 sm:py-4 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden'}>
       <div className="w-full max-w-[1700px] mx-auto flex-1 min-h-0 flex flex-col">
       
       {/* Lightbox Xem Ảnh Chi Tiết */}

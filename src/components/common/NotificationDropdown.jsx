@@ -240,7 +240,8 @@ export const NotificationDropdown = ({ isOpen, onClose, adminView = false }) => 
   return (
     <div
       ref={dropdownRef}
-      className="notification-dropdown fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-[#FFFDF8] rounded-[6px] shadow-xl border border-ink-200/80 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
+      className="notification-dropdown fixed left-3 right-3 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-[#FFFDF8] rounded-[6px] shadow-xl border border-ink-200/80 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
+      style={{ top: 'var(--wf-shell-offset, 4rem)' }}
     >
       {/* Header */}
       <div className="px-4 pb-3 border-b border-ink-200/80 flex items-center justify-between">

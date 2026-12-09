@@ -458,7 +458,7 @@ export const ItineraryManagerPage = () => {
   };
 
   return (
-    <div className="itinerary-page w-full min-h-screen bg-[#F8F4EC] text-slate-900 pb-20">
+    <div className="itinerary-page w-full min-h-screen bg-[#F8F4EC] text-slate-900">
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-6 space-y-5">
 
         {/* ─── 1. HEADER GỌN GÀNG: TIÊU ĐỀ + 2 NÚT TẠO ─── */}

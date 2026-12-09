@@ -8,6 +8,13 @@ export function getBackendBaseUrl() {
   return BASE_URL.replace(/\/api\/?$/, '');
 }
 
+export function unwrapList(data) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.items)) return data.items;
+  if (data && Array.isArray(data.content)) return data.content;
+  return [];
+}
+
 export function normalizeMediaUrl(url) {
   if (!url || typeof url !== 'string') return url;
   if (/^http:\/\/localhost(:\d+)?\/uploads\//i.test(url)) {
@@ -274,7 +281,7 @@ export const itineraryApi = {
       });
       if (!response.ok) return [];
       const res = await response.json();
-      return res.data || [];
+      return unwrapList(res.data);
     } catch {
       return [];
     }
@@ -296,7 +303,7 @@ export const itineraryApi = {
       });
       if (!response.ok) return [];
       const res = await response.json();
-      return res.data || [];
+      return unwrapList(res.data);
     } catch {
       return [];
     }
@@ -1327,8 +1334,7 @@ export const postApi = {
       });
       if (!res.ok) return [];
       const json = await res.json();
-      const list = json.data || [];
-      return Array.isArray(list) ? list.map(normalizePost) : list;
+      return unwrapList(json.data).map(normalizePost);
     } catch {
       return [];
     }
@@ -1867,26 +1873,22 @@ export const userApi = {
 
 export const placeApi = {
   async getPlaces({ city, category, status, keyword } = {}) {
-    try {
-      const params = new URLSearchParams();
-      if (city && city !== 'Tất cả') params.append('city', city);
-      if (category && category !== 'Tất cả') params.append('category', category);
-      if (status && status !== 'Tất cả') params.append('status', status);
-      if (keyword) params.append('keyword', keyword);
+    const params = new URLSearchParams();
+    if (city && city !== 'Tất cả') params.append('city', city);
+    if (category && category !== 'Tất cả') params.append('category', category);
+    if (status && status !== 'Tất cả') params.append('status', status);
+    if (keyword) params.append('keyword', keyword);
 
-      const qs = params.toString() ? `?${params.toString()}` : '';
-      const res = await fetch(`${BASE_URL}/places${qs}`, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
-      });
-      if (!res.ok) return [];
-      const json = await res.json();
-      return json.data || [];
-    } catch {
-      return [];
-    }
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await fetch(`${BASE_URL}/places${qs}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return unwrapList(json.data);
   },
 
   /**
@@ -1894,27 +1896,31 @@ export const placeApi = {
    * Trả về { items, page, size, totalElements, totalPages, hasNext } hoặc null nếu lỗi.
    */
   async getPlacesPaged({ page = 0, size = 50, city, category, status, keyword } = {}) {
-    try {
-      const params = new URLSearchParams();
-      params.append('page', String(Math.max(page, 0)));
-      params.append('size', String(Math.max(size, 1)));
-      if (city && city !== 'Tất cả') params.append('city', city);
-      if (category && category !== 'Tất cả') params.append('category', category);
-      if (status && status !== 'Tất cả') params.append('status', status);
-      if (keyword) params.append('keyword', keyword);
+    const params = new URLSearchParams();
+    params.append('page', String(Math.max(page, 0)));
+    params.append('size', String(Math.max(size, 1)));
+    if (city && city !== 'Tất cả') params.append('city', city);
+    if (category && category !== 'Tất cả') params.append('category', category);
+    if (status && status !== 'Tất cả') params.append('status', status);
+    if (keyword) params.append('keyword', keyword);
 
-      const res = await fetch(`${BASE_URL}/places?${params.toString()}`, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
-      });
-      if (!res.ok) return null;
-      const json = await res.json();
-      return json.data || null;
-    } catch {
-      return null;
+    const res = await fetch(`${BASE_URL}/places?${params.toString()}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    const data = json.data;
+    if (!data) throw new Error('Empty places page');
+    if (Array.isArray(data)) {
+      return { items: data, totalElements: data.length, hasNext: false };
     }
+    return {
+      ...data,
+      items: unwrapList(data),
+    };
   },
 
   async getPlaceById(id) {
@@ -2100,14 +2106,10 @@ export const placeApi = {
   },
 
   async getFeaturedPlaces() {
-    try {
-      const res = await fetch(`${BASE_URL}/places/featured`);
-      if (!res.ok) return [];
-      const json = await res.json();
-      return json.data || [];
-    } catch {
-      return [];
-    }
+    const res = await fetch(`${BASE_URL}/places/featured`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return unwrapList(json.data);
   },
 
   async updateFeaturedStatus(id, { isFeatured, featuredOrder = 0, featuredBadge = '' }) {
@@ -2467,14 +2469,14 @@ export const chatApi = {
     }
   },
 
-  async sendMessage(roomId, { content, messageType = 'TEXT' }, email) {
+  async sendMessage(roomId, { content, messageType = 'TEXT', clientMessageId }, email) {
     try {
       const user = JSON.parse(localStorage.getItem('wayfare_user') || '{}');
       const userEmail = email || user?.email || '';
       const res = await fetch(`${BASE_URL}/chat/rooms/${roomId}/messages?email=${encodeURIComponent(userEmail)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
-        body: JSON.stringify({ content, messageType })
+        body: JSON.stringify({ content, messageType, ...(clientMessageId ? { clientMessageId } : {}) })
       });
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       const json = await res.json();

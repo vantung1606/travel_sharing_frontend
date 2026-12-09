@@ -708,7 +708,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     };
 
     const itineraryDbId = toDbId(itinerary?.id);
-    const editingDbId = toDbId(editingActivityId);
+    const existingActivity = editingActivityId
+      ? currentDays.flatMap((d) => d.activities || []).find((act) => act.id === editingActivityId || act.title === editingActivityId)
+      : null;
+    const editingDbId = toDbId(editingActivityId) || toDbId(existingActivity?.id) || toDbId(existingActivity?.detailId);
 
     const timeConflict = findTimeConflict(currentDays, targetDayNumber, activityData.time, editingActivityId);
     if (timeConflict) {
@@ -735,7 +738,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             estimatedCost: costNum,
             note: activityData.note
           });
-        } else if (!editingActivityId) {
+        } else {
           savedDetailFromServer = await itineraryApi.addItineraryDetail(itineraryDbId, {
             dayNumber: targetDayNumber,
             startTime: timeFormatted,
@@ -761,7 +764,8 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             ...d,
             activities: (d.activities || []).map(act => {
               if (act.id === editingActivityId || act.title === editingActivityId) {
-                return { ...act, ...activityData, ...(savedDetailFromServer?.id ? { id: savedDetailFromServer.id } : {}) };
+                const persistedId = toDbId(savedDetailFromServer?.id) || toDbId(act.id);
+                return { ...act, ...activityData, ...(persistedId ? { id: persistedId } : {}) };
               }
               return act;
             })
@@ -772,8 +776,8 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       toast.showSuccess(`Đã cập nhật hoạt động "${activityData.title}"! 🎉`);
     } else {
       const createdActivity = {
-        id: savedDetailFromServer?.id || Date.now(),
-        ...activityData
+        ...activityData,
+        id: toDbId(savedDetailFromServer?.id) || savedDetailFromServer?.id || Date.now(),
       };
       updatedDays = currentDays.map(d => {
         const dNum = d.dayNumber || 1;

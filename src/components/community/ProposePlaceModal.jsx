@@ -96,9 +96,7 @@ export const ProposePlaceModal = ({ isOpen, onClose, initialName = '', onPlaceCr
       const result = await placeApi.createPlace(payload, currentUser?.email);
 
       toast.showSuccess(
-        result.status === 'ACTIVE'
-          ? 'Địa điểm đã được AI thẩm định và duyệt thành công vào hệ thống!'
-          : 'Đã gửi đề xuất địa điểm! Thông tin đã được chuyển vào hàng đợi duyệt của Quản trị viên.'
+        'Đã gửi đề xuất. AI sẽ sơ duyệt vị trí và chống trùng lặp; quản trị viên quyết định trước khi địa điểm xuất hiện trên bản đồ.'
       );
 
       if (onPlaceCreated) {
@@ -127,7 +125,7 @@ export const ProposePlaceModal = ({ isOpen, onClose, initialName = '', onPlaceCr
                 Đóng góp Địa điểm Mới vào Wayfare
               </h3>
               <p className="text-[11px] text-[#6B6154]">
-                Địa điểm sẽ được AI kiểm duyệt và đưa lên Bản đồ du lịch toàn quốc
+                AI sơ duyệt, quản trị viên quyết định trước khi địa điểm lên bản đồ
               </p>
             </div>
           </div>
@@ -297,7 +295,7 @@ export const ProposePlaceModal = ({ isOpen, onClose, initialName = '', onPlaceCr
           <div className="p-2.5 rounded-sm bg-amber-50 border border-amber-200/80 flex items-start gap-2 text-amber-900 text-[11px] leading-relaxed">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <strong>Cơ chế kiểm duyệt CSDL Wayfare:</strong> Sau khi gửi, hệ thống AI sẽ tự động thẩm định vị trí thực tế và chống trùng lặp. Khi được duyệt, địa điểm sẽ xuất hiện trên Bản đồ toàn quốc và bạn sẽ nhận điểm thưởng đóng góp.
+              <strong>Cơ chế kiểm duyệt CSDL Wayfare:</strong> Sau khi gửi, AI sơ duyệt vị trí thực tế và chống trùng lặp. Địa điểm chỉ xuất hiện trên bản đồ sau khi quản trị viên phê duyệt (trạng thái ACTIVE). Điểm thưởng được cộng khi đề xuất được duyệt.
             </div>
           </div>
 

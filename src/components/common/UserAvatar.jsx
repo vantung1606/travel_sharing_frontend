@@ -79,7 +79,7 @@ export const UserAvatar = ({
     <div
       onClick={onClick}
       title={tooltipText}
-      className={`relative inline-flex items-center justify-center shrink-0 ${currentSize.box} ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 overflow-visible ${currentSize.box} ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
       {/* Vòng hào quang khung Avatar theo cấp độ (Avatar Frame Effect) */}
       <div

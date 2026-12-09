@@ -12,8 +12,8 @@ export const Footer = () => {
 
   return (
     <footer className="bg-[#1A1714] text-stone-300 border-t-2 border-clay-600/80">
-      <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-12 pb-8 sm:pt-14 sm:pb-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10">
+      <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 pb-6 sm:pt-14 sm:pb-10">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-10">
 
           {/* 1. Thương hiệu & Giới thiệu (5 cột) */}
           <div className="sm:col-span-2 lg:col-span-5 space-y-4">
@@ -83,7 +83,7 @@ export const Footer = () => {
                     className="w-9 h-9 rounded-lg bg-white/8 hover:bg-clay-600 border border-white/10 text-stone-200 hover:text-white flex items-center justify-center font-mono font-bold text-xs transition-colors"
                     title="TikTok"
                   >
-                    TT
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.76 0 2.89 2.89 0 0 1 2.88-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05 6.34 6.34 0 0 0-6.33 6.33A6.34 6.34 0 0 0 9.5 22.01a6.34 6.34 0 0 0 6.33-6.33V8.84a8.18 8.18 0 0 0 4.77 1.52V6.9a4.84 4.84 0 0 1-1.01-.21z"/></svg>
                   </a>
                 )}
                 {contact.threads && (
@@ -91,10 +91,10 @@ export const Footer = () => {
                     href={contact.threads}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-lg bg-white/8 hover:bg-clay-600 border border-white/10 text-stone-200 hover:text-white flex items-center justify-center font-mono font-bold text-xs transition-colors"
+                    className="w-9 h-9 rounded-lg bg-white/8 hover:bg-clay-600 border border-white/10 text-stone-200 hover:text-white flex items-center justify-center transition-colors"
                     title="Threads"
                   >
-                    @
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true"><path d="M16.3 10.2c-.15-2.55-1.55-4.25-4.25-4.45-2.2-.15-4.2.85-4.85 2.95l1.8.5c.35-1.25 1.5-1.9 3-1.8 1.7.1 2.45 1.05 2.55 2.7-1.15-.1-2.45 0-3.6.4-1.9.65-3.15 2.15-3.05 4.15.1 1.9 1.5 3.3 3.4 3.5 1.35.15 2.55-.3 3.4-1.4.3.75.65 1.45 1.15 2.1.45-.35.85-.75 1.2-1.2-.5-.65-.85-1.4-1.15-2.2.45-.75.65-1.6.65-2.55 0-1.3-.3-2.35-1.25-3.35zm-3.5 6.45c-1.15-.1-1.9-.85-1.9-1.9 0-1.35.95-2.2 2.75-2.65.75-.2 1.5-.2 2.25-.1.2 2.3-1.3 4.75-3.1 4.65z"/></svg>
                   </a>
                 )}
               </div>

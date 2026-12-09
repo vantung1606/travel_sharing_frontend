@@ -1453,7 +1453,8 @@ export const CommunityPage = () => {
         images: postImagesList.length > 0 ? postImagesList : [],
         videoUrl: postVideoUrl || null,
         itineraryId: attachedItineraryId ? Number(attachedItineraryId) : null,
-        placeId: isCustomPlace || !attachedPlaceId ? null : Number(attachedPlaceId)
+        placeId: isCustomPlace || !attachedPlaceId ? null : Number(attachedPlaceId),
+        taggedUserIds: taggedUsersInPost.map(u => Number(u.id)).filter(id => Number.isFinite(id) && id > 0)
       };
 
       const result = await postApi.createPost(payload, currentUser?.email);
@@ -1595,7 +1596,7 @@ export const CommunityPage = () => {
   const readerAuthorId = readingPost?.author?.id || readingPost?.authorId || null;
 
   return (
-    <div className="community-page w-full min-h-screen bg-[#F8F4EC] text-[#1E1A15] pb-16 sm:pb-20">
+    <div className="community-page w-full min-h-screen bg-[#F8F4EC] text-[#1E1A15]">
       {/* ─── 3-COLUMN COMMUNITY WORKSPACE ─── */}
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-6">
         {/* 3-COLUMN DESKTOP GRID */}
@@ -1604,7 +1605,7 @@ export const CommunityPage = () => {
           {/* ========================================================= */}
           {/* LEFT COLUMN: User Mini-Profile, Quick Nav, Trending Tags */}
           {/* ========================================================= */}
-          <aside className="hidden 2xl:flex 2xl:col-span-3 flex-col gap-5 sticky top-20 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain sidebar-scrollbar pr-1.5 pb-8 select-none z-10">
+          <aside className="hidden 2xl:flex 2xl:col-span-3 flex-col gap-5 sticky self-start overflow-y-auto overscroll-contain sidebar-scrollbar pr-1.5 pb-8 select-none z-10" style={{ top: 'calc(var(--wf-shell-offset, 5rem) + 0.75rem)', maxHeight: 'calc(100dvh - var(--wf-shell-offset, 5rem) - 1.5rem)' }}>
             
             {/* User Profile Card or Guest Login Prompt */}
             {isLoggedIn ? (
@@ -2253,6 +2254,10 @@ export const CommunityPage = () => {
                           {post.visibility === 'PRIVATE' ? (
                             <span className="inline-flex items-center text-[#6B6154]" title="Chỉ mình tôi">
                               <Lock className="w-2.5 h-2.5" />
+                            </span>
+                          ) : post.visibility === 'FRIENDS' ? (
+                            <span className="inline-flex items-center text-[#6B6154]" title="Bạn bè (theo dõi lẫn nhau)">
+                              <UserCheck className="w-3 h-3" />
                             </span>
                           ) : (
                             <span className="inline-flex items-center text-[#8A7F70]" title="Công khai">
@@ -3026,7 +3031,7 @@ export const CommunityPage = () => {
         {/* ========================================================= */}
         {/* RIGHT COLUMN: Trending Tours to Clone, Top Authors (3 cols) */}
         {/* ========================================================= */}
-        <aside ref={rightSidebarRef} className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 sticky top-20 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain sidebar-scrollbar pr-1.5 pb-8 select-none z-10">
+        <aside ref={rightSidebarRef} className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 sticky self-start overflow-y-auto overscroll-contain sidebar-scrollbar pr-1.5 pb-8 select-none z-10" style={{ top: 'calc(var(--wf-shell-offset, 5rem) + 0.75rem)', maxHeight: 'calc(100dvh - var(--wf-shell-offset, 5rem) - 1.5rem)' }}>
           
           {/* Top Curated Tours to Clone 1-Click */}
           <div className="bg-white rounded-xl p-4 border border-slate-300/90 shadow-sm space-y-3">
@@ -3252,7 +3257,11 @@ export const CommunityPage = () => {
                   <div>
                     <h4 className="font-bold text-xs text-[#1E1A15]">{currentUser.name}</h4>
                     <span className="text-[10px] text-[#8A7F70]">
-                      {postVisibility === 'PUBLIC' ? 'Đăng công khai toàn hệ thống 🌐' : 'Chỉ mình tôi có thể xem 🔒'}
+                      {postVisibility === 'PUBLIC'
+                        ? 'Đăng công khai toàn hệ thống 🌐'
+                        : postVisibility === 'FRIENDS'
+                          ? 'Bạn bè theo dõi lẫn nhau'
+                          : 'Chỉ mình tôi có thể xem 🔒'}
                     </span>
                   </div>
                 </div>
@@ -3270,6 +3279,18 @@ export const CommunityPage = () => {
                   >
                     <Globe className="w-3 h-3" />
                     <span>Công khai</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPostVisibility('FRIENDS')}
+                    className={`px-2.5 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                      postVisibility === 'FRIENDS'
+                        ? 'bg-emerald-700 text-white shadow-xs'
+                        : 'text-[#6B6154] hover:text-[#1E1A15] hover:bg-white/60'
+                    }`}
+                  >
+                    <UserCheck className="w-3 h-3" />
+                    <span>Bạn bè</span>
                   </button>
                   <button
                     type="button"
@@ -4183,10 +4204,8 @@ export const CommunityPage = () => {
           onReportSuccess={(reportedPostId) => {
             const targetId = reportedPostId || postToReport?.id;
             if (targetId) {
-              setHiddenPostIds(prev => new Set(prev).add(Number(targetId)));
-              setPosts(prev => prev.map(p => Number(p.id) === Number(targetId) ? { ...p, status: 'PENDING_REPORT', reportsCount: (p.reportsCount || 0) + 1 } : p));
+              setPosts(prev => prev.map(p => Number(p.id) === Number(targetId) ? { ...p, reportsCount: (p.reportsCount || 0) + 1, reportedByMe: true } : p));
             }
-            setSelectedPostForDetail(null);
           }}
         />
       )}

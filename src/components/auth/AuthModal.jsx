@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../common/Toast';
 import { authApi } from '../../services/api';
@@ -41,6 +41,8 @@ export const AuthModal = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const dialogRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
 
   const registerPasswordChecks = [
     { id: 'length', label: 'Mật khẩu từ 8 đến 25 ký tự', valid: password.length >= 8 && password.length <= 25 },
@@ -94,6 +96,59 @@ export const AuthModal = () => {
     }, 3500);
     return () => clearInterval(timer);
   }, [isAuthModalOpen, bannerSlides.length]);
+
+  useEffect(() => {
+    if (!isAuthModalOpen) return undefined;
+    previouslyFocusedRef.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const panel = dialogRef.current;
+    const isVisible = (el) => {
+      if (!el || el.hasAttribute('disabled') || el.getAttribute('aria-hidden') === 'true') return false;
+      if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+      const tab = el.tabIndex;
+      if (tab < 0 && el.getAttribute('tabindex') === '-1') return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 2 && rect.height < 2) return false;
+      return true;
+    };
+    const focusables = () => Array.from(panel?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || []).filter(isVisible);
+    requestAnimationFrame(() => focusables()[0]?.focus());
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsAuthModalOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const inside = panel.contains(active);
+      if (!inside) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocusedRef.current?.focus?.();
+    };
+  }, [isAuthModalOpen, setIsAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
 
@@ -323,9 +378,15 @@ export const AuthModal = () => {
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/45 backdrop-blur-[2px] animate-fade-in">
-      
+
       {/* Container Dialog Card */}
-      <div className="wf-modal-panel relative w-full max-w-5xl bg-[#eef1f6] rounded-2xl shadow-2xl overflow-hidden border border-slate-300/40 flex flex-col lg:flex-row max-h-[92vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wayfare-auth-heading"
+        className="wf-modal-panel relative w-full max-w-5xl bg-[#eef1f6] rounded-2xl shadow-2xl overflow-hidden border border-slate-300/40 flex flex-col lg:flex-row max-h-[92vh] overflow-y-auto"
+      >
         
         {/* Close Modal Button */}
         <button
@@ -353,7 +414,7 @@ export const AuthModal = () => {
             </div>
 
             {/* Heading */}
-            <h3 className="text-lg sm:text-xl font-semibold text-slate-800 mb-3">
+            <h3 id="wayfare-auth-heading" className="text-lg sm:text-xl font-semibold text-slate-800 mb-3">
               {isForgotPassword
                 ? (forgotStep === 1 ? 'Khôi Phục Mật Khẩu' : forgotStep === 2 ? 'Xác Thực Mã OTP' : 'Mật Khẩu Mới')
                 : (authMode === 'login' ? 'Đăng Nhập Tài Khoản' : 'Đăng Ký Tài Khoản')}
@@ -666,7 +727,7 @@ export const AuthModal = () => {
 
                   {/* Remember Me & Forgot Password Row */}
                   {authMode === 'login' && (
-                    <div className="flex items-center justify-between text-xs text-[#3c4043] pt-1 px-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#3c4043] pt-1 px-2">
                       <label className="flex items-center gap-2 cursor-pointer select-none">
                         <input
                           type="checkbox"
@@ -799,6 +860,7 @@ export const AuthModal = () => {
                 key={slide.id}
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
+                tabIndex={-1}
                 className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                   idx === currentSlide
                     ? 'w-6 bg-white shadow-sm'

@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { notificationApi, chatApi, userApi, placeApi, itineraryApi, authApi, savedPlaceApi, adminReviewApi, adminReportApi } from '../services/api';
 import chatSocket from '../services/chatSocket';
 import { mapApiSpot } from '../utils/placeMap';
+import { formatItineraryDuration, getItineraryDayCount } from '../utils/itineraryDuration';
+import { getBudgetPerPerson, getBudgetTotalFromForm } from '../utils/itineraryBudget';
 
 export const DEFAULT_MODERATOR_PERMISSIONS = [
   'DASHBOARD_VIEW',
@@ -224,28 +226,28 @@ export const AppProvider = ({ children }) => {
   const [hasMorePlaces, setHasMorePlaces] = useState(false);
   const [placesPage, setPlacesPage] = useState(0);
   const [loadingMorePlaces, setLoadingMorePlaces] = useState(false);
+  const [placesLoading, setPlacesLoading] = useState(false);
+  const [placesLoadError, setPlacesLoadError] = useState(false);
   const [users, setUsers] = useState([]);
   const [reports, setReports] = useState([]);
   const [stats, setStats] = useState({});
 
   // Fetch places from backend database via RESTful API (SWR: Fast local hydration + background revalidation)
   const fetchPlaces = useCallback(async (filters = {}) => {
-    try {
-      const data = await placeApi.getPlaces(filters);
-      if (Array.isArray(data)) {
-        setPlaces(data);
-        try {
-          sessionStorage.setItem('wayfare_places_cache', JSON.stringify(data));
-        } catch {
-          // Ignore quota if any
-        }
-        // Synchronize distinct destination cities directly from database records
-        const distinctCities = Array.from(new Set(data.map(p => p.city).filter(Boolean)));
-        setDestinations(distinctCities.map(city => ({ name: city, destination: city })));
-      }
-    } catch {
-      // Ignore background places fetch error
+    const data = await placeApi.getPlaces(filters);
+    if (!Array.isArray(data)) {
+      throw new Error('Places catalog unavailable');
     }
+    setPlacesLoadError(false);
+    setPlaces(data);
+    try {
+      sessionStorage.setItem('wayfare_places_cache', JSON.stringify(data));
+    } catch {
+      // Ignore quota if any
+    }
+    const distinctCities = Array.from(new Set(data.map(p => p.city).filter(Boolean)));
+    setDestinations(distinctCities.map(city => ({ name: city, destination: city })));
+    return data;
   }, []);
 
   // Đồng bộ danh sách tỉnh thành từ dữ liệu địa điểm đang có
@@ -256,6 +258,8 @@ export const AppProvider = ({ children }) => {
 
   // Tải trang địa điểm đầu tiên (100 địa điểm) thay vì tải toàn bộ 565 địa điểm (~470KB)
   const fetchInitialPlaces = useCallback(async () => {
+    setPlacesLoading(true);
+    setPlacesLoadError(false);
     try {
       const result = await placeApi.getPlacesPaged({ page: 0, size: PLACES_PAGE_SIZE });
       if (result && Array.isArray(result.items)) {
@@ -271,12 +275,13 @@ export const AppProvider = ({ children }) => {
         }
         return;
       }
-      // Fallback: nếu API phân trang không khả dụng thì dùng cách tải toàn bộ như cũ
-      await fetchPlaces();
+      throw new Error('Places catalog unavailable');
     } catch {
-      await fetchPlaces();
+      setPlacesLoadError(true);
+    } finally {
+      setPlacesLoading(false);
     }
-  }, [fetchPlaces]);
+  }, []);
 
   // Tải thêm một trang địa điểm (nối vào danh sách hiện tại, chống trùng theo id)
   const loadMorePlaces = useCallback(async () => {
@@ -550,14 +555,26 @@ export const AppProvider = ({ children }) => {
     try {
       localStorage.setItem('wayfare_user', JSON.stringify(freshUser));
       localStorage.setItem('wayfare_auth', 'true');
+      if (freshUser.token) localStorage.setItem('token', freshUser.token);
     } catch {
       // Ignore localStorage error
+    }
+    try {
+      chatSocket.disconnect();
+      chatSocket.connect(undefined, freshUser.token);
+    } catch {
+      // ignore
     }
   };
 
   // Safe Logout: Gửi thông báo đến Backend ghi log kiểm toán và Reset sạch sẽ về Guest
   const logout = () => {
     const userToLogout = currentUser;
+    try {
+      chatSocket.disconnect();
+    } catch {
+      // ignore
+    }
     if (userToLogout?.email) {
       authApi.logout(userToLogout.email).catch(() => {});
     }
@@ -823,29 +840,7 @@ export const AppProvider = ({ children }) => {
   const mapBackendItineraryToFrontend = useCallback((item) => {
     if (!item) return null;
     const places = (item.details || []).map(d => d.locationName).filter(Boolean);
-    const dayNumbers = (item.details || []).map(d => d.dayNumber).filter(Boolean);
-
-    // 1. Tính toán số ngày chính xác theo CSDL backend
-    let daysCount = 1;
-    if (item.durationDays && Number(item.durationDays) > 0) {
-      daysCount = Number(item.durationDays);
-    } else if (item.startDate && item.endDate) {
-      const s = new Date(item.startDate);
-      const e = new Date(item.endDate);
-      if (!isNaN(s) && !isNaN(e) && e >= s) {
-        daysCount = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
-      }
-    }
-    if (item.title) {
-      const match = item.title.match(/(\d+)\s*(?:N|n|ngày|ngay)/i);
-      if (match && Number(match[1]) > 0 && Number(match[1]) <= 60) {
-        daysCount = Number(match[1]);
-      }
-    }
-    if (dayNumbers.length > 0) {
-      daysCount = Math.max(daysCount, ...dayNumbers);
-    }
-    daysCount = Math.max(1, daysCount);
+    const daysCount = getItineraryDayCount(item);
 
     // 2. Khởi tạo đầy đủ danh sách các ngày theo đúng daysCount (từ Ngày 1 đến Ngày daysCount)
     const dayMap = {};
@@ -904,7 +899,8 @@ export const AppProvider = ({ children }) => {
       destination: item.destination,
       region: item.destination || 'Điểm đến du lịch',
       coverImage: item.coverImageUrl || null,
-      duration: `${daysCount}N${Math.max(1, daysCount - 1)}Đ`,
+      duration: formatItineraryDuration(daysCount),
+      participantCount: item.participantCount || item.memberCount || 1,
       daysCount: daysCount,
       status: (item.status || 'ACTIVE').toLowerCase() === 'active' ? 'upcoming' : (item.status || 'upcoming').toLowerCase(),
       isAiGenerated: Boolean(item.isAiGenerated),
@@ -919,7 +915,7 @@ export const AppProvider = ({ children }) => {
       travelStyle: item.travelStyle || 'Nghỉ dưỡng & Khám phá',
       placesCount: places.length,
       placesList: places.length > 0 ? places : [item.destination || 'Điểm đến'],
-      budgetPerPerson: item.budgetTotal ? Math.round(Number(item.budgetTotal) / 2) : 0,
+      budgetPerPerson: getBudgetPerPerson(item.budgetTotal, item.participantCount || item.memberCount),
       totalBudget: item.budgetTotal ? Number(item.budgetTotal) : 0,
       budgetProgress: item.budgetTotal ? 35 : 0,
       budgetNote: item.budgetTotal ? `Dự toán: ~${Number(item.budgetTotal).toLocaleString('vi-VN')} ₫` : 'Chưa có dự toán',
@@ -989,7 +985,7 @@ export const AppProvider = ({ children }) => {
     }
     const rawCover = itineraryObj.coverImage || itineraryObj.coverImageUrl || null;
     const safeCover = (typeof rawCover === 'string' && !rawCover.startsWith('data:') && rawCover.length <= 500) ? rawCover : null;
-    const rawBudget = itineraryObj.totalBudget ?? (itineraryObj.budgetPerPerson ? itineraryObj.budgetPerPerson * 2 : null);
+    const rawBudget = getBudgetTotalFromForm(itineraryObj);
     const safeBudget = rawBudget !== null && rawBudget !== undefined && Number.isFinite(Number(rawBudget)) && Number(rawBudget) >= 0
       ? Number(rawBudget)
       : null;
@@ -1329,6 +1325,9 @@ export const AppProvider = ({ children }) => {
         places,
         setPlaces,
         fetchPlaces,
+        fetchInitialPlaces,
+        placesLoading,
+        placesLoadError,
         placesTotal,
         hasMorePlaces,
         loadMorePlaces,

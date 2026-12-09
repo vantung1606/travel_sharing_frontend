@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
-import { adminReportApi, auditLogApi, reportApi } from '../../../services/api';
+import { adminReportApi, auditLogApi, reportApi, normalizeMediaUrl } from '../../../services/api';
 import { formatVietnam24h, formatVietnamRelativeTime } from '../../../utils/dateUtils';
 import { 
   AlertTriangle, Flame, ShieldAlert, Search, Filter, Download, CheckCircle2, 
@@ -16,15 +16,8 @@ import { getStaffPresentation } from '../../../utils/staffPresentation';
 
 // Helper to sanitize media image URLs and prevent Mixed Content on production HTTPS
 const getSafeImageUrl = (url) => {
-  if (!url) return 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
-  if (url.startsWith('http://localhost:8081') || url.startsWith('http://localhost:')) {
-    const backendHost = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/?$/, '');
-    if (backendHost && !backendHost.includes('localhost')) {
-      return url.replace(/^http:\/\/localhost(:\d+)?/, backendHost);
-    }
-    return 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
-  }
-  return url;
+  if (!url) return '';
+  return normalizeMediaUrl(url) || url;
 };
 
 export const AdminReportsPage = () => {

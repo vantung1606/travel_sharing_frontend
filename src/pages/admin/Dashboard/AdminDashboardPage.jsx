@@ -119,7 +119,7 @@ export const AdminDashboardPage = () => {
   const canView = permission => presentation.role === 'admin'
     || (presentation.role === 'moderator' && permissions.includes(permission));
   const canViewUsers = canView('USERS_VIEW');
-  const canViewItineraries = canView('PLACES_VIEW');
+  const canViewItineraries = canView('ITINERARIES_VIEW');
   const canViewReports = canView('REPORTS_VIEW');
   const canViewAudit = canView('AUDIT_VIEW');
   const hasSidePanels = canViewReports || canViewAudit;

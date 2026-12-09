@@ -67,6 +67,7 @@ export const HomePage = () => {
   const [placeFilter, setPlaceFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
+  const [loadError, setLoadError] = useState(false);
   const [copied, setCopied] = useState({});
   const [pending, setPending] = useState({});
   const busy = useRef(new Set());
@@ -74,12 +75,14 @@ export const HomePage = () => {
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setLoadError(false);
 
     const loadPlaces = async () => {
       const featured = await placeApi.getFeaturedPlaces();
       if (featured.length >= 8) return featured;
-      const paged = (await placeApi.getPlacesPaged({ page: 0, size: 32, status: 'ACTIVE' }))?.items || [];
-      return [...featured, ...paged.filter(p => !featured.some(f => f.id === p.id))];
+      const paged = await placeApi.getPlacesPaged({ page: 0, size: 32, status: 'ACTIVE' });
+      const extra = Array.isArray(paged?.items) ? paged.items : [];
+      return [...featured, ...extra.filter(p => !featured.some(f => f.id === p.id))];
     };
 
     Promise.allSettled([
@@ -124,6 +127,7 @@ export const HomePage = () => {
           : []
       );
 
+      setLoadError(placeResult.status === 'rejected');
       setLoading(false);
     });
 
@@ -544,7 +548,7 @@ export const HomePage = () => {
             </div>
           ) : (
             <div className="wf-empty" role="status">
-              <p>{loading ? 'Đang tải điểm đến…' : 'Chưa có điểm đến nào được đăng tải.'}</p>
+              <p>{loading ? 'Đang tải điểm đến…' : loadError ? 'Không tải được dữ liệu. Kiểm tra kết nối API rồi thử lại.' : 'Chưa có điểm đến nào được đăng tải.'}</p>
               {!loading && (
                 <button type="button" className="wf-btn-outline" onClick={() => setRetry(v => v + 1)}>
                   Thử lại

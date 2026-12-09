@@ -307,7 +307,7 @@ const AppContent = () => {
 
       {!isAdminPath ? (
         /* USER PORTAL LAYOUT */
-        <div ref={userPortalRef} className={`user-portal min-h-screen flex flex-col ${isMessagesPath ? '' : 'pb-20 md:pb-0'}`}>
+        <div ref={userPortalRef} className={`user-portal min-h-screen flex flex-col ${isMessagesPath ? '' : 'pb-[calc(5rem+var(--wf-safe-bottom))] md:pb-0'}`}>
           <Navbar />
 
           <main className={`flex-1 ${isMessagesPath ? 'flex flex-col min-h-0' : ''}`}>

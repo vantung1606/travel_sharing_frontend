@@ -8,13 +8,34 @@ class ChatSocketService {
     this.notifListeners = new Map(); // key -> { userId, userEmail, callback, subs: [] }
     this.userChatListeners = new Map(); // key -> { userId, userEmail, callback, subs: [] }
     this.isConnected = false;
+    this.authToken = null;
   }
 
-  connect(onConnected) {
-    if (this.client && this.client.active) {
-      if (this.isConnected && onConnected) onConnected();
+  currentTokenFromStorage() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('wayfare_user') : null;
+      return raw ? JSON.parse(raw)?.token : null;
+    } catch {
+      return null;
+    }
+  }
+
+  connect(onConnected, token) {
+    const storedToken = this.currentTokenFromStorage();
+    const nextToken = token || storedToken;
+    if (!nextToken) {
+      if (this.client) this.disconnect();
       return;
     }
+    if (this.client && this.client.active) {
+      if (this.authToken !== nextToken) {
+        this.disconnect();
+      } else if (this.isConnected && onConnected) {
+        onConnected();
+        return;
+      }
+    }
+    this.authToken = nextToken;
 
     const getWsUrl = () => {
       if (import.meta.env.VITE_WS_URL) return import.meta.env.VITE_WS_URL;
@@ -32,7 +53,19 @@ class ChatSocketService {
       reconnectDelay: 2500,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
-      debug: () => {}, // Tắt log verbose để sạch console
+      connectHeaders: nextToken ? { Authorization: `Bearer ${nextToken}` } : {},
+      beforeConnect: () => {
+        const stored = this.currentTokenFromStorage();
+        if (!stored) {
+          this.disconnect();
+          throw new Error('Missing auth token');
+        }
+        this.authToken = stored;
+        if (this.client) {
+          this.client.connectHeaders = { Authorization: `Bearer ${stored}` };
+        }
+      },
+      debug: () => {},
       onConnect: () => {
         this.isConnected = true;
         // Tự động re-subscribe lại toàn bộ các room và kênh thông báo đang active khi reconnect thành công
@@ -432,6 +465,7 @@ class ChatSocketService {
       } catch (e) {}
       this.client = null;
       this.isConnected = false;
+      this.authToken = null;
       this.subscriptions.clear();
       this.roomCallbacks.clear();
       this.notifListeners.clear();

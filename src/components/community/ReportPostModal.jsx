@@ -71,7 +71,7 @@ export const ReportPostModal = ({ post, onClose, onReportSubmitted, onReportSucc
         currentUser?.email
       );
 
-      toast.showSuccess('Đã gửi báo cáo vi phạm thành công! Ban Quản Trị sẽ xem xét và xử lý bài viết này.');
+      toast.showSuccess('Đã gửi báo cáo. Bài viết vẫn hiển thị công khai cho đến khi quản trị viên ẩn.');
       if (typeof onReportSubmitted === 'function') {
         onReportSubmitted(post.id);
       }

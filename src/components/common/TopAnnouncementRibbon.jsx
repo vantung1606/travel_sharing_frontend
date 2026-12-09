@@ -45,7 +45,7 @@ export const TopAnnouncementRibbon = ({ isPreview = false, overrideData = null }
   return (
     <div 
       style={{ backgroundColor: bgColor, color: textColor }}
-      className="relative z-50 w-full transition-all duration-300 shadow-xs select-none border-b border-black/10 text-xs py-2 px-3 sm:px-6"
+      className="relative z-50 w-full transition-all duration-300 shadow-xs select-none border-b border-black/10 text-xs py-2 px-3 sm:px-6 wf-announcement-ribbon"
       role="region"
       aria-label="Thông báo hệ thống"
     >

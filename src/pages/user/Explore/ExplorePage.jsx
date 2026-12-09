@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { RealMapView } from '../../../components/map/RealMapView';
-import { reviewApi, itineraryApi, placeApi } from '../../../services/api';
+import { reviewApi, itineraryApi, placeApi, provinceApi } from '../../../services/api';
+import { shouldShowPlacesLoadError } from '../../../utils/placesCatalog';
 import { resolvePlaceImage, fixImageUrl, pickFallbackImage } from '../../../utils/placeImages';
 import { mapApiSpot } from '../../../utils/placeMap';
 import { fetchLiveWeatherBatch } from '../../../utils/weatherUtils';
@@ -69,6 +70,9 @@ export const ExplorePage = () => {
     hasMorePlaces = false,
     loadMorePlaces = () => {},
     loadingMorePlaces = false,
+    placesLoading = false,
+    placesLoadError = false,
+    fetchInitialPlaces = () => {},
     addNewPlace,
     addPlaceToItinerary = async () => {},
     setIsAIGeneratorOpen,
@@ -108,6 +112,25 @@ export const ExplorePage = () => {
   // thay vì tải cả 565 bản ghi về client như trước. remotePool = kết quả server.
   const [remotePool, setRemotePool] = useState(null);
   const [isRemoteSearching, setIsRemoteSearching] = useState(false);
+  const [remoteSearchError, setRemoteSearchError] = useState(false);
+  const [catalogRetry, setCatalogRetry] = useState(0);
+  const [provinceCatalog, setProvinceCatalog] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    provinceApi.getProvinces().then(list => {
+      if (!alive) return;
+      if (!Array.isArray(list)) {
+        setProvinceCatalog([]);
+        return;
+      }
+      setProvinceCatalog(list.map(p => p.name || p.provinceName || p.title).filter(Boolean));
+    }).catch(() => {
+      if (!alive) return;
+      setProvinceCatalog([]);
+    });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (exploreLayer !== 'spots') return undefined;
@@ -120,12 +143,24 @@ export const ExplorePage = () => {
     }
     let alive = true;
     setIsRemoteSearching(true);
+    setRemoteSearchError(false);
     const timer = setTimeout(() => {
       placeApi
         .getPlaces({ keyword: kw || undefined, city: city || undefined })
         .then(res => {
           if (!alive) return;
-          setRemotePool(res || []);
+          if (!Array.isArray(res)) {
+            setRemoteSearchError(true);
+            setRemotePool([]);
+          } else {
+            setRemotePool(res);
+          }
+          setIsRemoteSearching(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          setRemoteSearchError(true);
+          setRemotePool([]);
           setIsRemoteSearching(false);
         });
     }, 450);
@@ -133,7 +168,15 @@ export const ExplorePage = () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [searchQuery, selectedCity, exploreLayer]);
+  }, [searchQuery, selectedCity, exploreLayer, catalogRetry]);
+
+  const hasRemoteQuery = Boolean(searchQuery.trim() || (selectedCity && selectedCity !== 'Tất cả'));
+  const catalogError = shouldShowPlacesLoadError({
+    catalogError: placesLoadError,
+    remoteSearchError,
+    hasRemoteQuery,
+  });
+  const catalogLoading = (hasRemoteQuery ? isRemoteSearching : placesLoading) && !catalogError;
 
   // 4. User GPS Coordinates for Radar
   const [userCoords, setUserCoords] = useState(null);
@@ -739,18 +782,10 @@ export const ExplorePage = () => {
 
   // Danh sách tỉnh thành THẬT từ dữ liệu đã tải (xếp theo số lượng địa điểm)
   const cityOptions = useMemo(() => {
-    const counts = new Map();
-    (places || []).forEach(p => {
-      const c = p.city;
-      if (c) counts.set(c, (counts.get(c) || 0) + 1);
-    });
-    return [
-      'Tất cả',
-      ...[...counts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(e => e[0])
-    ];
-  }, [places]);
+    const names = new Set(provinceCatalog);
+    (places || []).forEach(p => { if (p.city) names.add(p.city); });
+    return ['Tất cả', ...[...names].sort((a, b) => a.localeCompare(b, 'vi'))];
+  }, [places, provinceCatalog]);
 
   // Filter & Sort Items
   const filteredItems = useMemo(() => {
@@ -1088,18 +1123,22 @@ export const ExplorePage = () => {
           
           {/* Left Column: Scrollable Cards */}
           <div className="lg:col-span-6 space-y-4 max-h-[760px] overflow-y-auto pr-1.5 sidebar-scrollbar">
-            {filteredItems.length === 0 ? (
+            {catalogLoading && filteredItems.length === 0 ? (
+              <div className="bg-[#FFFDF8] p-10 rounded-[6px] text-center space-y-3 border border-ink-200">
+                <p className="text-sm text-ink-500">Đang tải địa điểm…</p>
+              </div>
+            ) : filteredItems.length === 0 ? (
               <div className="bg-[#FFFDF8] p-10 rounded-[6px] text-center space-y-3 border border-ink-200">
                 <Compass className="w-10 h-10 text-ink-300 mx-auto" />
-                <h3 className="font-bold text-base text-ink-800">Không tìm thấy địa điểm phù hợp</h3>
+                <h3 className="font-bold text-base text-ink-800">{catalogError ? 'Không tải được địa điểm' : 'Không tìm thấy địa điểm phù hợp'}</h3>
                 <p className="text-sm text-ink-400 max-w-sm mx-auto leading-relaxed">
-                  Hãy thử đổi từ khóa tìm kiếm hoặc đăng một tọa độ mới để cộng đồng cùng khám phá.
+                  {catalogError ? 'Yêu cầu API thất bại. Không đồng nghĩa kho dữ liệu trống.' : 'Hãy thử đổi từ khóa tìm kiếm hoặc đăng một tọa độ mới để cộng đồng cùng khám phá.'}
                 </p>
                 <button
-                  onClick={() => setIsAddPlaceModalOpen(true)}
+                  onClick={() => (catalogError ? fetchInitialPlaces() : setIsAddPlaceModalOpen(true))}
                   className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-sm font-bold transition-colors cursor-pointer"
                 >
-                  Đăng địa điểm mới
+                  {catalogError ? 'Thử lại' : 'Đăng địa điểm mới'}
                 </button>
               </div>
             ) : (
@@ -1144,7 +1183,7 @@ export const ExplorePage = () => {
             </div>
 
             {/* Right Column: Interactive Real Map */}
-            <div className="lg:col-span-6 sticky top-24 h-[550px] sm:h-[650px] lg:h-[760px] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
+            <div className="lg:col-span-6 sticky top-24 h-[min(50dvh,420px)] sm:h-[min(55dvh,560px)] lg:h-[min(70dvh,760px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
               <RealMapView
                 items={filteredItems}
                 activeItem={activeItem}
@@ -1162,7 +1201,7 @@ export const ExplorePage = () => {
         {/* ─── B. GRID VIEW (All Cards Grid) ─── */}
         {viewMode === 'grid' && (
           <div>
-            {isRemoteSearching && !remotePool?.length ? (
+            {(catalogLoading || (isRemoteSearching && !remotePool?.length)) && filteredItems.length === 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div key={idx} className="bg-white rounded-xl overflow-hidden border border-slate-200/80 shadow-sm">
@@ -1179,15 +1218,22 @@ export const ExplorePage = () => {
             ) : filteredItems.length === 0 ? (
               <div className="bg-[#FFFDF8] p-10 sm:p-12 rounded-[6px] text-center space-y-3 border border-ink-200">
                 <Compass className="w-10 h-10 text-ink-300 mx-auto" />
-                <h3 className="font-bold text-base text-ink-800">Không tìm thấy địa điểm phù hợp</h3>
+                <h3 className="font-bold text-base text-ink-800">{catalogError ? 'Không tải được địa điểm' : 'Không tìm thấy địa điểm phù hợp'}</h3>
                 <p className="text-sm text-ink-400 max-w-sm mx-auto leading-relaxed">
-                  Thử đổi từ khóa, chọn tỉnh thành khác hoặc đặt lại bộ lọc.
+                  {catalogError ? 'Yêu cầu API thất bại. Không đồng nghĩa kho dữ liệu trống.' : 'Thử đổi từ khóa, chọn tỉnh thành khác hoặc đặt lại bộ lọc.'}
                 </p>
                 <button
-                  onClick={handleResetFilters}
+                  onClick={() => {
+                    if (catalogError) {
+                      setCatalogRetry((n) => n + 1);
+                      fetchInitialPlaces();
+                      return;
+                    }
+                    handleResetFilters();
+                  }}
                   className="px-5 h-9 bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] rounded-[5px] text-sm font-bold transition-colors cursor-pointer"
                 >
-                  Đặt lại bộ lọc
+                  {catalogError ? 'Thử lại' : 'Đặt lại bộ lọc'}
                 </button>
               </div>
             ) : (
@@ -1234,7 +1280,7 @@ export const ExplorePage = () => {
 
       {/* ─── C. FULL MAP VIEW ─── */}
       {viewMode === 'map' && (
-        <div className="w-full h-[750px] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
+        <div className="w-full h-[min(62dvh,560px)] sm:h-[min(70dvh,680px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
           <RealMapView
             items={filteredItems}
             activeItem={activeItem}

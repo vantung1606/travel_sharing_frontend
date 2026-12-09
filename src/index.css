@@ -37,6 +37,10 @@
     --wf-text: #1E1A15;
     --wf-muted: #6B6258;
     --wf-border: #E5DED2;
+    --wf-navbar-height: 64px;
+    --wf-ribbon-height: 0px;
+    --wf-shell-offset: calc(var(--wf-navbar-height) + var(--wf-ribbon-height));
+    --wf-safe-bottom: env(safe-area-inset-bottom, 0px);
     --wf-button-bg: #B0522F;
     --wf-button-text: #FFFFFF;
     --primary: var(--wf-primary, #B0522F);
@@ -118,10 +122,20 @@
   outline-offset: 2px;
 }
 
-.user-portal button:not(:disabled):active,
-.user-portal [role='button']:active {
+.user-portal button:not(:disabled):active:not(.wf-nav-control),
+.user-portal [role='button']:active:not(.wf-nav-control) {
   transform: translateY(1px) scale(0.94);
   box-shadow: 0 0 0 4px rgb(164 92 64 / 15%);
+}
+
+.user-portal nav button:active,
+.user-portal header button:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.wf-announcement-ribbon {
+  --wf-ribbon-height: 2.25rem;
 }
 
 .user-portal a:active {

@@ -203,7 +203,7 @@ export const Navbar = () => {
                 <div ref={profileDropdownRef} className="relative group ml-1">
                   <button
                     onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                    className="relative flex items-center justify-center p-0.5 rounded-full transition-all cursor-pointer shrink-0 focus:outline-hidden active:scale-95"
+                    className="relative flex items-center justify-center p-1 rounded-full overflow-visible transition-all cursor-pointer shrink-0 focus:outline-hidden active:scale-95"
                     aria-label={`Tài khoản: ${currentUser.name}`}
                   >
                     <UserAvatar user={currentUser} size="sm" showBadge={true} />
