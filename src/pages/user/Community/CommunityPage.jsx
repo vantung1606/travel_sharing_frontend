@@ -2159,19 +2159,6 @@ export const CommunityPage = () => {
                             {authorName}
                           </h4>
 
-                          {(() => {
-                            const authorTierObj = getUserTier({
-                              tier: post.authorTier,
-                              role: post.authorRole
-                            });
-                            return (
-                              <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold inline-flex items-center gap-0.5 border ${authorTierObj.badgeBg}`}>
-                                <span>{authorTierObj.icon}</span>
-                                <span>{authorTierObj.name}</span>
-                              </span>
-                            );
-                          })()}
-
                           {post.sharedPost && (
                             <span className="text-xs font-normal text-[#6B6154] flex items-center gap-1">
                               <span>đã chia sẻ bài viết của</span>
@@ -2192,96 +2179,16 @@ export const CommunityPage = () => {
                             <span className="text-[11px] text-[#8A7F70] font-medium">
                               (Bạn)
                             </span>
-                          ) : authorId ? (
-                            <div className="inline-flex items-center gap-1.5">
-                              <span className="text-[#8A7F70] font-bold text-xs select-none">·</span>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleToggleFollowAuthor(authorId, authorName);
-                                }}
-                                disabled={followingLoadingIds.has(authorId)}
-                                className="text-xs sm:text-[13px] font-bold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer transition-colors disabled:opacity-50 inline-flex items-center gap-1"
-                                title={followingIds.has(Number(authorId)) ? 'Hủy theo dõi tác giả' : 'Theo dõi tác giả'}
-                              >
-                                {followingLoadingIds.has(authorId) ? (
-                                  <Loader2 className="w-3 h-3 animate-spin text-sky-600" />
-                                ) : followingIds.has(Number(authorId)) ? (
-                                  <span className="text-[#6B6154] font-semibold">Đang theo dõi</span>
-                                ) : (
-                                  <span>Theo dõi</span>
-                                )}
-                              </button>
-                            </div>
                           ) : null}
                         </div>
-
-                        {/* Row 2: Metadata (Time · Location · Category · Globe icon) */}
-                        <div className="text-[11px] sm:text-xs text-[#6B6154] flex items-center gap-1 mt-0.5 font-normal flex-wrap">
+                        <div className="text-xs text-[#6B6154] mt-0.5">
                           <span>{formatDisplayTimeAgo(post.createdAt, post.timeAgo)}</span>
-                          {post.locationTag && (
-                            <>
-                              <span className="text-[#B3A895]">·</span>
-                              {post.placeId ? (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(`/places/${post.placeId}`);
-                                  }}
-                                  className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 hover:underline font-semibold cursor-pointer transition-colors max-w-[200px] sm:max-w-none text-left"
-                                  title={`Xem chi tiết địa điểm ${post.locationTag}`}
-                                >
-                                  <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                                  <span className="truncate">{post.locationTag}</span>
-                                </button>
-                              ) : (
-                                <span className="inline-flex items-center gap-0.5 text-[#5A5146] font-medium">
-                                  <MapPin className="w-3 h-3 text-blue-500 shrink-0" />
-                                  <span className="truncate max-w-[120px] sm:max-w-none">{post.locationTag}</span>
-                                </span>
-                              )}
-                            </>
-                          )}
-                          {post.category && (
-                            <>
-                              <span className="text-[#B3A895]">·</span>
-                              <span className="text-[#5A5146] font-medium">{post.category}</span>
-                            </>
-                          )}
-                          <span className="text-[#B3A895]">·</span>
-                          {post.visibility === 'PRIVATE' ? (
-                            <span className="inline-flex items-center text-[#6B6154]" title="Chỉ mình tôi">
-                              <Lock className="w-2.5 h-2.5" />
-                            </span>
-                          ) : post.visibility === 'FRIENDS' ? (
-                            <span className="inline-flex items-center text-[#6B6154]" title="Bạn bè (theo dõi lẫn nhau)">
-                              <UserCheck className="w-3 h-3" />
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center text-[#8A7F70]" title="Công khai">
-                              <Globe className="w-3 h-3" />
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>
 
                     {/* Header Right Actions: Bookmark + Options More Menu + Hide Post */}
                     <div className="flex items-center gap-0.5 shrink-0 self-start relative">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleBookmark(post.id)}
-                        className={`p-1.5 sm:p-2 rounded-sm transition-colors cursor-pointer ${
-                          isBookmarked ? 'text-amber-500 bg-amber-50' : 'text-[#8A7F70] hover:text-[#5A5146] hover:bg-[#F8F4EC]'
-                        }`}
-                        title={isBookmarked ? 'Bỏ lưu' : 'Lưu bài viết'}
-                      >
-                        <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}`} />
-                      </button>
-
-                      {/* Actions Menu for All Posts */}
                       <div className="relative">
                         <button
                           type="button"
@@ -2442,20 +2349,6 @@ export const CommunityPage = () => {
                         )}
                       </div>
 
-                      {/* Quick Hide Button (Facebook Style ✕) */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setHiddenPostIds(prev => new Set(prev).add(post.id));
-                          if (toast?.showInfo) toast.showInfo('Đã ẩn bài viết khỏi bảng tin của bạn');
-                          else if (toast?.info) toast.info('Đã ẩn bài viết khỏi bảng tin của bạn');
-                        }}
-                        className="p-1.5 sm:p-2 rounded-sm text-[#8A7F70] hover:text-[#3B332A] hover:bg-[#F3EDE2] transition-colors cursor-pointer"
-                        title="Ẩn bài viết này"
-                      >
-                        <X className="w-4 h-4 pointer-events-none" />
-                      </button>
                     </div>
                   </div>
 
@@ -2655,7 +2548,7 @@ export const CommunityPage = () => {
                               const isShortNote = post.content.length <= 120 && (!post.images || post.images.length === 0) && !post.videoUrl;
 
                               return (
-                                <div className={isShortNote ? 'text-[15px] sm:text-base font-medium text-[#1E1A15] leading-relaxed' : 'text-xs sm:text-sm text-[#2A241D] leading-relaxed font-normal tracking-[0.01em]'}>
+                                <div className={isShortNote ? 'text-base font-medium text-[#1E1A15] leading-relaxed' : 'text-sm sm:text-[15px] text-[#2A241D] leading-relaxed font-normal'}>
                                   <RichPostContent content={textToShow} followingUsers={followingUsers} onUserClick={(uid) => setSelectedUserIdForModal(uid)} />
                                   <div className="flex items-center gap-2 mt-1">
                                     {shouldTruncate && (
@@ -2845,78 +2738,16 @@ export const CommunityPage = () => {
                   {!post.sharedPost && hasItinerary && (
                     <div
                       onClick={() => handleViewItineraryDetails(post)}
-                      className="p-3 sm:p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/40 border border-slate-300/90 transition-all cursor-pointer group/itin flex items-center justify-between gap-3 shadow-2xs hover:shadow-xs"
-                      title="Bấm để xem chi tiết lộ trình"
+                      className="px-3 py-2.5 rounded-xl bg-clay-50/60 hover:bg-clay-50 border border-ink-200/80 transition-colors cursor-pointer group/itin flex items-center justify-between gap-3"
+                      title="Xem chi tiết lịch trình"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-[5px] bg-clay-600/10 border border-clay-300/60 text-clay-700 flex items-center justify-center shrink-0 group-hover/itin:bg-clay-600 group-hover/itin:text-white transition-colors">
-                          <Route className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-clay-100 text-clay-800 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
-                              <span>Lịch trình</span>
-                            </span>
-                            {post.itineraryDuration && (
-                              <span className="text-[10px] font-bold text-ink-600 bg-white/80 px-1.5 py-0.5 rounded border border-ink-200/60 whitespace-nowrap">
-                                {post.itineraryDuration}
-                              </span>
-                            )}
-                          </div>
-                          <h5 className="font-bold text-xs sm:text-sm text-ink-900 truncate group-hover/itin:text-clay-700 transition-colors">
-                            {post.itineraryTitle || 'Lịch trình chi tiết đính kèm'}
-                          </h5>
-                          <div className="flex items-center gap-2 text-[11px] text-ink-500 font-serif flex-wrap">
-                            {post.itineraryBudget && (
-                              <span className="font-semibold text-clay-700 inline-flex items-center gap-0.5 whitespace-nowrap">
-                                <span>{Number(post.itineraryBudget).toLocaleString('vi-VN')} đ/người</span>
-                              </span>
-                            )}
-                            {post.itineraryPlacesCount > 0 && (
-                              <>
-                                <span className="text-ink-300">•</span>
-                                <span className="inline-flex items-center gap-1 text-ink-600 whitespace-nowrap">
-                                  <MapPin className="w-3 h-3 text-clay-600 shrink-0" />
-                                  <span>{post.itineraryPlacesCount} điểm dừng</span>
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Route className="w-4 h-4 text-clay-600 shrink-0" />
+                        <h5 className="font-semibold text-sm text-slate-800 truncate group-hover/itin:text-clay-700">
+                          {String(post.itineraryTitle || 'Lịch trình đính kèm').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim()}
+                        </h5>
                       </div>
-
-                      {/* Action buttons (Gọn gàng bên phải, không chiếm nguyên 1 hàng đáy) */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        {!Boolean(
-                          (post.authorId && currentUser?.id && String(post.authorId) === String(currentUser.id)) ||
-                          (post.authorEmail && currentUser?.email && post.authorEmail.toLowerCase() === (currentUser.email || '').toLowerCase()) ||
-                          (post.userId && currentUser?.id && String(post.userId) === String(currentUser.id)) ||
-                          (post.author?.id && currentUser?.id && String(post.author.id) === String(currentUser.id)) ||
-                          (post.author?.email && currentUser?.email && post.author.email.toLowerCase() === (currentUser.email || '').toLowerCase())
-                        ) && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCloneItinerary(post);
-                            }}
-                            disabled={cloningPostId === post.id}
-                            className="py-1 px-2.5 rounded-[4px] bg-clay-50 hover:bg-clay-600 text-clay-700 hover:text-white border border-clay-300/70 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                            title="Sao chép lộ trình này vào tài khoản của bạn"
-                          >
-                            {cloningPostId === post.id ? (
-                              <Loader2 className="w-3 h-3 animate-spin shrink-0" />
-                            ) : (
-                              <Copy className="w-3 h-3 shrink-0" />
-                            )}
-                            <span className="hidden sm:inline">Sao chép</span>
-                          </button>
-                        )}
-                        <span className="text-xs font-bold text-clay-600 group-hover/itin:text-clay-700 flex items-center gap-0.5 transition-colors">
-                          <span className="hidden sm:inline">Xem tour</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover/itin:translate-x-0.5 transition-transform" />
-                        </span>
-                      </div>
+                      <ArrowRight className="w-4 h-4 text-clay-600 shrink-0 group-hover/itin:translate-x-0.5 transition-transform" />
                     </div>
                   )}
 
@@ -2982,42 +2813,31 @@ export const CommunityPage = () => {
                     </div>
 
                     {/* Right side: Reader Mode + Detail + Moderation */}
-                    <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="flex items-center gap-1">
+                      {post.status === 'PENDING_REVIEW' && (
+                        <span className="text-[11px] inline-flex items-center gap-1 text-amber-600 font-semibold">
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                          Chờ duyệt
+                        </span>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setReadingPost(post)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/60 transition-colors cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Mở chế độ đọc blog bài viết toàn màn hình chuẩn tạp chí"
+                        onClick={() => handleToggleBookmark(post.id)}
+                        className={`p-1.5 rounded-sm transition-colors cursor-pointer ${
+                          isBookmarked ? 'text-amber-500' : 'text-[#8A7F70] hover:text-[#5A5146]'
+                        }`}
+                        title={isBookmarked ? 'Bỏ lưu' : 'Lưu bài viết'}
                       >
-                        <BookOpen className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                        <span className="hidden sm:inline">Đọc bài</span>
+                        <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}`} />
                       </button>
-
-                      {/* View Single Post Button */}
                       <button
                         type="button"
                         onClick={() => setSelectedPostForDetail(post)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-xs font-semibold text-[#6B6154] hover:text-[#3B332A] hover:bg-[#F8F4EC] transition-colors cursor-pointer whitespace-nowrap active:scale-95"
-                        title="Xem riêng bài viết"
+                        className="p-1.5 rounded-sm text-[#8A7F70] hover:text-[#3B332A] cursor-pointer"
+                        title="Xem chi tiết bài viết"
                       >
-                        <Eye className="w-3.5 h-3.5 shrink-0" />
-                        <span className="hidden sm:inline">Chi tiết</span>
+                        <Eye className="w-4 h-4" />
                       </button>
-
-                      {/* Report / Moderation status */}
-                      <span className="text-[11px] inline-flex items-center gap-1 whitespace-nowrap shrink-0">
-                        {post.status === 'PENDING_REVIEW' ? (
-                          <>
-                            <ShieldAlert className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            <span className="text-amber-600 font-bold hidden md:inline">Chờ Admin duyệt</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                            <span className="text-[#8A7F70] hidden md:inline">Đã duyệt</span>
-                          </>
-                        )}
-                      </span>
                     </div>
                   </div>
                 </article>

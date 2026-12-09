@@ -1225,26 +1225,6 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           
           {/* CỘT TRÁI (7 CỘT): LỊCH TRÌNH CHI TIẾT TỪNG HOẠT ĐỘNG */}
           <div className={`space-y-5 sm:space-y-6 lg:col-span-7 ${mobileTab === 'timeline' ? 'block' : 'hidden lg:block'}`}>
-            <div className="bg-white rounded-xl border border-ink-200/80 px-3.5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-              <div>
-                <p className="text-slate-400 text-xs font-medium">Ngân sách</p>
-                <p className="font-semibold text-slate-800 tabular-nums mt-0.5">
-                  {Number(itinerary.totalBudget || itinerary.budgetTotal || itinerary.budget || 0).toLocaleString('vi-VN')}đ
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-400 text-xs font-medium">Điểm dừng</p>
-                <p className="font-semibold text-slate-800 mt-0.5">{totalPlaces}</p>
-              </div>
-              <div>
-                <p className="text-slate-400 text-xs font-medium">Quãng đường</p>
-                <p className="font-semibold text-slate-800 mt-0.5">{totalRouteDistanceKm > 0 ? `~${totalRouteDistanceKm} km` : '—'}</p>
-              </div>
-              <div>
-                <p className="text-slate-400 text-xs font-medium">Khởi hành</p>
-                <p className="font-semibold text-slate-800 mt-0.5">{itinerary.departureDate || '—'}</p>
-              </div>
-            </div>
             {displayedDays.map((dayItem, dayIdx) => (
               <div key={dayIdx} className="space-y-2">
 
