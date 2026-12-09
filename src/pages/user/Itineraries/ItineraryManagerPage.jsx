@@ -11,16 +11,13 @@ import { EditItineraryModal } from '../../../components/itinerary/EditItineraryM
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { computeItineraryStatus } from '../../../utils/itineraryUtils';
 import { pickFallbackImage } from '../../../utils/placeImages';
+import { formatVietnamDateOnly, parseDateSafe } from '../../../utils/dateUtils';
 import { MapPin, Calendar, Clock, DollarSign, Users, Search, SlidersHorizontal, ChevronRight, Share2, Plus, Compass, X, ArrowRight, Layers, Trash2, Check, Filter, Navigation, Download, Upload, Camera, Globe, Lock, Edit3, Sparkles } from 'lucide-react';
-
-const GENERIC_COVER_MARKERS = [
-  'photo-1559592413-7cec4d0cae2b',
-  'images.unsplash.com/photo-1528127269322',
-];
 
 function isGenericCover(url) {
   if (!url) return true;
-  return GENERIC_COVER_MARKERS.some((marker) => url.includes(marker));
+  const u = String(url).toLowerCase();
+  return u.includes('images.unsplash.com') || u.includes('photo-1559592413');
 }
 
 function resolveItineraryCover(itin) {
@@ -32,16 +29,36 @@ function resolveItineraryCover(itin) {
   return pickFallbackImage(n) || '/images/hero/nui-may.jpg';
 }
 
-function formatTripDate(value) {
-  if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+function tripDateRange(itin) {
+  const start = parseDateSafe(itin?.startDate);
+  const end = parseDateSafe(itin?.endDate);
+  if (start && end) {
+    const a = formatVietnamDateOnly(start);
+    const b = formatVietnamDateOnly(end);
+    return a === b ? a : `${a} – ${b}`;
+  }
+  if (start) return formatVietnamDateOnly(start);
+  if (itin?.departureDate && !/^\d{4}-\d{2}-\d{2}/.test(String(itin.departureDate))) {
+    return String(itin.departureDate);
+  }
+  return 'Ngày linh hoạt';
 }
 
 function displayTripTitle(title) {
   if (!title) return 'Chuyến đi';
-  return String(title).replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim() || title;
+  return String(title).replace(/\s*\(\s*\d+\s*N\s*\d*\s*Đ?\s*\)\s*$/i, '').trim() || title;
+}
+
+function titleCaseVi(value) {
+  if (!value) return '';
+  return String(value)
+    .trim()
+    .split(/(\s+)/)
+    .map((part) => {
+      if (!part.trim()) return part;
+      return part.charAt(0).toLocaleUpperCase('vi-VN') + part.slice(1);
+    })
+    .join('');
 }
 
 export const ItineraryManagerPage = () => {
@@ -514,7 +531,11 @@ export const ItineraryManagerPage = () => {
               }}
               className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <img
+                src="/images/ai-robot-avatar.jpg"
+                alt=""
+                className="w-4 h-4 rounded-full object-cover ring-1 ring-white/40"
+              />
               <span>Tạo bằng AI</span>
             </button>
             <button
@@ -660,11 +681,7 @@ export const ItineraryManagerPage = () => {
                 ? `${Number(itin.totalBudget).toLocaleString('vi-VN')}đ`
                 : (itin.budgetPerPerson ? `${Number(itin.budgetPerPerson).toLocaleString('vi-VN')}đ/người` : 'Chưa đặt ngân sách');
 
-              const startLabel = formatTripDate(itin.departureDate || itin.startDate);
-              const endLabel = formatTripDate(itin.returnDate || itin.endDate);
-              const dateLabel = startLabel && endLabel && startLabel !== endLabel
-                ? `${startLabel} – ${endLabel}`
-                : (startLabel || 'Ngày linh hoạt');
+              const dateLabel = tripDateRange(itin);
               const stopCount = itin.placesCount || (itin.placesList ? itin.placesList.length : 0);
               const coverSrc = resolveItineraryCover(itin);
 
@@ -707,10 +724,10 @@ export const ItineraryManagerPage = () => {
 
                     <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 text-white">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-clay-100/90 font-medium truncate">
-                          {itin.destination || 'Chưa rõ điểm đến'}
+                        <p className="text-[11px] font-medium text-clay-100/90 truncate">
+                          {titleCaseVi(itin.destination) || 'Chưa rõ điểm đến'}
                         </p>
-                        <p className="text-[15px] font-semibold leading-tight line-clamp-1 mt-0.5">
+                        <p className="text-[15px] font-semibold leading-snug line-clamp-1 mt-0.5">
                           {displayTripTitle(itin.title)}
                         </p>
                       </div>
@@ -723,7 +740,7 @@ export const ItineraryManagerPage = () => {
                   <div className="px-3.5 py-3 flex flex-col flex-1 gap-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
-                        <p className="text-[12px] text-slate-600 flex items-center gap-1.5">
+                        <p className="text-[12px] text-slate-600 flex items-center gap-1.5 tabular-nums">
                           <Calendar className="w-3.5 h-3.5 text-clay-500 shrink-0" />
                           <span className="truncate">{dateLabel}</span>
                         </p>

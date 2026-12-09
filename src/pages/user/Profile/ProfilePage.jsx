@@ -464,7 +464,7 @@ export const ProfilePage = () => {
               {/* User Details */}
               <div className="space-y-1.5 pb-1 pt-1 sm:pt-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="font-display font-black text-2xl sm:text-3xl text-ink-800 tracking-tight leading-tight">
+                  <h1 className="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight leading-tight">
                     {profileName}
                   </h1>
                   <span className={`px-2.5 py-0.5 rounded-[4px] text-[11px] font-bold flex items-center gap-1 border shadow-2xs ${currentTier.badgeBg}`}>

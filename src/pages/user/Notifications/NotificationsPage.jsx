@@ -419,8 +419,8 @@ export const NotificationsPage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display font-black text-2xl sm:text-3xl text-ink-800 tracking-tight">
-              Trung Tâm Thông Báo & Cảnh Báo Hành Trình
+            <h1 className="text-base font-semibold text-slate-800">
+              Thông báo
             </h1>
             {unreadNotificationsCount > 0 ? (
               <span className="px-2.5 py-0.5 rounded-[4px] bg-rose-50 text-rose-800 border border-rose-200 font-mono text-xs font-bold">

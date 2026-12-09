@@ -54,7 +54,7 @@ export const ExploreSpotCard = ({
       id={`explore-card-${item.id}`}
       onClick={() => onOpenDetail(item)}
       className={`wf-card-lift bg-white rounded-xl overflow-hidden border shadow-sm cursor-pointer flex flex-col group relative ${
-        isActive ? 'border-clay-500 ring-1 ring-clay-500/30' : 'border-slate-300/90 hover:border-slate-400'
+        isActive ? 'border-clay-500 ring-1 ring-clay-500/30' : 'border-ink-200/90 hover:border-clay-300'
       }`}
     >
       {/* 1. Image cover */}

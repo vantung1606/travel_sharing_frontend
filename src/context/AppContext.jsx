@@ -5,6 +5,7 @@ import chatSocket from '../services/chatSocket';
 import { mapApiSpot } from '../utils/placeMap';
 import { formatItineraryDuration, getItineraryDayCount } from '../utils/itineraryDuration';
 import { getBudgetPerPerson, getBudgetTotalFromForm } from '../utils/itineraryBudget';
+import { formatVietnamDateOnly } from '../utils/dateUtils';
 
 export const DEFAULT_MODERATOR_PERMISSIONS = [
   'DASHBOARD_VIEW',
@@ -909,8 +910,12 @@ export const AppProvider = ({ children }) => {
       creatorEmail: item.creatorEmail,
       startDate: item.startDate || null,
       endDate: item.endDate || null,
-      countdown: item.startDate ? `Khởi hành ${item.startDate}` : 'Sắp khởi hành',
-      departureDate: item.startDate ? `${item.startDate}${item.endDate ? ' – ' + item.endDate : ''}` : 'Khởi hành trong tháng tới',
+      countdown: item.startDate ? `Khởi hành ${formatVietnamDateOnly(item.startDate)}` : 'Sắp khởi hành',
+      departureDate: item.startDate
+        ? (item.endDate && item.endDate !== item.startDate
+          ? `${formatVietnamDateOnly(item.startDate)} – ${formatVietnamDateOnly(item.endDate)}`
+          : formatVietnamDateOnly(item.startDate))
+        : 'Khởi hành trong tháng tới',
       groupType: item.groupType || 'Cá nhân',
       travelStyle: item.travelStyle || 'Nghỉ dưỡng & Khám phá',
       placesCount: places.length,

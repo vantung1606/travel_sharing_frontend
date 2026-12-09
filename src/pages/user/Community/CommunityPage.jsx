@@ -1681,7 +1681,7 @@ export const CommunityPage = () => {
                 {/* Quick Action Button */}
                 <button
                   onClick={() => setIsCreateModalOpen(true)}
-                  className="w-full py-2.5 px-4 rounded-sm bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Đăng Bài & Đính Kèm Tour</span>
@@ -1704,7 +1704,7 @@ export const CommunityPage = () => {
                     setAuthMode('login');
                     setIsAuthModalOpen(true);
                   }}
-                  className="w-full py-2.5 px-4 rounded-sm bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold  shadow-sky-600/25 hover:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                  className="w-full py-2.5 px-4 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Đăng nhập ngay</span>
                   <ArrowRight className="w-3.5 h-3.5" />
