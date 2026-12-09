@@ -1050,19 +1050,18 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/45 backdrop-blur-[2px] overflow-y-auto animate-fade-in font-display">
       {/* MODAL CARD CHÍNH - RESPONSIVE TOÀN DIỆN: MOBILE, TABLET & DESKTOP */}
-      <div className="wf-modal-panel relative w-full max-w-5xl bg-white text-slate-900 rounded-t-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[96dvh] sm:h-[92vh] max-h-[96dvh] border border-slate-200 sm:my-auto">
-        
-        {/* ─── 1. HEADER CHUẨN MỰC, CAO CẤP & CÓ TRỌNG TÂM ────────────────────── */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white border-b border-slate-100 flex items-start justify-between gap-2.5 sm:gap-4 shrink-0">
-          <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
-            {/* Meta Tags Row */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold inline-flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-sky-600 shrink-0" />
-                <span className="truncate max-w-[130px] sm:max-w-none">{destinationName}</span>
+      <div className="wf-modal-panel relative w-full max-w-5xl bg-[#f7f4ee] text-slate-900 rounded-t-2xl sm:rounded-[1.35rem] shadow-2xl overflow-hidden flex flex-col h-[96dvh] sm:h-[90vh] max-h-[96dvh] border border-stone-200/80 sm:my-auto">
+
+        {/* ─── 1. HEADER ────────────────────── */}
+        <div className="px-3.5 sm:px-5 pt-3 pb-2.5 bg-[#faf8f4] border-b border-stone-200/70 flex items-start justify-between gap-2 shrink-0">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] tracking-wide uppercase">
+              <span className="px-1.5 py-px rounded-md bg-stone-800 text-stone-50 font-semibold inline-flex items-center gap-1">
+                <MapPin className="w-2.5 h-2.5 shrink-0" />
+                <span className="truncate max-w-[130px] sm:max-w-none normal-case tracking-normal">{destinationName}</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold whitespace-nowrap">
-                {days.length} Ngày {days.length > 1 ? `(${days.length - 1} Đêm)` : ''}
+              <span className="px-1.5 py-px rounded-md bg-amber-100 text-amber-950 font-semibold whitespace-nowrap normal-case tracking-normal">
+                {days.length}N{days.length > 1 ? `${days.length - 1}Đ` : ''}
               </span>
               {itinerary.groupType && (
                 <span className="hidden xs:inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold items-center gap-1">
@@ -1076,10 +1075,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                   type="button"
                   disabled={isTogglingVisibility}
                   onClick={handleToggleVisibility}
-                  className={`px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 transition-all cursor-pointer border whitespace-nowrap ${
+                  className={`px-1.5 py-px rounded-md font-semibold inline-flex items-center gap-1 transition-all cursor-pointer border whitespace-nowrap normal-case tracking-normal ${
                     itinerary?.isPublic !== false
-                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
-                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200/80'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200/80'
                   }`}
                   title={itinerary?.isPublic !== false ? 'Lịch trình đang Công khai. Bấm để chuyển sang Riêng tư.' : 'Lịch trình đang Riêng tư. Bấm để chia sẻ Công khai.'}
                 >
@@ -1097,10 +1096,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                 </button>
               ) : (
                 <span
-                  className={`px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 border whitespace-nowrap ${
+                  className={`px-1.5 py-px rounded-md font-semibold inline-flex items-center gap-1 border whitespace-nowrap normal-case tracking-normal ${
                     itinerary?.isPublic !== false
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+                      : 'bg-amber-50 text-amber-800 border-amber-200/80'
                   }`}
                 >
                   {itinerary?.isPublic !== false ? (
@@ -1119,13 +1118,12 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             </div>
 
             {/* Title */}
-            <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-snug line-clamp-2">
+            <h1 className="text-[15px] sm:text-lg font-semibold text-stone-900 tracking-tight leading-snug line-clamp-2">
               {itinerary.title || `Hành Trình Khám Phá ${destinationName}`}
             </h1>
 
-            {/* Concise 1-line summary metadata (replaces bulky 4-KPI strip) */}
-            <p className="text-xs sm:text-sm text-slate-500 flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5">
-              <span className="font-semibold text-slate-700">
+            <p className="text-[11px] sm:text-xs text-stone-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span className="font-semibold text-stone-800">
                 {Number(itinerary.totalBudget || itinerary.budgetTotal || itinerary.budget || 0).toLocaleString('vi-VN')}đ
               </span>
               <span>·</span>
@@ -1151,7 +1149,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="h-8 px-2.5 sm:px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer border border-sky-200/80"
+                className="h-7 px-2 sm:px-2.5 rounded-lg bg-white hover:bg-sky-50 text-sky-800 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-stone-200"
                 title="Chỉnh sửa toàn bộ chuyến đi"
               >
                 <Edit3 className="w-3.5 h-3.5 text-sky-600" />
@@ -1162,7 +1160,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <button
               type="button"
               onClick={handleShare}
-              className="h-8 px-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer border border-slate-200/80"
+              className="h-7 px-2 sm:px-2.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-stone-200"
               title="Sao chép liên kết chia sẻ"
             >
               <Share2 className="w-3.5 h-3.5 text-slate-600" />
@@ -1172,7 +1170,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer"
+              className="w-7 h-7 rounded-lg bg-white hover:bg-stone-100 text-stone-500 hover:text-stone-900 flex items-center justify-center transition-all cursor-pointer border border-stone-200"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4 stroke-[2.5]" />
@@ -1181,7 +1179,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </div>
 
         {/* ─── 2.5. THANH TAB CHÍNH (LỊCH TRÌNH | CHI TIÊU | BẠN ĐỒNG HÀNH) ────── */}
-        <div className="px-4 sm:px-6 bg-white border-b border-slate-200 flex items-center gap-4 sm:gap-5 overflow-x-auto scrollbar-none shrink-0">
+        <div className="px-3.5 sm:px-5 bg-[#faf8f4] border-b border-stone-200/70 flex items-center gap-3 sm:gap-4 overflow-x-auto scrollbar-none shrink-0">
           {[
             { id: 'schedule', label: 'Lịch trình' },
             { id: 'expenses', label: 'Chi tiêu' },
@@ -1191,10 +1189,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               key={tab.id}
               type="button"
               onClick={() => setSectionTab(tab.id)}
-              className={`py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`py-2 text-[12px] sm:text-[13px] font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 sectionTab === tab.id
-                  ? 'border-sky-600 text-sky-700'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'border-stone-800 text-stone-900'
+                  : 'border-transparent text-stone-400 hover:text-stone-700'
               }`}
             >
               {tab.label}
@@ -1204,21 +1202,21 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 3. THANH TAB CHỌN NGÀY (CHỈ HIỆN KHI XEM LỊCH TRÌNH) ────────────── */}
         {sectionTab === 'schedule' && (
-        <div className="px-4 sm:px-6 py-2 bg-white border-b border-slate-200 flex items-center gap-1.5 sm:gap-2 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="px-3.5 sm:px-5 py-1.5 bg-[#f7f4ee] border-b border-stone-200/60 flex items-center gap-1 overflow-x-auto shrink-0 scrollbar-none">
           <button
             type="button"
             onClick={() => {
               setActiveTab('all');
               setSelectedMapPoint(null);
             }}
-            className={`px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+            className={`px-2.5 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1 ${
               activeTab === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-stone-900 text-white'
+                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/80'
             }`}
           >
             <span>Tất cả</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+            <span className={`px-1 rounded text-[10px] font-bold ${activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'}`}>
               {totalPlaces}
             </span>
           </button>
@@ -1235,14 +1233,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                   setActiveTab(String(dayNum));
                   setSelectedMapPoint(null);
                 }}
-                className={`px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`px-2.5 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1 ${
                   isSelected
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-sky-700 text-white'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/80'
                 }`}
               >
                 <span>Ngày {dayNum}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                <span className={`px-1 rounded text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'}`}>
                   {count}
                 </span>
               </button>
@@ -1253,14 +1251,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 4. MOBILE / TABLET SEGMENTED SWITCHER (< 1024px) ───────────────── */}
         {sectionTab === 'schedule' && (
-        <div className="lg:hidden px-3 sm:px-6 py-2 bg-slate-100/80 border-b border-slate-200 flex items-center gap-2 shrink-0">
+        <div className="lg:hidden px-3 sm:px-5 py-1.5 bg-[#efebe3] border-b border-stone-200/70 flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setMobileTab('timeline')}
-            className={`flex-1 min-w-0 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 min-w-0 py-1 px-2 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               mobileTab === 'timeline'
-                ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-stone-900 border border-stone-200'
+                : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <ListFilter className="w-3.5 h-3.5 text-sky-600 shrink-0" />
@@ -1270,10 +1268,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           <button
             type="button"
             onClick={() => setMobileTab('map')}
-            className={`flex-1 min-w-0 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 min-w-0 py-1 px-2 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               mobileTab === 'map'
-                ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-stone-900 border border-stone-200'
+                : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <MapIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
@@ -1284,7 +1282,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 5. NỘI DUNG TAB CHI TIÊU HOẶC BẠN ĐỒNG HÀNH ─────────────────────── */}
         {sectionTab !== 'schedule' ? (
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 bg-slate-50/60">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-[#f7f4ee]">
             <ItineraryExpensesMembersPanel
               itineraryId={itinerary?.id}
               budgetTotal={itinerary?.totalBudget || itinerary?.budgetTotal || itinerary?.budget || 0}
@@ -1295,27 +1293,23 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             />
           </div>
         ) : (
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 bg-slate-50/40 items-start">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 bg-[#f7f4ee] items-start">
           
           {/* CỘT TRÁI (7 CỘT): LỊCH TRÌNH CHI TIẾT TỪNG HOẠT ĐỘNG */}
           <div className={`space-y-5 sm:space-y-6 lg:col-span-7 ${mobileTab === 'timeline' ? 'block' : 'hidden lg:block'}`}>
             {displayedDays.map((dayItem, dayIdx) => (
-              <div key={dayIdx} className="space-y-3.5 sm:space-y-4">
-                
-                {/* Tiêu đề Ngày */}
-                <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200">
-                  <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+              <div key={dayIdx} className="space-y-2">
+
+                <div className="flex items-center gap-2 pb-1 border-b border-stone-200/80">
+                  <span className="w-5 h-5 rounded-md bg-stone-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                     {dayItem.dayNumber || dayIdx + 1}
                   </span>
-                  <div>
-                    <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
-                      {dayItem.title || `Ngày ${dayItem.dayNumber || dayIdx + 1}`}
-                    </h3>
-                  </div>
+                  <h3 className="font-semibold text-[13px] sm:text-sm text-stone-900">
+                    {dayItem.title || `Ngày ${dayItem.dayNumber || dayIdx + 1}`}
+                  </h3>
                 </div>
 
-                {/* Danh sách hoạt động trong ngày */}
-                <div className="space-y-3 sm:space-y-3.5">
+                <div className="space-y-2">
                   {(!dayItem.activities || dayItem.activities.length === 0) ? (
                     <div className="p-6 rounded-2xl bg-white border-2 border-dashed border-slate-200 text-center space-y-2">
                       <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
@@ -1373,18 +1367,17 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                       return (
                         <div
                           key={act.id || actIdx}
-                          className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 hover:border-slate-300 transition-colors"
+                          className="bg-white/90 p-2.5 sm:p-3 rounded-xl border border-stone-200/80 space-y-1.5 hover:border-stone-300 transition-colors"
                         >
-                          {/* Hàng 1: Thời gian & Danh mục & Cụm thao tác */}
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-2">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 text-sm font-black">
-                                <Clock className="w-3.5 h-3.5 text-sky-600" />
+                            <div className="flex items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 text-[11px] font-bold tabular-nums">
+                                <Clock className="w-3 h-3 text-sky-600" />
                                 <span>{act.time || '08:00'}</span>
                               </span>
 
                               {act.category && (
-                                <span className="text-sm font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                                <span className="text-[11px] font-medium text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded-md">
                                   {act.category}
                                 </span>
                               )}
@@ -1412,11 +1405,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                                     city: destinationName
                                   });
                                 }}
-                                className="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-sm font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                className="px-1.5 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/70 text-[11px] font-semibold inline-flex items-center gap-0.5 transition-colors cursor-pointer"
                                 title="Thêm riêng địa điểm này vào lịch trình của bạn"
                               >
                                 <Plus className="w-3 h-3" />
-                                <span>Thêm vào lịch</span>
+                                <span className="hidden sm:inline">Thêm</span>
                               </button>
 
                               {isOwner && (
@@ -1472,12 +1465,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                           </div>
 
                           {/* Hàng 2: Tên hoạt động / địa danh */}
-                          <h4 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
+                          <h4 className="font-semibold text-[13px] sm:text-sm text-stone-900 leading-snug">
                             {act.title}
                           </h4>
 
-                          {/* Hàng 3: Địa chỉ & Link Google Maps gọn gàng */}
-                          <div className="flex items-center justify-between gap-2 text-sm text-slate-600">
+                          <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-stone-500">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <MapPin className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                               <span className="truncate">
@@ -1489,7 +1481,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                               href={mapQueryUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="shrink-0 text-sky-600 hover:text-sky-700 font-semibold inline-flex items-center gap-1 hover:underline text-sm"
+                              className="shrink-0 text-sky-700 hover:text-sky-800 font-medium inline-flex items-center gap-0.5 hover:underline text-[11px]"
                               title="Xem vị trí trên Google Maps"
                             >
                               <span>Chỉ đường</span>
@@ -1499,14 +1491,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
                           {/* Hàng 4: Ghi chú ngắn */}
                           {act.note && (
-                            <p className="text-sm text-slate-500 leading-relaxed">
+                            <p className="text-[12px] text-stone-500 leading-relaxed">
                               {act.note}
                             </p>
                           )}
 
                           {/* Hàng 5: Chi phí & Di chuyển */}
                           {(act.cost || act.transit) && (
-                            <div className="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+                            <div className="pt-1 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
                               {act.cost && (
                                 <span>
                                   Chi phí: <strong className="text-slate-800 font-semibold">{act.cost}</strong>
@@ -1541,7 +1533,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                         setNewActCost('');
                         setNewActNote('');
                       }}
-                      className="w-full py-2.5 rounded-xl bg-sky-50/60 hover:bg-sky-100/70 border border-dashed border-sky-300 text-sky-700 font-extrabold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-1.5 rounded-lg bg-white/70 hover:bg-sky-50 border border-dashed border-sky-300/80 text-sky-800 font-semibold text-[12px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
                     >
                       <Plus className="w-4 h-4 text-sky-600" />
                       <span>Thêm hoạt động vào Ngày {dayItem.dayNumber || dayIdx + 1}</span>
@@ -1557,10 +1549,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           <div className={`space-y-4 lg:col-span-5 lg:sticky lg:top-0 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
             
             {/* 1. BẢN ĐỒ LỘ TRÌNH TƯƠNG TÁC (LEAFLET OPENSTREETMAP THỰC TẾ) */}
-            <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-2.5">
+            <div className="bg-white/90 p-2.5 sm:p-3 rounded-xl border border-stone-200/80 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900 tracking-wide flex items-center gap-1.5">
+                  <h4 className="text-[12px] sm:text-[13px] font-semibold text-stone-900 tracking-tight flex items-center gap-1.5">
                     <Navigation className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     <span className="truncate">Lộ trình {activeTab === 'all' ? 'Toàn Chuyến' : `Ngày ${activeTab}`}</span>
                   </h4>
@@ -1589,7 +1581,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               </div>
 
               {/* KHUNG BẢN ĐỒ LEAFLET THỰC TẾ (RESPONSIVE HEIGHT) */}
-              <div className="relative w-full h-[320px] sm:h-[360px] lg:h-72 rounded-xl overflow-hidden border border-slate-200 z-0">
+              <div className="relative w-full h-[280px] sm:h-[320px] lg:h-64 rounded-lg overflow-hidden border border-stone-200 z-0">
                 {/* Bộ nút chuyển đổi lớp bản đồ nổi */}
                 <div className="absolute top-2.5 right-2.5 z-1000 flex items-center bg-white/95 backdrop-blur-md p-0.5 rounded-lg border border-slate-200/80 shadow-md text-[11px] sm:text-xs font-bold">
                   <button
@@ -1734,11 +1726,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         )}
 
         {/* ─── 6. FOOTER RÕ RÀNG, TINH GỌN, CHUYÊN NGHIỆP ─────────────────────── */}
-        <div className="px-4 sm:px-6 py-2.5 sm:py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-3.5 sm:px-5 py-2 bg-[#faf8f4] border-t border-stone-200/80 flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 sm:px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+            className="px-3 sm:px-4 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 font-semibold text-[12px] sm:text-[13px] transition-colors cursor-pointer border border-stone-200"
           >
             Đóng
           </button>
@@ -1747,7 +1739,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <button
               type="button"
               onClick={() => setIsExportModalOpen(true)}
-              className="px-4 sm:px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95"
+              className="px-3 sm:px-4 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold text-[12px] sm:text-[13px] transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Xuất PDF</span>
