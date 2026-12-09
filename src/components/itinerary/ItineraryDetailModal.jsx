@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
-import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, Users, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
+import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { EditItineraryModal } from './EditItineraryModal';
@@ -1049,93 +1049,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       {/* MODAL CARD CHÍNH - RESPONSIVE TOÀN DIỆN: MOBILE, TABLET & DESKTOP */}
       <div className="wf-modal-panel relative w-full max-w-5xl bg-[#F8F4EC] text-slate-900 rounded-t-2xl sm:rounded-xl shadow-2xl overflow-hidden flex flex-col h-[96dvh] sm:h-[90vh] max-h-[96dvh] border border-ink-200/90 sm:my-auto">
 
-        <div className="px-5 sm:px-7 pt-5 pb-4 bg-white border-b border-ink-200/80 flex items-start justify-between gap-3 shrink-0">
-          <div className="space-y-2 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-              <span className="px-1.5 py-px rounded-md bg-clay-600 text-white font-semibold inline-flex items-center gap-1">
-                <MapPin className="w-2.5 h-2.5 shrink-0" />
-                <span className="truncate max-w-[130px] sm:max-w-none">{destinationName}</span>
-              </span>
-              <span className="px-1.5 py-px rounded-md bg-clay-50 text-clay-800 border border-clay-200 font-semibold whitespace-nowrap">
-                {days.length}N{days.length > 1 ? `${days.length - 1}Đ` : ''}
-              </span>
-              {itinerary.groupType && (
-                <span className="hidden xs:inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold items-center gap-1">
-                  <Users className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span>{itinerary.groupType}</span>
-                </span>
-              )}
-              {/* Quyền riêng tư: chủ sở hữu có thể bấm để chuyển đổi, người xem chỉ đọc */}
-              {isOwner ? (
-                <button
-                  type="button"
-                  disabled={isTogglingVisibility}
-                  onClick={handleToggleVisibility}
-                  className={`px-1.5 py-px rounded-md font-semibold inline-flex items-center gap-1 transition-all cursor-pointer border whitespace-nowrap normal-case tracking-normal ${
-                    itinerary?.isPublic !== false
-                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200/80'
-                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200/80'
-                  }`}
-                  title={itinerary?.isPublic !== false ? 'Lịch trình đang Công khai. Bấm để chuyển sang Riêng tư.' : 'Lịch trình đang Riêng tư. Bấm để chia sẻ Công khai.'}
-                >
-                  {itinerary?.isPublic !== false ? (
-                    <>
-                      <Globe className="w-3 h-3 text-emerald-600" />
-                      <span>Công khai</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-3 h-3 text-amber-600" />
-                      <span>Riêng tư</span>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <span
-                  className={`px-1.5 py-px rounded-md font-semibold inline-flex items-center gap-1 border whitespace-nowrap normal-case tracking-normal ${
-                    itinerary?.isPublic !== false
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
-                      : 'bg-amber-50 text-amber-800 border-amber-200/80'
-                  }`}
-                >
-                  {itinerary?.isPublic !== false ? (
-                    <>
-                      <Globe className="w-3 h-3 text-emerald-600" />
-                      <span>Công khai</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-3 h-3 text-amber-600" />
-                      <span>Riêng tư</span>
-                    </>
-                  )}
-                </span>
-              )}
-            </div>
-
-            {/* Title */}
-            <h1 className="text-lg sm:text-xl font-semibold text-slate-800 tracking-tight leading-snug line-clamp-2">
+        <div className="px-5 sm:px-7 pt-5 pb-3.5 bg-white border-b border-ink-200/80 flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl font-semibold text-slate-800 tracking-tight leading-snug line-clamp-1">
               {String(itinerary.title || `Hành trình ${destinationName}`).replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim()}
             </h1>
-
-            <p className="text-sm text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="font-semibold text-slate-800">
-                {Number(itinerary.totalBudget || itinerary.budgetTotal || itinerary.budget || 0).toLocaleString('vi-VN')}đ
-              </span>
-              <span>·</span>
-              <span>{totalPlaces} điểm dừng</span>
-              {totalRouteDistanceKm > 0 && (
-                <>
-                  <span>·</span>
-                  <span>~{totalRouteDistanceKm} km</span>
-                </>
-              )}
-              {itinerary.departureDate && (
-                <>
-                  <span className="hidden sm:inline">·</span>
-                  <span className="hidden sm:inline">Khởi hành {itinerary.departureDate}</span>
-                </>
-              )}
+            <p className="text-sm text-slate-500 mt-0.5 truncate">
+              {destinationName}
+              {days.length > 0 ? ` · ${days.length}N${days.length > 1 ? `${days.length - 1}Đ` : ''}` : ''}
             </p>
           </div>
 
@@ -1144,8 +1065,19 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             {isOwner && (
               <button
                 type="button"
+                disabled={isTogglingVisibility}
+                onClick={handleToggleVisibility}
+                className="h-8 w-8 rounded-lg bg-white hover:bg-clay-50 text-slate-600 flex items-center justify-center transition-colors cursor-pointer border border-ink-200"
+                title={itinerary?.isPublic !== false ? 'Công khai — bấm để chuyển riêng tư' : 'Riêng tư — bấm để công khai'}
+              >
+                {itinerary?.isPublic !== false ? <Globe className="w-4 h-4 text-clay-600" /> : <Lock className="w-4 h-4 text-amber-700" />}
+              </button>
+            )}
+            {isOwner && (
+              <button
+                type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="h-7 px-2 sm:px-2.5 rounded-lg bg-white hover:bg-clay-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-ink-200"
+                className="h-8 px-2.5 rounded-lg bg-white hover:bg-clay-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-ink-200"
                 title="Chỉnh sửa toàn bộ chuyến đi"
               >
                 <Edit3 className="w-3.5 h-3.5 text-clay-600" />
@@ -1156,7 +1088,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <button
               type="button"
               onClick={handleShare}
-              className="h-7 px-2 sm:px-2.5 rounded-lg bg-white hover:bg-clay-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-ink-200"
+              className="h-8 px-2.5 rounded-lg bg-white hover:bg-clay-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-ink-200"
               title="Sao chép liên kết chia sẻ"
             >
               <Share2 className="w-3.5 h-3.5 text-slate-600" />
@@ -1166,7 +1098,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             <button
               type="button"
               onClick={onClose}
-              className="w-7 h-7 rounded-lg bg-white hover:bg-clay-50 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer border border-ink-200"
+              className="w-8 h-8 rounded-lg bg-white hover:bg-clay-50 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer border border-ink-200"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4 stroke-[2.5]" />
@@ -1293,6 +1225,26 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           
           {/* CỘT TRÁI (7 CỘT): LỊCH TRÌNH CHI TIẾT TỪNG HOẠT ĐỘNG */}
           <div className={`space-y-5 sm:space-y-6 lg:col-span-7 ${mobileTab === 'timeline' ? 'block' : 'hidden lg:block'}`}>
+            <div className="bg-white rounded-xl border border-ink-200/80 px-3.5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div>
+                <p className="text-slate-400 text-xs font-medium">Ngân sách</p>
+                <p className="font-semibold text-slate-800 tabular-nums mt-0.5">
+                  {Number(itinerary.totalBudget || itinerary.budgetTotal || itinerary.budget || 0).toLocaleString('vi-VN')}đ
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-400 text-xs font-medium">Điểm dừng</p>
+                <p className="font-semibold text-slate-800 mt-0.5">{totalPlaces}</p>
+              </div>
+              <div>
+                <p className="text-slate-400 text-xs font-medium">Quãng đường</p>
+                <p className="font-semibold text-slate-800 mt-0.5">{totalRouteDistanceKm > 0 ? `~${totalRouteDistanceKm} km` : '—'}</p>
+              </div>
+              <div>
+                <p className="text-slate-400 text-xs font-medium">Khởi hành</p>
+                <p className="font-semibold text-slate-800 mt-0.5">{itinerary.departureDate || '—'}</p>
+              </div>
+            </div>
             {displayedDays.map((dayItem, dayIdx) => (
               <div key={dayIdx} className="space-y-2">
 
