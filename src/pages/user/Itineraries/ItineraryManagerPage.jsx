@@ -553,7 +553,7 @@ export const ItineraryManagerPage = () => {
         {/* ─── 2. THANH LỌC & TÌM KIẾM 1 HÀNG GỌN ─── */}
         <div className="pb-3 border-b border-ink-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-5 overflow-x-auto scrollbar-none">
             {[
               { id: 'upcoming', label: 'Sắp tới', count: tabCounts.upcoming },
               { id: 'completed', label: 'Hoàn thành', count: tabCounts.completed },
@@ -566,16 +566,19 @@ export const ItineraryManagerPage = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => changeItineraryTab(tab.id)}
-                  className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
+                  className={`relative pb-2 text-[13px] whitespace-nowrap transition-colors flex items-baseline gap-1.5 cursor-pointer bg-transparent border-0 ${
                     isActive
-                      ? 'bg-clay-50 text-clay-700 border-clay-300 font-semibold'
-                      : 'bg-white/80 text-slate-600 border-ink-200/80 hover:bg-white hover:text-slate-800 font-medium'
+                      ? 'text-clay-700 font-semibold'
+                      : 'text-slate-500 hover:text-slate-800 font-medium'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`text-xs font-normal ${isActive ? 'text-clay-500' : 'text-slate-400'}`}>
+                  <span className={`text-[11px] tabular-nums ${isActive ? 'text-clay-500' : 'text-slate-400'}`}>
                     {tab.count}
                   </span>
+                  {isActive && (
+                    <span className="absolute left-0 right-0 -bottom-px h-0.5 rounded-full bg-clay-600" />
+                  )}
                 </button>
               );
             })}
