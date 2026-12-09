@@ -10,7 +10,39 @@ import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExp
 import { EditItineraryModal } from '../../../components/itinerary/EditItineraryModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { computeItineraryStatus } from '../../../utils/itineraryUtils';
+import { pickFallbackImage } from '../../../utils/placeImages';
 import { MapPin, Calendar, Clock, DollarSign, Users, Search, SlidersHorizontal, ChevronRight, Share2, Plus, Compass, X, ArrowRight, Layers, Trash2, Check, Filter, Navigation, Download, Upload, Camera, Globe, Lock, Edit3, Sparkles } from 'lucide-react';
+
+const GENERIC_COVER_MARKERS = [
+  'photo-1559592413-7cec4d0cae2b',
+  'images.unsplash.com/photo-1528127269322',
+];
+
+function isGenericCover(url) {
+  if (!url) return true;
+  return GENERIC_COVER_MARKERS.some((marker) => url.includes(marker));
+}
+
+function resolveItineraryCover(itin) {
+  const raw = (itin?.coverImage || itin?.coverImageUrl || '').trim();
+  if (raw && !isGenericCover(raw)) return raw;
+  const seed = String(itin?.id || itin?.destination || itin?.title || '0');
+  let n = 0;
+  for (let i = 0; i < seed.length; i += 1) n = (n * 31 + seed.charCodeAt(i)) >>> 0;
+  return pickFallbackImage(n) || '/images/hero/nui-may.jpg';
+}
+
+function formatTripDate(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function displayTripTitle(title) {
+  if (!title) return 'Chuyến đi';
+  return String(title).replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim() || title;
+}
 
 export const ItineraryManagerPage = () => {
   usePageSeo({
@@ -625,95 +657,94 @@ export const ItineraryManagerPage = () => {
                 ? `${Number(itin.totalBudget).toLocaleString('vi-VN')}đ`
                 : (itin.budgetPerPerson ? `${Number(itin.budgetPerPerson).toLocaleString('vi-VN')}đ/người` : 'Chưa đặt ngân sách');
 
+              const startLabel = formatTripDate(itin.departureDate || itin.startDate);
+              const endLabel = formatTripDate(itin.returnDate || itin.endDate);
+              const dateLabel = startLabel && endLabel && startLabel !== endLabel
+                ? `${startLabel} – ${endLabel}`
+                : (startLabel || 'Ngày linh hoạt');
+              const stopCount = itin.placesCount || (itin.placesList ? itin.placesList.length : 0);
+              const coverSrc = resolveItineraryCover(itin);
+
               return (
                 <div
                   key={itin.id}
                   onClick={() => setSelectedItinerary(itin)}
-                  className="wf-card-lift group bg-white rounded-xl overflow-hidden border border-slate-300/90 hover:border-slate-400 flex flex-col cursor-pointer"
+                  className="group bg-[#faf8f4] rounded-[1.15rem] overflow-hidden border border-stone-200/90 hover:border-stone-300 flex flex-col cursor-pointer shadow-[0_1px_0_rgba(28,25,23,0.04)]"
                 >
-                  {/* Ảnh bìa gọn gàng */}
-                  <div className="relative h-48 w-full overflow-hidden bg-slate-100 border-b border-slate-200">
+                  <div className="relative h-[11.5rem] w-full overflow-hidden bg-stone-200">
                     <img
-                      src={itin.coverImage || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80'}
-                      alt={itin.title}
-                      className="wf-card-media w-full h-full object-cover"
+                      src={coverSrc}
+                      alt={itin.destination || itin.title}
+                      className="wf-card-media w-full h-full object-cover scale-[1.02] group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/hero/nui-may.jpg';
+                      }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-stone-950/10" />
 
-                    {/* 2 nhãn tối giản góc trên */}
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide uppercase ${
                         statusInfo.statusKey === 'ongoing'
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-amber-400 text-stone-900'
                           : statusInfo.statusKey === 'completed'
-                          ? 'bg-slate-800 text-slate-100'
+                          ? 'bg-stone-800/90 text-stone-100'
                           : statusInfo.statusKey === 'cancelled'
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-emerald-600 text-white'
+                          ? 'bg-rose-700 text-white'
+                          : 'bg-emerald-800/90 text-white'
                       }`}>
                         {statusInfo.label}
                       </span>
 
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
-                        itin.isPublic !== false
-                          ? 'bg-white/95 text-slate-700'
-                          : 'bg-slate-900/85 text-amber-300'
-                      }`}>
-                        {itin.isPublic !== false ? <Globe className="w-3 h-3 text-emerald-600" /> : <Lock className="w-3 h-3" />}
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/35 text-white backdrop-blur-[2px]">
+                        {itin.isPublic !== false ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                         <span>{itin.isPublic !== false ? 'Công khai' : 'Riêng tư'}</span>
                       </span>
                     </div>
 
-                    {/* Điểm đến & Thời lượng */}
-                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
-                      <div className="flex items-center gap-1 font-medium text-xs truncate">
-                        <MapPin className="w-3.5 h-3.5 text-clay-300 shrink-0" />
-                        <span className="truncate">{itin.destination}</span>
+                    <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 text-white">
+                      <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/80 font-medium truncate">
+                          {itin.destination || 'Chưa rõ điểm đến'}
+                        </p>
+                        <p className="text-[15px] font-semibold leading-tight line-clamp-1 mt-0.5">
+                          {displayTripTitle(itin.title)}
+                        </p>
                       </div>
-                      <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-xs font-semibold">
-                        {itin.duration || `${itin.daysCount || 1} ngày`}
+                      <span className="shrink-0 px-1.5 py-0.5 rounded bg-white/95 text-stone-900 text-[11px] font-semibold tabular-nums">
+                        {itin.duration || `${itin.daysCount || 1}N`}
                       </span>
                     </div>
                   </div>
 
-                  {/* Nội dung thẻ */}
-                  <div className="p-4 flex flex-col flex-1 gap-2.5">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-semibold text-[15px] text-slate-800 group-hover:text-clay-700 transition-colors line-clamp-1">
-                          {itin.title}
-                        </h3>
-                        {!isCardOwner && (
-                          <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-medium shrink-0">
-                            Được mời
-                          </span>
-                        )}
+                  <div className="px-3.5 py-3 flex flex-col flex-1 gap-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-[12px] text-stone-600 flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                          <span className="truncate">{dateLabel}</span>
+                        </p>
+                        <p className="text-[12px] text-stone-500 flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                          <span>{stopCount} điểm dừng</span>
+                          {!isCardOwner && (
+                            <span className="ml-1 px-1.5 py-px rounded bg-sky-50 text-sky-800 text-[10px] font-semibold">Được mời</span>
+                          )}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                          {itin.departureDate || 'Linh hoạt'}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                          {itin.placesCount || (itin.placesList ? itin.placesList.length : 0)} điểm dừng
-                        </span>
+                      <div className="text-right shrink-0">
+                        <p className="text-[10px] uppercase tracking-wide text-stone-400">Ngân sách</p>
+                        <p className="text-[13px] font-semibold text-stone-900 tabular-nums">{displayBudget}</p>
                       </div>
                     </div>
 
-                    <div className="mt-auto pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Ngân sách dự kiến</span>
-                      <span className="font-semibold text-sm text-slate-800">{displayBudget}</span>
-                    </div>
-
-                    {/* Hành động */}
-                    <div className="flex items-center gap-1.5 pt-0.5">
+                    <div className="mt-auto pt-2 border-t border-dashed border-stone-200 flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setSelectedItinerary(itin)}
-                        className="flex-1 h-8 px-3 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        className="flex-1 h-8 px-2.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                       >
-                        <span>Mở lịch trình</span>
+                        <span>Xem chuyến đi</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
 
