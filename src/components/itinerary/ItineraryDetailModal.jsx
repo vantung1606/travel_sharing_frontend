@@ -1049,9 +1049,9 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       {/* MODAL CARD CHÍNH - RESPONSIVE TOÀN DIỆN: MOBILE, TABLET & DESKTOP */}
       <div className="wf-modal-panel relative w-full max-w-5xl bg-[#F8F4EC] text-slate-900 rounded-t-2xl sm:rounded-xl shadow-2xl overflow-hidden flex flex-col h-[96dvh] sm:h-[90vh] max-h-[96dvh] border border-ink-200/90 sm:my-auto">
 
-        <div className="px-3.5 sm:px-5 pt-3 pb-2.5 bg-white border-b border-ink-200/80 flex items-start justify-between gap-2 shrink-0">
-          <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px]">
+        <div className="px-5 sm:px-7 pt-5 pb-4 bg-white border-b border-ink-200/80 flex items-start justify-between gap-3 shrink-0">
+          <div className="space-y-2 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
               <span className="px-1.5 py-px rounded-md bg-clay-600 text-white font-semibold inline-flex items-center gap-1">
                 <MapPin className="w-2.5 h-2.5 shrink-0" />
                 <span className="truncate max-w-[130px] sm:max-w-none">{destinationName}</span>
@@ -1175,7 +1175,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </div>
 
         {/* ─── 2.5. THANH TAB CHÍNH (LỊCH TRÌNH | CHI TIÊU | BẠN ĐỒNG HÀNH) ────── */}
-        <div className="px-3.5 sm:px-5 bg-white border-b border-ink-200/80 flex items-center gap-3 sm:gap-4 overflow-x-auto scrollbar-none shrink-0">
+        <div className="px-5 sm:px-7 bg-white border-b border-ink-200/80 flex items-center gap-3 sm:gap-4 overflow-x-auto scrollbar-none shrink-0">
           {[
             { id: 'schedule', label: 'Lịch trình' },
             { id: 'expenses', label: 'Chi tiêu' },
@@ -1198,7 +1198,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 3. THANH TAB CHỌN NGÀY (CHỈ HIỆN KHI XEM LỊCH TRÌNH) ────────────── */}
         {sectionTab === 'schedule' && (
-        <div className="px-3.5 sm:px-5 py-1.5 bg-[#F8F4EC] border-b border-ink-200/70 flex items-center gap-1 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="px-5 sm:px-7 py-2 bg-[#F8F4EC] border-b border-ink-200/70 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
           <button
             type="button"
             onClick={() => {
@@ -1247,7 +1247,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 4. MOBILE / TABLET SEGMENTED SWITCHER (< 1024px) ───────────────── */}
         {sectionTab === 'schedule' && (
-        <div className="lg:hidden px-3 sm:px-5 py-1.5 bg-[#F8F4EC] border-b border-ink-200/70 flex items-center gap-1.5 shrink-0">
+        <div className="lg:hidden px-5 sm:px-7 py-2 bg-[#F8F4EC] border-b border-ink-200/70 flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setMobileTab('timeline')}
@@ -1278,7 +1278,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
         {/* ─── 5. NỘI DUNG TAB CHI TIÊU HOẶC BẠN ĐỒNG HÀNH ─────────────────────── */}
         {sectionTab !== 'schedule' ? (
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-[#F8F4EC]">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F8F4EC]">
             <ItineraryExpensesMembersPanel
               itineraryId={itinerary?.id}
               budgetTotal={itinerary?.totalBudget || itinerary?.budgetTotal || itinerary?.budget || 0}
@@ -1289,7 +1289,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             />
           </div>
         ) : (
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 bg-[#F8F4EC] items-start">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 bg-[#F8F4EC] items-start">
           
           {/* CỘT TRÁI (7 CỘT): LỊCH TRÌNH CHI TIẾT TỪNG HOẠT ĐỘNG */}
           <div className={`space-y-5 sm:space-y-6 lg:col-span-7 ${mobileTab === 'timeline' ? 'block' : 'hidden lg:block'}`}>
@@ -1722,7 +1722,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         )}
 
         {/* ─── 6. FOOTER RÕ RÀNG, TINH GỌN, CHUYÊN NGHIỆP ─────────────────────── */}
-        <div className="px-3.5 sm:px-5 py-2 bg-white border-t border-ink-200/80 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-7 py-3 bg-white border-t border-ink-200/80 flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
