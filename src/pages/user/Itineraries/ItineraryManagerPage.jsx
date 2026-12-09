@@ -669,9 +669,9 @@ export const ItineraryManagerPage = () => {
                 <div
                   key={itin.id}
                   onClick={() => setSelectedItinerary(itin)}
-                  className="group bg-[#faf8f4] rounded-[1.15rem] overflow-hidden border border-stone-200/90 hover:border-stone-300 flex flex-col cursor-pointer shadow-[0_1px_0_rgba(28,25,23,0.04)]"
+                  className="group bg-white rounded-xl overflow-hidden border border-ink-200/90 hover:border-clay-300 flex flex-col cursor-pointer"
                 >
-                  <div className="relative h-[11.5rem] w-full overflow-hidden bg-stone-200">
+                  <div className="relative h-[11.5rem] w-full overflow-hidden bg-clay-50">
                     <img
                       src={coverSrc}
                       alt={itin.destination || itin.title}
@@ -681,37 +681,37 @@ export const ItineraryManagerPage = () => {
                         e.currentTarget.src = '/images/hero/nui-may.jpg';
                       }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-stone-950/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#3d2318]/85 via-[#3d2318]/15 to-transparent" />
 
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide uppercase ${
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${
                         statusInfo.statusKey === 'ongoing'
-                          ? 'bg-amber-400 text-stone-900'
+                          ? 'bg-clay-600 text-white'
                           : statusInfo.statusKey === 'completed'
-                          ? 'bg-stone-800/90 text-stone-100'
+                          ? 'bg-slate-800/85 text-white'
                           : statusInfo.statusKey === 'cancelled'
-                          ? 'bg-rose-700 text-white'
-                          : 'bg-emerald-800/90 text-white'
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-emerald-700/90 text-white'
                       }`}>
                         {statusInfo.label}
                       </span>
 
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/35 text-white backdrop-blur-[2px]">
-                        {itin.isPublic !== false ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white/95 text-slate-700">
+                        {itin.isPublic !== false ? <Globe className="w-3 h-3 text-clay-600" /> : <Lock className="w-3 h-3 text-amber-700" />}
                         <span>{itin.isPublic !== false ? 'Công khai' : 'Riêng tư'}</span>
                       </span>
                     </div>
 
                     <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 text-white">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/80 font-medium truncate">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-clay-100/90 font-medium truncate">
                           {itin.destination || 'Chưa rõ điểm đến'}
                         </p>
                         <p className="text-[15px] font-semibold leading-tight line-clamp-1 mt-0.5">
                           {displayTripTitle(itin.title)}
                         </p>
                       </div>
-                      <span className="shrink-0 px-1.5 py-0.5 rounded bg-white/95 text-stone-900 text-[11px] font-semibold tabular-nums">
+                      <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-white/95 text-clay-800 text-[11px] font-semibold tabular-nums">
                         {itin.duration || `${itin.daysCount || 1}N`}
                       </span>
                     </div>
@@ -720,29 +720,29 @@ export const ItineraryManagerPage = () => {
                   <div className="px-3.5 py-3 flex flex-col flex-1 gap-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
-                        <p className="text-[12px] text-stone-600 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <p className="text-[12px] text-slate-600 flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-clay-500 shrink-0" />
                           <span className="truncate">{dateLabel}</span>
                         </p>
-                        <p className="text-[12px] text-stone-500 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <p className="text-[12px] text-slate-500 flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-clay-500 shrink-0" />
                           <span>{stopCount} điểm dừng</span>
                           {!isCardOwner && (
-                            <span className="ml-1 px-1.5 py-px rounded bg-sky-50 text-sky-800 text-[10px] font-semibold">Được mời</span>
+                            <span className="ml-1 px-1.5 py-px rounded-md bg-clay-50 text-clay-700 text-[10px] font-semibold">Được mời</span>
                           )}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-[10px] uppercase tracking-wide text-stone-400">Ngân sách</p>
-                        <p className="text-[13px] font-semibold text-stone-900 tabular-nums">{displayBudget}</p>
+                        <p className="text-[10px] text-slate-400">Ngân sách</p>
+                        <p className="text-[13px] font-semibold text-slate-800 tabular-nums">{displayBudget}</p>
                       </div>
                     </div>
 
-                    <div className="mt-auto pt-2 border-t border-dashed border-stone-200 flex items-center gap-1">
+                    <div className="mt-auto pt-2 border-t border-ink-200/80 flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setSelectedItinerary(itin)}
-                        className="flex-1 h-8 px-2.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        className="flex-1 h-8 px-2.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                       >
                         <span>Xem chuyến đi</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -761,10 +761,10 @@ export const ItineraryManagerPage = () => {
                               toast.showError('Lỗi cập nhật hiển thị: ' + (err.message || 'Thất bại'));
                             }
                           }}
-                          className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 rounded-lg border border-ink-200 bg-white hover:bg-clay-50 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                           title={itin.isPublic !== false ? 'Đang Công khai — bấm để chuyển Riêng tư' : 'Đang Riêng tư — bấm để Công khai'}
                         >
-                          {itin.isPublic !== false ? <Globe className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-amber-600" />}
+                          {itin.isPublic !== false ? <Globe className="w-3.5 h-3.5 text-clay-600" /> : <Lock className="w-3.5 h-3.5 text-amber-700" />}
                         </button>
                       )}
 
@@ -775,7 +775,7 @@ export const ItineraryManagerPage = () => {
                             e.stopPropagation();
                             setEditingItinerary(itin);
                           }}
-                          className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 rounded-lg border border-ink-200 bg-white hover:bg-clay-50 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                           title="Chỉnh sửa thông tin chuyến đi"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -788,7 +788,7 @@ export const ItineraryManagerPage = () => {
                           e.stopPropagation();
                           setExportModalItinerary(itin);
                         }}
-                        className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg border border-ink-200 bg-white hover:bg-clay-50 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                         title="Tải lịch trình (PDF, Lịch, In ấn)"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -797,7 +797,7 @@ export const ItineraryManagerPage = () => {
                       <button
                         type="button"
                         onClick={(e) => handleShareItinerary(itin, e)}
-                        className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg border border-ink-200 bg-white hover:bg-clay-50 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                         title="Chia sẻ chuyến đi"
                       >
                         <Share2 className="w-3.5 h-3.5" />
@@ -807,7 +807,7 @@ export const ItineraryManagerPage = () => {
                         <button
                           type="button"
                           onClick={(e) => handleDeleteItinerary(itin.id, itin.title, e)}
-                          className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 hover:border-rose-300 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 rounded-lg border border-ink-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
                           title="Xóa lịch trình"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
