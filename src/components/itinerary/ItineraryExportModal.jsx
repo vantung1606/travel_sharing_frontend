@@ -5,7 +5,7 @@ import { X, Download, Calendar, FileText, Copy, Check, FileCode } from 'lucide-r
 export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) => {
   const toast = useToast();
   const tipLabel = adminView ? 'Gợi ý chuyến đi' : 'Mẹo AI';
-  const exportBrand = adminView ? 'Wayfare Travel Sharing' : 'Wayfare Travel Sharing & AI Planner';
+  const exportBrand = 'Wayfare';
 
   // Export Format Tabs: 'pdf' | 'calendar' | 'text' | 'json'
   const [activeTab, setActiveTab] = useState('pdf');
@@ -265,156 +265,148 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
       <style>
         .wayfare-pdf-root, .wayfare-pdf-root * {
           box-sizing: border-box;
-          font-family: "Be Vietnam Pro", "Arimo", "Segoe UI", Arial, sans-serif;
+          font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
         }
         .wayfare-pdf-root {
-          color: #1e293b;
+          color: #1E1A15;
           background: #ffffff;
-          padding: 8px 12px;
-          font-size: 13px;
-          line-height: 1.5;
+          padding: 12px 16px;
+          font-size: 12.5px;
+          line-height: 1.55;
         }
         .wayfare-pdf-root .header-banner {
-          border-bottom: 3px solid #0284c7;
-          padding-bottom: 12px;
-          margin-bottom: 18px;
+          border-bottom: 2px solid #B0522F;
+          padding-bottom: 10px;
+          margin-bottom: 16px;
           display: flex;
           justify-content: space-between;
-          align-items: flex-start;
+          align-items: flex-end;
         }
         .wayfare-pdf-root .brand-logo {
-          font-size: 22px;
-          font-weight: 900;
-          color: #0284c7;
+          font-size: 20px;
+          font-weight: 700;
+          color: #B0522F;
         }
         .wayfare-pdf-root .brand-sub {
           font-size: 11px;
-          color: #64748b;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.8px;
+          color: #6B6154;
         }
         .wayfare-pdf-root .qr-box {
           text-align: right;
           font-size: 11px;
-          color: #64748b;
+          color: #6B6154;
         }
         .wayfare-pdf-root .title-section {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #F8F4EC;
+          border: 1px solid #E6DFD2;
           border-radius: 8px;
-          padding: 14px 18px;
-          margin-bottom: 18px;
+          padding: 12px 16px;
+          margin-bottom: 16px;
         }
         .wayfare-pdf-root .main-title {
-          font-size: 20px;
-          font-weight: 800;
-          color: #0f172a;
+          font-size: 18px;
+          font-weight: 700;
+          color: #1E1A15;
           margin: 0 0 6px 0;
         }
         .wayfare-pdf-root .meta-grid {
           display: flex;
           flex-wrap: wrap;
-          gap: 14px;
+          gap: 12px;
           font-size: 12px;
-          color: #475569;
+          color: #5A5146;
         }
-        .wayfare-pdf-root .meta-item strong { color: #0f172a; }
+        .wayfare-pdf-root .meta-item strong { color: #1E1A15; }
         .wayfare-pdf-root .day-card {
-          border: 1px solid #cbd5e1;
+          border: 1px solid #E6DFD2;
           border-radius: 8px;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
           page-break-inside: avoid;
           overflow: hidden;
         }
         .wayfare-pdf-root .day-header {
-          background: #e0f2fe;
-          color: #0369a1;
-          font-weight: 800;
-          font-size: 14px;
-          padding: 8px 14px;
-          border-bottom: 1px solid #bae6fd;
+          background: #B0522F;
+          color: #ffffff;
+          font-weight: 650;
+          font-size: 13px;
+          padding: 8px 12px;
         }
         .wayfare-pdf-root .activity-row {
-          padding: 10px 14px;
-          border-bottom: 1px dashed #e2e8f0;
+          padding: 9px 12px;
+          border-bottom: 1px solid #F0EBE1;
           page-break-inside: avoid;
         }
         .wayfare-pdf-root .activity-row:last-child { border-bottom: none; }
         .wayfare-pdf-root .act-title {
           font-size: 13px;
-          font-weight: 700;
-          color: #0f172a;
+          font-weight: 650;
+          color: #1E1A15;
           margin-bottom: 2px;
         }
         .wayfare-pdf-root .act-meta {
           font-size: 11.5px;
-          color: #64748b;
-          margin-bottom: 4px;
+          color: #6B6154;
+          margin-bottom: 3px;
         }
         .wayfare-pdf-root .act-note {
           font-size: 11.5px;
-          color: #334155;
-          margin-bottom: 4px;
+          color: #3B332A;
         }
         .wayfare-pdf-root .act-tip {
-          background: #fffbeb;
-          border-left: 3px solid #f59e0b;
+          background: #F8F4EC;
+          border-left: 3px solid #B0522F;
           padding: 4px 8px;
           font-size: 11px;
-          color: #92400e;
-          border-radius: 4px;
+          color: #5A5146;
           margin-top: 4px;
         }
         .wayfare-pdf-root .info-grid {
           display: flex;
-          gap: 14px;
-          margin-top: 18px;
+          gap: 12px;
+          margin-top: 16px;
           page-break-inside: avoid;
         }
         .wayfare-pdf-root .info-col {
           flex: 1;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #F8F4EC;
+          border: 1px solid #E6DFD2;
           border-radius: 8px;
-          padding: 12px 14px;
+          padding: 10px 12px;
           font-size: 11.5px;
         }
         .wayfare-pdf-root .info-col h4 {
           margin: 0 0 6px 0;
-          color: #0f172a;
+          color: #B0522F;
           font-size: 12.5px;
-          border-bottom: 1px solid #cbd5e1;
-          padding-bottom: 4px;
+          font-weight: 700;
         }
         .wayfare-pdf-root .footer-note {
-          margin-top: 20px;
+          margin-top: 18px;
           text-align: center;
           font-size: 10.5px;
-          color: #94a3b8;
-          border-top: 1px solid #e2e8f0;
-          padding-top: 10px;
+          color: #8A7F70;
+          border-top: 1px solid #E6DFD2;
+          padding-top: 8px;
         }
       </style>
       <div class="wayfare-pdf-root">
         <div class="header-banner">
           <div>
             <div class="brand-logo">Wayfare</div>
-            <div class="brand-sub">${adminView ? 'Lịch trình du lịch & Kế hoạch chuyến đi' : 'Hành Trình Du Lịch Thông Minh & Lịch Trình AI'}</div>
+            <div class="brand-sub">Lịch trình du lịch</div>
           </div>
           <div class="qr-box">
-            <div>Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</div>
-            <div style="color: #0284c7; font-weight: bold;">wayfare.vn/community</div>
+            <div>Xuất ngày ${new Date().toLocaleDateString('vi-VN')}</div>
+            <div style="color: #B0522F; font-weight: 650;">wayfare.up.railway.app</div>
           </div>
         </div>
 
         <div class="title-section">
           <h1 class="main-title">${safeTitle}</h1>
           <div class="meta-grid">
-            <div class="meta-item">📍 Điểm đến: <strong>${safeDestination}</strong></div>
-            <div class="meta-item">⏱️ Thời lượng: <strong>${safeDuration}</strong></div>
-            ${includeBudget ? `<div class="meta-item">💰 Ngân sách: <strong>~${Number(budgetPerPerson).toLocaleString('vi-VN')} đ/người</strong> (Tổng: ${Number(totalBudget).toLocaleString('vi-VN')} đ)</div>` : ''}
-            <div class="meta-item">${adminView ? 'Phân loại: <strong>Lịch trình du lịch</strong>' : '✨ Phân loại: <strong>Lộ trình WanderAI Tối Ưu</strong>'}</div>
+            <div class="meta-item">Điểm đến: <strong>${safeDestination}</strong></div>
+            <div class="meta-item">Thời lượng: <strong>${safeDuration}</strong></div>
+            ${includeBudget ? `<div class="meta-item">Ngân sách: <strong>${Number(totalBudget).toLocaleString('vi-VN')} đ</strong></div>` : ''}
           </div>
         </div>
 
@@ -429,7 +421,7 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
                   ${includeBudget && act.cost ? `| 💵 ${escapeHtml(act.cost)}` : ''}
                 </div>
                 ${act.note ? `<div class="act-note">${escapeHtml(act.note)}</div>` : ''}
-                ${includeTips && act.aiTip ? `<div class="act-tip">💡 <strong>${adminView ? tipLabel : 'Mẹo WanderAI'}:</strong> ${escapeHtml(act.aiTip)}</div>` : ''}
+                ${includeTips && act.aiTip ? `<div class="act-tip"><strong>${tipLabel}:</strong> ${escapeHtml(act.aiTip)}</div>` : ''}
               </div>
             `).join('')}
           </div>
@@ -491,280 +483,133 @@ export const ItineraryExportModal = ({ itinerary, onClose, adminView = false }) 
     }
   };
 
+  const formats = [
+    { id: 'pdf', label: 'PDF', icon: Download },
+    { id: 'calendar', label: 'Lịch', icon: Calendar },
+    { id: 'text', label: 'Văn bản', icon: FileText },
+    { id: 'json', label: 'JSON', icon: FileCode }
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/35 backdrop-blur-[2px] overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-100 my-auto">
-        
-        {/* Accent Top Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-sky-500 via-sky-500 to-amber-500 shrink-0" />
-
-        {/* Modal Header */}
-        <div className="px-6 py-4.5 bg-white border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
-              <Download className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-display font-extrabold text-base text-slate-900">
-                  Xuất bản & Tải xuống Lịch trình
-                </h3>
-                <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-sm font-extrabold">
-                  Offline Ready
-                </span>
-              </div>
-              <p className="text-sm text-slate-500 line-clamp-1">
-                {title} • {duration}
-              </p>
-            </div>
+    <div
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-lg bg-[#F8F4EC] sm:rounded-xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col border border-ink-200/90 max-h-[92dvh] sm:max-h-[88vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 sm:px-6 pt-4 pb-3 bg-white border-b border-ink-200/80 flex items-start justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-semibold text-lg text-slate-800">Xuất lịch trình</h3>
+            <p className="text-sm text-slate-500 truncate mt-0.5">{title}</p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white hover:bg-clay-50 text-slate-500 border border-ink-200 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-          
-          {/* Format Selector Tabs */}
-          <div>
-            <label className="text-sm font-bold text-slate-700 block mb-2">
-              Chọn định dạng tải xuống phù hợp:
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { id: 'pdf', label: 'Cẩm nang PDF (.pdf)', icon: Download, badge: 'Phổ biến nhất' },
-                { id: 'calendar', label: 'Lịch ĐT (.ics)', icon: Calendar, badge: 'Apple / Google' },
-                { id: 'text', label: 'Bản Tóm tắt Zalo', icon: FileText, badge: 'Gửi nhóm' },
-                { id: 'json', label: 'Dữ liệu JSON', icon: FileCode, badge: 'Sao lưu' }
-              ].map(tab => {
-                const Icon = tab.icon;
-                const isSelected = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between h-22 ${
-                      isSelected
-                        ? 'border-sky-500 bg-sky-50/70 shadow-xs ring-2 ring-sky-500/20'
-                        : 'border-slate-200/80 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <Icon className={`w-4 h-4 ${isSelected ? 'text-sky-600' : 'text-slate-400'}`} />
-                      <span className={`text-sm font-bold px-1.5 py-0.5 rounded-full ${
-                        isSelected ? 'bg-sky-200 text-sky-800' : 'bg-slate-100 text-slate-500'
-                      }`}>
-                        {tab.badge}
-                      </span>
-                    </div>
-                    <div>
-                      <span className={`block font-bold text-sm ${isSelected ? 'text-sky-950' : 'text-slate-700'}`}>
-                        {tab.label}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+        <div className="px-5 sm:px-6 py-4 space-y-4 overflow-y-auto flex-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            {formats.map((tab) => {
+              const Icon = tab.icon;
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`py-2.5 rounded-lg border text-sm font-semibold flex flex-col items-center gap-1 cursor-pointer ${
+                    isSelected
+                      ? 'bg-clay-600 text-white border-clay-600'
+                      : 'bg-white text-slate-600 border-ink-200 hover:bg-clay-50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Options Customization Box */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-            <span className="text-sm font-bold text-slate-700 block">
-              Tùy chọn nội dung xuất bản:
-            </span>
+          <div className="bg-white rounded-xl border border-ink-200/80 p-3.5 space-y-2.5">
+            <p className="text-sm font-semibold text-slate-800">Nội dung kèm theo</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-700">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeBudget}
-                  onChange={(e) => setIncludeBudget(e.target.checked)}
-                  className="rounded text-sky-600 focus:ring-sky-500"
-                />
-                <span>Đính kèm Bảng dự toán chi phí</span>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={includeBudget} onChange={(e) => setIncludeBudget(e.target.checked)} className="rounded text-clay-600 focus:ring-clay-500" />
+                <span>Chi phí</span>
               </label>
-
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeTips}
-                  onChange={(e) => setIncludeTips(e.target.checked)}
-                  className="rounded text-sky-600 focus:ring-sky-500"
-                />
-                <span>{adminView ? 'Đính kèm gợi ý chuyến đi' : 'Đính kèm Mẹo thông minh WanderAI'}</span>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={includeTips} onChange={(e) => setIncludeTips(e.target.checked)} className="rounded text-clay-600 focus:ring-clay-500" />
+                <span>Gợi ý</span>
               </label>
-
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeChecklist}
-                  onChange={(e) => setIncludeChecklist(e.target.checked)}
-                  className="rounded text-sky-600 focus:ring-sky-500"
-                />
-                <span>Đính kèm Checklist đồ dùng đi phượt</span>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={includeChecklist} onChange={(e) => setIncludeChecklist(e.target.checked)} className="rounded text-clay-600 focus:ring-clay-500" />
+                <span>Hành trang</span>
               </label>
-
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeEmergency}
-                  onChange={(e) => setIncludeEmergency(e.target.checked)}
-                  className="rounded text-sky-600 focus:ring-sky-500"
-                />
-                <span>Đính kèm Số cứu hộ & Khẩn cấp</span>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={includeEmergency} onChange={(e) => setIncludeEmergency(e.target.checked)} className="rounded text-clay-600 focus:ring-clay-500" />
+                <span>Số khẩn cấp</span>
               </label>
             </div>
           </div>
 
-          {/* Tab Specific Content Preview & Actions */}
           {activeTab === 'pdf' && (
-            <div className="p-4.5 rounded-2xl border border-sky-100 bg-sky-50/40 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
-                  <Download className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    Cẩm nang Hành trình PDF (.pdf)
-                  </h4>
-                  <p className="text-sm text-slate-600 mt-0.5">
-                    Xuất trực tiếp file PDF chuẩn A4 có đầy đủ logo Wayfare, chi tiết lộ trình từng ngày, địa chỉ chính xác và mẹo hay để lưu trên máy tính hoặc điện thoại khi không có sóng mạng.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleDownloadPDF}
-                  disabled={isExporting}
-                  className="ocean-gradient text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-500/20 hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{isExporting ? 'Đang tạo file PDF...' : 'Tải xuống file PDF (.pdf)'}</span>
-                </button>
-              </div>
-            </div>
+            <p className="text-sm text-slate-600">File A4, đủ ngày và điểm dừng, dùng được khi không có mạng.</p>
           )}
-
           {activeTab === 'calendar' && (
-            <div className="p-4.5 rounded-2xl border border-sky-100 bg-sky-50/40 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
-                  <Calendar className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    Đồng bộ Lịch Điện Thoại (.ics - iCalendar)
-                  </h4>
-                  <p className="text-sm text-slate-600 mt-0.5">
-                    File lịch chuẩn quốc tế (.ics) tự động tạo các sự kiện theo từng mốc giờ và địa điểm. Tương thích trực tiếp với iPhone (Apple Calendar), Android (Google Calendar) và Outlook.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={handleDownloadICS}
-                  className="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Tải file Lịch điện thoại (.ics)</span>
-                </button>
-              </div>
-            </div>
+            <p className="text-sm text-slate-600">File .ics mở được trên Apple Calendar, Google Calendar và Outlook.</p>
           )}
-
           {activeTab === 'text' && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-700">
-                  Xem trước bản tóm tắt gửi nhóm:
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopyText}
-                    className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer border border-sky-200"
-                  >
-                    {copiedText ? <Check className="w-3.5 h-3.5 text-sky-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedText ? 'Đã chép!' : 'Sao chép nhanh'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadTxt}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Tải file .txt</span>
-                  </button>
-                </div>
-              </div>
-
-              <textarea
-                readOnly
-                value={textSummary}
-                rows={8}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-mono text-slate-700 outline-none select-all"
-              />
-            </div>
-          )}
-
-          {activeTab === 'json' && (
-            <div className="p-4.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0">
-                  <FileCode className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    Xuất dữ liệu cấu trúc Wayfare (.json)
-                  </h4>
-                  <p className="text-sm text-slate-600 mt-0.5">
-                    {adminView
-                      ? 'Lưu trữ dữ liệu các ngày, điểm dừng, chi phí và thông tin bổ sung để lưu trữ hoặc tích hợp vào hệ thống khác.'
-                      : 'Lưu trữ trọn vẹn dữ liệu JSON các ngày, trạm dừng chân, chi phí và cấu hình AI để lưu trữ cá nhân hoặc tích hợp vào hệ thống khác.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={handleDownloadJSON}
-                  className="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                >
+            <div className="space-y-2">
+              <textarea readOnly value={textSummary} rows={7} className="w-full rounded-lg border border-ink-200 bg-white p-3 text-sm font-mono text-slate-700 outline-none" />
+              <div className="flex gap-2">
+                <button type="button" onClick={handleCopyText} className="flex-1 h-10 rounded-lg bg-white border border-ink-200 text-slate-700 text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-clay-50">
+                  {copiedText ? <Check className="w-4 h-4 text-clay-600" /> : <Copy className="w-4 h-4" />}
+                  {copiedText ? 'Đã chép' : 'Sao chép'}
+                </button>
+                <button type="button" onClick={handleDownloadTxt} className="flex-1 h-10 rounded-lg bg-white border border-ink-200 text-slate-700 text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-clay-50">
                   <Download className="w-4 h-4" />
-                  <span>Tải file JSON (.json)</span>
+                  Tải .txt
                 </button>
               </div>
             </div>
           )}
-
+          {activeTab === 'json' && (
+            <p className="text-sm text-slate-600">Sao lưu dữ liệu thô của chuyến đi.</p>
+          )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-sm text-slate-500">
-            Wayfare Offline Travel Export Utility v2.5
-          </span>
+        <div className="px-5 sm:px-6 py-3 bg-white border-t border-ink-200/80 flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition-colors cursor-pointer"
+            className="h-10 px-4 rounded-lg bg-white border border-ink-200 text-slate-700 text-sm font-semibold cursor-pointer hover:bg-clay-50"
           >
             Đóng
           </button>
+          <button
+            type="button"
+            disabled={isExporting && activeTab === 'pdf'}
+            onClick={() => {
+              if (activeTab === 'pdf') handleDownloadPDF();
+              else if (activeTab === 'calendar') handleDownloadICS();
+              else if (activeTab === 'text') handleDownloadTxt();
+              else handleDownloadJSON();
+            }}
+            className="flex-1 h-10 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+          >
+            <Download className="w-4 h-4" />
+            {activeTab === 'pdf' && (isExporting ? 'Đang tạo PDF…' : 'Tải PDF')}
+            {activeTab === 'calendar' && 'Tải lịch (.ics)'}
+            {activeTab === 'text' && 'Tải văn bản'}
+            {activeTab === 'json' && 'Tải JSON'}
+          </button>
         </div>
-
       </div>
     </div>
   );

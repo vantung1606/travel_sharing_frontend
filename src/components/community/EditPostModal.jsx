@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { X, MapPin, ImageIcon, Video, Upload, Loader2, Send, ShieldCheck, Sparkles, Lock, Globe, Flame, Compass, CheckCircle2 } from 'lucide-react';
+import { X, MapPin, ImageIcon, Video, Upload, Loader2, Send, ShieldCheck, Sparkles, Lock, Globe, UserCheck, Flame, Compass, CheckCircle2 } from 'lucide-react';
 import { postApi, uploadApi, placeApi } from '../../services/api';
 import { useToast } from '../common/Toast';
 import { CustomSelect } from '../common/CustomSelect';
@@ -204,6 +204,18 @@ export const EditPostModal = ({ post, onClose, onPostUpdated }) => {
               >
                 <Globe className="w-3 h-3" />
                 <span>Công khai</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibility('FRIENDS')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                  visibility === 'FRIENDS'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <UserCheck className="w-3 h-3" />
+                <span>Bạn bè</span>
               </button>
               <button
                 type="button"
