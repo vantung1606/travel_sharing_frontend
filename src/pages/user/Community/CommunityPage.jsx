@@ -2513,7 +2513,12 @@ export const CommunityPage = () => {
                     <>
                       {/* Post Title & Content (Nổi bật hơn, bài viết ngắn tự động tăng cỡ chữ) */}
                       <div className="space-y-1.5 sm:space-y-2">
-                        {post.title && (
+                        {post.title && (() => {
+                          const itinName = String(post.itineraryTitle || '').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim();
+                          const titleNorm = String(post.title).replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim().toLowerCase();
+                          const hidesDuplicate = hasItinerary && itinName && titleNorm === itinName.toLowerCase();
+                          if (hidesDuplicate) return null;
+                          return (
                           <h3
                             onClick={() => setSelectedPostForDetail(post)}
                             className="font-bold text-base sm:text-lg text-[#1E1A15] leading-snug hover:text-clay-600 transition-colors cursor-pointer tracking-tight"
@@ -2521,7 +2526,8 @@ export const CommunityPage = () => {
                           >
                             {post.title}
                           </h3>
-                        )}
+                          );
+                        })()}
                         {post.content && (
                           <div>
                             {(() => {
@@ -2723,16 +2729,37 @@ export const CommunityPage = () => {
                   {!post.sharedPost && hasItinerary && (
                     <div
                       onClick={() => handleViewItineraryDetails(post)}
-                      className="px-3 py-2.5 rounded-xl bg-clay-50/60 hover:bg-clay-50 border border-ink-200/80 transition-colors cursor-pointer group/itin flex items-center justify-between gap-3"
+                      className="overflow-hidden rounded-[6px] border border-ink-200/90 bg-[#FFFDF8] hover:border-clay-300 transition-colors cursor-pointer group/itin"
                       title="Xem chi tiết lịch trình"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Route className="w-4 h-4 text-clay-600 shrink-0" />
-                        <h5 className="font-semibold text-sm text-slate-800 truncate group-hover/itin:text-clay-700">
-                          {String(post.itineraryTitle || 'Lịch trình đính kèm').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim()}
-                        </h5>
+                      {post.itineraryCoverImageUrl ? (
+                        <div className="relative h-28 sm:h-36 bg-ink-100">
+                          <img
+                            src={post.itineraryCoverImageUrl}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/55 to-transparent" />
+                          <p className="absolute bottom-2 left-3 right-3 text-sm font-semibold text-white truncate">
+                            {String(post.itineraryTitle || 'Lịch trình').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim()}
+                          </p>
+                        </div>
+                      ) : null}
+                      <div className="px-3 py-2.5 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          {!post.itineraryCoverImageUrl && (
+                            <h5 className="font-semibold text-sm text-slate-800 truncate group-hover/itin:text-clay-700">
+                              {String(post.itineraryTitle || 'Lịch trình đính kèm').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim()}
+                            </h5>
+                          )}
+                          <p className="text-[11px] text-ink-500 mt-0.5 truncate">
+                            {[post.itineraryDestination, post.itineraryDuration, post.itineraryPlacesCount ? `${post.itineraryPlacesCount} điểm` : null]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-clay-600 shrink-0 group-hover/itin:translate-x-0.5 transition-transform" />
                       </div>
-                      <ArrowRight className="w-4 h-4 text-clay-600 shrink-0 group-hover/itin:translate-x-0.5 transition-transform" />
                     </div>
                   )}
 
