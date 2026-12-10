@@ -7,6 +7,7 @@ import { useConfirm } from '../../../components/common/ConfirmModal';
 import { itineraryApi, uploadApi } from '../../../services/api';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
+import { ItineraryShareModal } from '../../../components/itinerary/ItineraryShareModal';
 import { EditItineraryModal } from '../../../components/itinerary/EditItineraryModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { computeItineraryStatus } from '../../../utils/itineraryUtils';
@@ -108,6 +109,7 @@ export const ItineraryManagerPage = () => {
   // Selected Itinerary for Detail Modal
   const [selectedItinerary, setSelectedItinerary] = useState(null);
   const [exportModalItinerary, setExportModalItinerary] = useState(null);
+  const [shareModalItinerary, setShareModalItinerary] = useState(null);
   const [editingItinerary, setEditingItinerary] = useState(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -394,16 +396,10 @@ export const ItineraryManagerPage = () => {
     };
   }, [itineraries]);
 
-  // Handle Share
   const handleShareItinerary = (itin, e) => {
     e.stopPropagation();
     if (!requireAuth('chia sẻ lịch trình')) return;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.origin + `/itineraries?id=${itin.id}`);
-      toast.showSuccess(`Đã sao chép liên kết chia sẻ: "${itin.title}"`);
-    } else {
-      toast.showInfo('Đã tạo liên kết chia sẻ nhóm thành công!');
-    }
+    setShareModalItinerary(itin);
   };
 
   // Handle Delete Trip
@@ -868,6 +864,13 @@ export const ItineraryManagerPage = () => {
         <ItineraryExportModal
           itinerary={exportModalItinerary}
           onClose={() => setExportModalItinerary(null)}
+        />
+      )}
+
+      {shareModalItinerary && (
+        <ItineraryShareModal
+          itinerary={shareModalItinerary}
+          onClose={() => setShareModalItinerary(null)}
         />
       )}
 

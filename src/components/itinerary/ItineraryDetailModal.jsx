@@ -7,6 +7,7 @@ import { useApp } from '../../context/AppContext';
 import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
+import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
 import { AddToTripModal } from '../../pages/user/Explore/components/AddToTripModal';
@@ -434,6 +435,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   // Chế độ xem trên Mobile & Tablet (< 1024px): 'timeline' (Lịch trình) hoặc 'map' (Bản đồ & Lộ trình)
   const [mobileTab, setMobileTab] = useState('timeline');
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [selectedMapPoint, setSelectedMapPoint] = useState(null);
   const [isMapFullscreen, setIsMapFullscreen] = useState(false);
   const [mapLayer, setMapLayer] = useState('standard'); // 'standard' | 'satellite' | 'topo'
@@ -908,26 +910,13 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     [itinerary?.destination, itinerary?.details, itinerary?.activities]
   );
 
-  const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/itineraries?id=${itinerary.id}`;
-    const title = itinerary.title || destinationName || 'Lịch trình du lịch Wayfare';
-    const text = `Khám phá kế hoạch lịch trình "${title}" trên Wayfare Travel! 🌟`;
-
-    if (navigator.share && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title, text, url: shareUrl });
-        return;
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
+  const handleShare = () => {
+    if (!isLoggedIn) {
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      return;
     }
-
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(shareUrl);
-      toast.showSuccess(`Đã sao chép liên kết chia sẻ lịch trình vào bộ nhớ tạm! 🎉`);
-    } else {
-      toast.showInfo(`Liên kết chia sẻ: ${shareUrl}`);
-    }
+    setIsShareModalOpen(true);
   };
 
   // Tính tổng số địa điểm dừng chân
@@ -1089,7 +1078,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               type="button"
               onClick={handleShare}
               className="h-8 px-2.5 rounded-lg bg-white hover:bg-clay-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer border border-ink-200"
-              title="Sao chép liên kết chia sẻ"
+              title="Chia sẻ lịch trình"
             >
               <Share2 className="w-3.5 h-3.5 text-slate-600" />
               <span className="hidden sm:inline">Chia sẻ</span>
@@ -1683,6 +1672,13 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           adminView={adminView}
           itinerary={itinerary}
           onClose={() => setIsExportModalOpen(false)}
+        />
+      )}
+
+      {isShareModalOpen && (
+        <ItineraryShareModal
+          itinerary={itinerary}
+          onClose={() => setIsShareModalOpen(false)}
         />
       )}
 
