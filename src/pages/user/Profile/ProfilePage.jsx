@@ -313,17 +313,19 @@ export const ProfilePage = () => {
     return displayPosts.reduce((acc, p) => acc + (p.likeCount ?? p.likesCount ?? 0), 0);
   }, [displayPosts]);
 
-  const userTotalXP = calculateUserXP({
-    itinsCount,
-    postsCount,
-    followersCount: activeFollowersCount
-  });
+  const userTotalXP = typeof profileData?.xp === 'number'
+    ? profileData.xp
+    : (typeof currentUser?.xp === 'number' ? currentUser.xp : calculateUserXP({
+      itinsCount,
+      postsCount,
+      followersCount: activeFollowersCount
+    }));
 
   const currentTier = getUserTier({
     ...currentUser,
     ...profileData,
     tier: profileData?.tier || currentUser?.tier,
-    totalXp: userTotalXP
+    xp: userTotalXP
   });
   const nextTier = getNextTier(currentTier);
   const progressPercent = calculateTierProgress(userTotalXP, currentTier, nextTier);

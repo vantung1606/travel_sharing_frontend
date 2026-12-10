@@ -126,43 +126,12 @@ export const getUserTier = (userOrXP) => {
   }
 
   const user = userOrXP;
-
-  // 1. Tính điểm hoạt động thực tế (XP)
-  const xp = calculateUserXP(user);
-  let xpTierLevel = 1;
-  if (xp >= 800) xpTierLevel = 4;
-  else if (xp >= 400) xpTierLevel = 3;
-  else if (xp >= 150) xpTierLevel = 2;
-
-  // 2. Kiểm tra tier / authorTier từ CSDL hoặc API Backend
-  let dbTierLevel = 1;
   const rawTier = String(user.tier || user.authorTier || '').trim().toLowerCase();
-  if (rawTier === 'diamond' || rawTier === 'kim cương' || rawTier === 'vip') dbTierLevel = 4;
-  else if (rawTier === 'gold' || rawTier === 'vàng') dbTierLevel = 3;
-  else if (rawTier === 'silver' || rawTier === 'bạc') dbTierLevel = 2;
-  else if (rawTier === 'bronze' || rawTier === 'đồng') dbTierLevel = 1;
-
-  // 3. Kiểm tra theo rank hoặc role text
-  const rawRank = String(user.rank || user.role || user.authorRole || '').trim().toLowerCase();
-  if (rawRank.includes('kim cương') || rawRank.includes('diamond')) dbTierLevel = Math.max(dbTierLevel, 4);
-  else if (rawRank.includes('vàng') || rawRank.includes('gold')) dbTierLevel = Math.max(dbTierLevel, 3);
-  else if (rawRank.includes('bạc') || rawRank.includes('silver')) dbTierLevel = Math.max(dbTierLevel, 2);
-
-  if (rawRank.includes('quản trị viên') || rawRank.includes('admin') || rawRank.includes('quản trị')) {
-    dbTierLevel = Math.max(dbTierLevel, 4);
-  }
-
-  if (Array.isArray(user.roles) && user.roles.some(r => {
-    if (typeof r === 'string') return r.includes('ADMIN');
-    if (r?.name) return String(r.name).includes('ADMIN');
-    return false;
-  })) {
-    dbTierLevel = Math.max(dbTierLevel, 4);
-  }
-
-  // Kết quả cuối cùng là cấp cao nhất giữa cấu hình CSDL và thành tích XP thực tế
-  const finalLevel = Math.max(dbTierLevel, xpTierLevel);
-  return TIERS[finalLevel - 1] || TIERS[0];
+  if (rawTier === 'diamond' || rawTier === 'kim cương' || rawTier === 'vip') return TIERS[3];
+  if (rawTier === 'gold' || rawTier === 'vàng') return TIERS[2];
+  if (rawTier === 'silver' || rawTier === 'bạc') return TIERS[1];
+  if (rawTier === 'bronze' || rawTier === 'đồng') return TIERS[0];
+  return getUserTier(calculateUserXP(user));
 };
 
 /**

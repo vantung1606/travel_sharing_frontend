@@ -540,6 +540,10 @@ export const AppProvider = ({ children }) => {
       tripsCount: typeof userData.tripsCount === 'number' ? userData.tripsCount : 0,
       savedItinerariesCount: typeof userData.savedItinerariesCount === 'number' ? userData.savedItinerariesCount : 0,
       tier: userData.tier || 'bronze',
+      xp: typeof userData.xp === 'number' ? userData.xp : 0,
+      itinerariesCount: typeof userData.itinerariesCount === 'number' ? userData.itinerariesCount : 0,
+      postsCount: typeof userData.postsCount === 'number' ? userData.postsCount : 0,
+      followersCount: typeof userData.followersCount === 'number' ? userData.followersCount : 0,
       roles: Array.isArray(userData.roles) && userData.roles.length > 0
         ? userData.roles
         : ['ROLE_USER'],
