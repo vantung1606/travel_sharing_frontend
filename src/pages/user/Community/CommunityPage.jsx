@@ -27,10 +27,10 @@ import { formatDisplayDateTime, formatDisplayTimeAgo } from '../../../utils/date
 import { AtSign, Heart, MessageCircle, MessageSquare, Share2, Bookmark, MapPin, Award, TrendingUp, Compass, Route, Copy, DollarSign, Camera, Image as ImageIcon, CheckCircle2, Send, Search, SlidersHorizontal, Filter, Plus, PlusCircle, X, Loader2, Eye, MoreHorizontal, ChevronLeft, ChevronRight, ArrowRight, Flame, Check, UserCheck, ShieldCheck, AlertCircle, AlertTriangle, ShieldAlert, Lock, Globe, Upload, Video, Trash2, Edit, UserPlus, CornerDownRight, Flag, EyeOff, BookOpen } from 'lucide-react';
 
 const FEED_SCOPES = [
-  { id: 'all', label: 'Khám phá dành cho bạn', icon: Compass },
-  { id: 'following', label: 'Đang theo dõi', icon: UserCheck },
-  { id: 'saved', label: 'Bài viết đã lưu', icon: Bookmark },
-  { id: 'mine', label: 'Bài của tôi', icon: BookOpen }
+  { id: 'all', label: 'Khám phá dành cho bạn', shortLabel: 'Khám phá', icon: Compass },
+  { id: 'following', label: 'Đang theo dõi', shortLabel: 'Theo dõi', icon: UserCheck },
+  { id: 'saved', label: 'Bài viết đã lưu', shortLabel: 'Đã lưu', icon: Bookmark },
+  { id: 'mine', label: 'Bài của tôi', shortLabel: 'Của tôi', icon: BookOpen }
 ];
 const VALID_FEED_SCOPES = new Set(FEED_SCOPES.map(scope => scope.id));
 
@@ -1861,7 +1861,7 @@ export const CommunityPage = () => {
           {/* ========================================================= */}
           <div className="space-y-2.5">
             {/* TIER 1: FEED SCOPE TABS */}
-            <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto no-scrollbar">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white border border-ink-200/90 shadow-sm">
               {FEED_SCOPES.map(scope => {
                 const Icon = scope.icon;
                 const isActive = feedScope === scope.id;
@@ -1869,6 +1869,8 @@ export const CommunityPage = () => {
                 return (
                   <button
                     key={scope.id}
+                    type="button"
+                    title={scope.label}
                     onClick={() => {
                       if ((scope.id === 'following' || scope.id === 'saved' || scope.id === 'mine') && !isLoggedIn) {
                         requireAuth(`xem mục "${scope.label}"`);
@@ -1876,14 +1878,14 @@ export const CommunityPage = () => {
                       }
                       changeFeedScope(scope.id);
                     }}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 border-b-2 -mb-px text-xs sm:text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2 rounded-lg text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer ${
                       isActive
-                        ? 'border-clay-600 text-clay-700'
-                        : 'border-transparent text-[#6B6154] hover:text-[#1E1A15]'
+                        ? 'bg-clay-600 text-white'
+                        : 'text-slate-600 hover:bg-clay-50 hover:text-clay-700'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-clay-600' : 'text-[#8A7F70]'}`} />
-                    <span className="truncate">{scope.label}</span>
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-clay-600'}`} />
+                    <span className="leading-tight">{scope.shortLabel}</span>
                   </button>
                 );
               })}
