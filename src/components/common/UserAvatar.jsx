@@ -84,8 +84,10 @@ export const UserAvatar = ({
       {/* Vòng hào quang khung Avatar theo cấp độ (Avatar Frame Effect) */}
       <div
         className={`w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 ${
-          currentTier.avatarEffect || ''
-        } ${currentTier.avatarRing || 'ring-2 ring-ink-200/80'}`}
+          currentTier.avatarEffect
+            ? currentTier.avatarEffect
+            : (currentTier.avatarRing || 'ring-2 ring-ink-200/80')
+        }`}
       >
         {rawAvatarUrl && failedAvatarUrl !== rawAvatarUrl ? (
           <img

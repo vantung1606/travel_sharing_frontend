@@ -10,6 +10,7 @@ import { TravelPassportCardModal } from '../../../components/profile/TravelPassp
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
 import { User, MapPin, Heart, Award, Sparkles, Share2, Bookmark, MessageCircle, Route, Edit, Camera, Star, PlusCircle, Zap, Globe, X, Users, UserCheck, Loader2, Copy, Eye, ArrowRight, Lock, Compass, Phone, CheckCircle2, ChevronLeft, ChevronRight, Crown, Trash2, Settings } from 'lucide-react';
+import { UserAvatar } from '../../../components/common/UserAvatar';
 import { TierPromotionModal } from '../../../components/common/TierPromotionModal';
 import { TravelFootprintSection } from '../../../components/profile/TravelFootprintSection';
 import { ChangePasswordModal } from '../../../components/profile/ChangePasswordModal';
@@ -427,21 +428,25 @@ export const ProfilePage = () => {
             
             {/* Avatar & Main Info */}
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
-              {/* Avatar with Prestige Tier Frame */}
+              {/* Avatar with Prestige Tier Frame — cùng UserAvatar với navbar */}
               <div className="relative -mt-16 sm:-mt-20 shrink-0 group">
-                <div className={`rounded-full transition-all duration-300 ${currentTier.avatarEffect}`}>
-                  <img
-                    src={currentUser.avatar || profileData?.avatarUrl}
-                    alt={currentUser.name}
-                    className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover bg-white ring-4 ring-[#FFFDF8] shadow-md ${currentTier.avatarRing} transition-transform group-hover:scale-[1.02]`}
-                  />
-                </div>
-                
-                {/* Upload Avatar Overlay Button */}
+                <UserAvatar
+                  user={{
+                    ...currentUser,
+                    ...profileData,
+                    avatar: currentUser.avatar || profileData?.avatarUrl,
+                    avatarUrl: currentUser.avatar || profileData?.avatarUrl,
+                    tier: profileData?.tier || currentUser?.tier,
+                    xp: userTotalXP
+                  }}
+                  size="hero"
+                  showBadge
+                />
+
                 <button
                   onClick={() => avatarInputRef.current?.click()}
                   disabled={isUploadingAvatar}
-                  className="absolute inset-0 rounded-full bg-ink-950/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[11px] font-bold cursor-pointer"
+                  className="absolute inset-0 rounded-full bg-ink-950/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[11px] font-bold cursor-pointer z-10"
                   title="Thay đổi ảnh đại diện"
                 >
                   {isUploadingAvatar ? (
@@ -453,14 +458,6 @@ export const ProfilePage = () => {
                     </>
                   )}
                 </button>
-
-                {/* Prestige Rank Badge */}
-                <span
-                  className={`absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shadow-md border-2 border-[#FFFDF8] cursor-pointer transition-transform group-hover:scale-110 ${currentTier.cornerBg}`}
-                  title={`Cấp độ: ${currentTier.name} (${currentTier.nameEn}) • ${userTotalXP} XP`}
-                >
-                  {currentTier.cornerIcon}
-                </span>
               </div>
 
               {/* User Details */}
