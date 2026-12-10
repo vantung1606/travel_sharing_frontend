@@ -15,7 +15,7 @@ import { TierPromotionModal } from '../../../components/common/TierPromotionModa
 import { TravelFootprintSection } from '../../../components/profile/TravelFootprintSection';
 import { ChangePasswordModal } from '../../../components/profile/ChangePasswordModal';
 import { SettingsModal } from '../../../components/profile/SettingsModal';
-import { TIERS, calculateUserXP, getUserTier, getNextTier, calculateTierProgress, checkTierPromotion } from '../../../utils/tierSystem';
+import { TIERS, getUserTier, getNextTier, calculateTierProgress, checkTierPromotion } from '../../../utils/tierSystem';
 import { formatDisplayDateTime } from '../../../utils/dateUtils';
 
 export const ProfilePage = () => {
@@ -316,15 +316,9 @@ export const ProfilePage = () => {
 
   const userTotalXP = typeof profileData?.xp === 'number'
     ? profileData.xp
-    : (typeof currentUser?.xp === 'number' ? currentUser.xp : calculateUserXP({
-      itinsCount,
-      postsCount,
-      followersCount: activeFollowersCount
-    }));
+    : (typeof currentUser?.xp === 'number' ? currentUser.xp : 0);
 
   const currentTier = getUserTier({
-    ...currentUser,
-    ...profileData,
     tier: profileData?.tier || currentUser?.tier,
     xp: userTotalXP
   });

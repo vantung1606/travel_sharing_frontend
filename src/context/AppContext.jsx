@@ -711,11 +711,19 @@ export const AppProvider = ({ children }) => {
               newRoles.length === prevRoles.length &&
               newRoles.every(r => prevRoles.includes(r))
             );
+            const nextTier = profile.tier || prev.tier;
+            const nextXp = typeof profile.xp === 'number' ? profile.xp : prev.xp;
+            const nextItins = typeof profile.itinerariesCount === 'number' ? profile.itinerariesCount : prev.itinerariesCount;
+            const nextPosts = typeof profile.postsCount === 'number' ? profile.postsCount : prev.postsCount;
+            const nextFollowers = typeof profile.followersCount === 'number' ? profile.followersCount : prev.followersCount;
+
             const isBasicSame = prev.id === profile.id &&
               prev.name === (profile.fullName || prev.name) &&
               prev.avatar === (profile.avatarUrl || prev.avatar) &&
               prev.handle === (profile.handle || prev.handle) &&
-              prev.bio === profile.bio;
+              prev.bio === profile.bio &&
+              prev.tier === nextTier &&
+              prev.xp === nextXp;
 
             if (isBasicSame && isPermsSame && isRolesSame) return prev;
             const updated = {
@@ -727,7 +735,12 @@ export const AppProvider = ({ children }) => {
               handle: profile.handle || prev.handle,
               bio: profile.bio !== undefined ? profile.bio : prev.bio,
               roles: newRoles || prev.roles,
-              permissions: newPerms !== null ? newPerms : prev.permissions
+              permissions: newPerms !== null ? newPerms : prev.permissions,
+              tier: nextTier,
+              xp: nextXp,
+              itinerariesCount: nextItins,
+              postsCount: nextPosts,
+              followersCount: nextFollowers
             };
             try {
               localStorage.setItem('wayfare_user', JSON.stringify(updated));

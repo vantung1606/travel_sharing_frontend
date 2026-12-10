@@ -1611,16 +1611,7 @@ export const CommunityPage = () => {
             {isLoggedIn ? (
               <div className="bg-white rounded-xl p-5 border border-slate-300/90 shadow-sm space-y-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="relative">
-                    <img
-                      src={currentUser?.avatar}
-                      alt={currentUser?.name}
-                      className="w-14 h-14 rounded-full object-cover ring-2 ring-clay-600/30"
-                    />
-                    <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-sky-600 text-white flex items-center justify-center text-[10px] ring-2 ring-white font-bold">
-                      ✓
-                    </span>
-                  </div>
+                  <UserAvatar user={currentUser} size="lg" showBadge />
                   <div className="min-w-0 flex-1">
                     <h3 className="font-extrabold text-sm text-[#1E1A15] truncate">{currentUser?.name}</h3>
                     <p className="text-xs text-[#6B6154] truncate">{currentUser?.handle || '@wanderer'}</p>
