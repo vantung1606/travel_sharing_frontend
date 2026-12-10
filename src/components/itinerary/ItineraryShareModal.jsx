@@ -55,7 +55,7 @@ export const ItineraryShareModal = ({ itinerary, onClose }) => {
     setSharingFeed(true);
     try {
       const content = caption.trim() || `Chia sẻ lịch trình: ${title}`;
-      await postApi.createPost({
+      const result = await postApi.createPost({
         title: title.length > 80 ? `${title.slice(0, 77)}...` : title,
         content,
         itineraryId: itinerary.id,
@@ -63,7 +63,11 @@ export const ItineraryShareModal = ({ itinerary, onClose }) => {
         category: 'Lịch trình',
         visibility: 'PUBLIC'
       }, currentUser.email);
-      toast.showSuccess('Đã đăng lịch trình lên cộng đồng.');
+      if (result?.status === 'PENDING_REVIEW') {
+        toast.showWarning('Bài chia sẻ đang chờ quản trị viên duyệt. Xem trong mục Bài của tôi.');
+      } else {
+        toast.showSuccess('Đã đăng lịch trình lên cộng đồng.');
+      }
       onClose();
     } catch (err) {
       toast.showError(err.message || 'Không chia sẻ được lên cộng đồng.');
