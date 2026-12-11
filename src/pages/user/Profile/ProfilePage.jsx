@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { userApi, itineraryApi, uploadApi } from '../../../services/api';
 import { FollowListModal } from '../../../components/community/FollowListModal';
@@ -21,11 +21,29 @@ import { formatDisplayDateTime } from '../../../utils/dateUtils';
 export const ProfilePage = () => {
   const navigate = useNavigate();
   const { userId: routeUserId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { currentUser, updateCurrentUser, itineraries, posts, destinations, savedPlaces = [], toggleSavePlace = () => {}, setIsAIGeneratorOpen, setUserTab, setItineraries, isLoggedIn, setIsAuthModalOpen, setAuthMode } = useApp();
   const toast = useToast();
   const confirm = useConfirm();
 
-  const [activeTab, setActiveTab] = useState('itineraries'); // 'itineraries' | 'posts' | 'ai-dna' | 'saved' | 'badges'
+  const VALID_TABS = ['itineraries', 'posts', 'footprint', 'ai-dna', 'saved', 'badges'];
+  const tabFromUrl = searchParams.get('tab');
+  const [activeTab, setActiveTabState] = useState(
+    VALID_TABS.includes(tabFromUrl) ? tabFromUrl : 'itineraries'
+  );
+  const setActiveTab = (tabId) => {
+    setActiveTabState(tabId);
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tabId);
+    setSearchParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    const urlTab = searchParams.get('tab');
+    if (urlTab && VALID_TABS.includes(urlTab) && urlTab !== activeTab) {
+      setActiveTabState(urlTab);
+    }
+  }, [searchParams]);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -653,6 +671,7 @@ export const ProfilePage = () => {
             {[
               { id: 'itineraries', label: 'Lịch Trình Của Tôi', count: displayItineraries.length, icon: Route },
               { id: 'posts', label: 'Bài Viết & Review', count: displayPosts.length, icon: Globe },
+              { id: 'footprint', label: 'Dấu Chân Du Lịch', icon: MapPin },
               { id: 'ai-dna', label: 'Gu Du Lịch & AI DNA', badge: 'AI', icon: Sparkles },
               { id: 'saved', label: 'Địa Điểm Đã Lưu', count: savedPlaces.length, icon: Bookmark },
               { id: 'badges', label: 'Huy Hiệu & Khung Avatar', count: achievements.length, icon: Award }
@@ -1113,14 +1132,21 @@ export const ProfilePage = () => {
             </p>
           </div>
 
-          {/* Bản đồ dấu chân du lịch — danh mục tỉnh từ server (bảng provinces), check-in lưu DB */}
-          <TravelFootprintSection
-            posts={displayPosts}
-            itineraries={displayItineraries}
-            userId={profileData?.id || currentUser?.id}
-            userName={profileData?.fullName || currentUser?.fullName}
-          />
+          {/* Bản đồ dấu chân du lịch — đã tách sang tab Dấu Chân Du Lịch riêng */}
         </div>
+      )}
+
+      {/* TAB: TRAVEL FOOTPRINT */}
+      {activeTab === 'footprint' && (
+        <TravelFootprintSection
+          posts={displayPosts}
+          itineraries={displayItineraries}
+          userId={profileData?.id || currentUser?.id}
+          userName={profileData?.fullName || currentUser?.fullName}
+          isOwnProfile={!routeUserId || Number(routeUserId) === Number(currentUser?.id)}
+          onOpenItinerary={(itin) => setSelectedItineraryForModal(itin)}
+          onOpenPost={(post) => setSelectedPostForDetail(post)}
+        />
       )}
 
       {/* TAB 4: SAVED DESTINATIONS */}

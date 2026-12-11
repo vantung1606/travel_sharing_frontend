@@ -229,7 +229,7 @@ export const SettingsModal = ({
             <div className="bg-white rounded-xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
               <button
                 type="button"
-                onClick={() => goTo('/profile')}
+                onClick={() => goTo('/profile?tab=badges')}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition-colors cursor-pointer text-left"
               >
                 <span className="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -244,7 +244,7 @@ export const SettingsModal = ({
 
               <button
                 type="button"
-                onClick={() => goTo('/profile')}
+                onClick={() => goTo('/profile?tab=ai-dna')}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition-colors cursor-pointer text-left"
               >
                 <span className="w-8 h-8 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
@@ -259,7 +259,7 @@ export const SettingsModal = ({
 
               <button
                 type="button"
-                onClick={() => goTo('/profile')}
+                onClick={() => goTo('/profile?tab=footprint')}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition-colors cursor-pointer text-left"
               >
                 <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">

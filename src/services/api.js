@@ -2185,6 +2185,21 @@ export const provinceApi = {
     }
   },
 
+  /** Xem dấu chân du lịch công khai của 1 user theo userId (trang cá nhân người khác). */
+  async getUserVisited(userId) {
+    if (!userId) return [];
+    try {
+      const res = await fetch(`${BASE_URL}/provinces/users/${encodeURIComponent(userId)}/visited`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      return json.data || [];
+    } catch {
+      return [];
+    }
+  },
+
   /** Check-in / gỡ dấu chân 1 tỉnh (đồng bộ server). Trả về danh sách mã mới hoặc null lỗi. */
   async setVisited(provinceCode, visited) {
     try {

@@ -104,13 +104,23 @@ export const VIETNAM_PROVINCES = [
   { id: 'LA', name: 'Long An', region: 'south', aliases: ['long an', 'tân lập', 'đồng tháp mười'], highlight: 'Làng Nổi Tân Lập' }
 ];
 
-export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 1, userName = 'Bạn' }) => {
+export const TravelFootprintSection = ({
+  posts = [],
+  itineraries = [],
+  userId = 1,
+  userName = 'Bạn',
+  isOwnProfile = true,
+  onOpenItinerary,
+  onOpenPost
+}) => {
   const toast = useToast();
   const [selectedRegion, setSelectedRegion] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'visited' | 'unvisited' | 'suggested'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProvinceForStories, setSelectedProvinceForStories] = useState(null);
+  const [isSyncingBatch, setIsSyncingBatch] = useState(false);
 
-  // Lưu trữ danh sách tỉnh đã check-in thủ công
+  // Fallback localStorage chỉ dùng khi chưa đăng nhập (guest)
   const storageKey = `wayfare_travel_footprints_${userId}`;
   const [manualVisitedIds, setManualVisitedIds] = useState(() => {
     try {
@@ -121,10 +131,10 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
     }
   });
 
-  // Danh mục tỉnh thành THẬT từ server (bảng provinces — 34 đơn vị 2025), fallback danh sách cũ
+  // Danh mục tỉnh thành THẬT từ server (bảng provinces — 34 đơn vị 2025)
   const { currentUser } = useApp();
   const [serverProvinces, setServerProvinces] = useState(null);
-  const [serverVisited, setServerVisited] = useState(null); // mã tỉnh từ DB (user đang đăng nhập)
+  const [serverVisited, setServerVisited] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -139,31 +149,33 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
           highlight: `Khám phá ${p.name}`
         })));
       }
-      // dấu chân lưu DB — chỉ đồng bộ cho profile của chính mình khi đã đăng nhập
-      const me = currentUser?.id != null && Number(userId) === Number(currentUser.id);
-      if (me) {
+      if (isOwnProfile && currentUser?.token) {
         const visited = await provinceApi.getMyVisited();
+        if (alive && Array.isArray(visited)) {
+          setServerVisited(visited);
+        }
+      } else if (userId) {
+        const visited = await provinceApi.getUserVisited(userId);
         if (alive && Array.isArray(visited)) {
           setServerVisited(visited);
         }
       }
     })();
     return () => { alive = false; };
-  }, [userId, currentUser?.id, currentUser?.token]);
+  }, [userId, isOwnProfile, currentUser?.id, currentUser?.token]);
 
-  // Danh sách dùng render: server nếu có, không thì fallback hardcode
+  // Danh sách dùng render: server nếu có, không thì fallback
   const provinceList = serverProvinces || VIETNAM_PROVINCES;
 
-  // Hợp nhất dấu chân: server DB (ưu tiên khi dùng được) + tự nhận diện từ bài viết
-  const manualVisitedIdsMerged = useMemo(() => {
+  // Single Source of Truth: ưu tiên hoàn toàn dữ liệu DB từ server, KHÔNG tự ép detectedProvinceIds vào đã đi
+  const allVisitedIds = useMemo(() => {
     if (Array.isArray(serverVisited)) {
-      const set = new Set([...serverVisited, ...(currentUser?.id != null && Number(userId) === Number(currentUser.id) ? [] : manualVisitedIds)]);
-      return Array.from(set);
+      return serverVisited;
     }
-    return manualVisitedIds;
-  }, [serverVisited, manualVisitedIds, userId, currentUser?.id]);
+    return isOwnProfile ? manualVisitedIds : [];
+  }, [serverVisited, manualVisitedIds, isOwnProfile]);
 
-  // Tự động quét từ các bài viết và lịch trình để nhận diện tỉnh thành đã đặt chân tới
+  // Quét bài viết & lịch trình hoàn thành/hoạt động để GỢI Ý check-in (chưa tự động ép vào DB)
   const detectedProvinceIds = useMemo(() => {
     const ids = new Set();
 
@@ -171,7 +183,7 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
       if (!text) return;
       const lower = text.toLowerCase();
       provinceList.forEach(prov => {
-        if (prov.aliases.some(alias => lower.includes(alias))) {
+        if (prov.aliases.some(alias => alias && lower.includes(alias))) {
           ids.add(prov.id);
         }
       });
@@ -184,62 +196,87 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
       checkTextAgainstProvinces(p.destination);
     });
 
-    itineraries.forEach(itin => {
-      checkTextAgainstProvinces(itin.title);
-      checkTextAgainstProvinces(itin.destination);
-    });
+    itineraries
+      .filter(itin => !['DRAFT', 'CANCELLED'].includes(String(itin.status || '').toUpperCase()))
+      .forEach(itin => {
+        checkTextAgainstProvinces(itin.title);
+        checkTextAgainstProvinces(itin.destination);
+      });
 
     return Array.from(ids);
   }, [posts, itineraries, provinceList]);
 
-  // Hợp nhất các tỉnh được tự động nhận diện và các tỉnh người dùng đánh dấu
-  const allVisitedIds = useMemo(() => {
-    const set = new Set([...detectedProvinceIds, ...manualVisitedIdsMerged]);
-    return Array.from(set);
-  }, [detectedProvinceIds, manualVisitedIdsMerged]);
+  // Tỉnh có kỷ niệm nhưng chưa check-in vào DB
+  const suggestedProvinceIds = useMemo(() => {
+    if (!isOwnProfile) return [];
+    const visitedSet = new Set(allVisitedIds);
+    return detectedProvinceIds.filter(id => !visitedSet.has(id));
+  }, [detectedProvinceIds, allVisitedIds, isOwnProfile]);
 
-  // Check-in thủ công: lưu lên SERVER (bảng user_provinces_visited); fallback localStorage khi chưa đăng nhập
+  // Check-in / Gỡ dấu chân: lưu trực tiếp lên SERVER (bảng user_provinces_visited)
   const handleToggleCheckin = async (provinceId, e) => {
     e?.stopPropagation();
-    const isAdding = !manualVisitedIdsMerged.includes(provinceId);
-    const updated = isAdding
-      ? [...manualVisitedIdsMerged, provinceId]
-      : manualVisitedIdsMerged.filter(id => id !== provinceId);
-
-    setManualVisitedIds(updated);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch (err) {
-      console.warn('Could not save footprint to localStorage:', err);
+    if (!isOwnProfile) {
+      toast.showInfo?.(`Bạn đang xem dấu chân của ${userName}`);
+      return;
     }
+    const isAdding = !allVisitedIds.includes(provinceId);
 
-    if (Array.isArray(serverVisited) || (currentUser?.token && Number(userId) === Number(currentUser.id))) {
+    if (currentUser?.token) {
       const res = await provinceApi.setVisited(provinceId, isAdding);
       if (Array.isArray(res)) {
         setServerVisited(res);
         toast.showSuccess?.(isAdding ? '🎉 Đã lưu dấu chân vào tài khoản!' : 'Đã gỡ dấu chân tỉnh thành');
         return;
       }
-      toast.showError?.('Không lưu được dấu chân (chưa đăng nhập hoặc lỗi kết nối)');
+      toast.showError?.('Không lưu được dấu chân (lỗi kết nối máy chủ)');
+      return;
     }
 
-    if (isAdding) {
-      toast.showSuccess?.(`🎉 Đã thêm dấu chân mới! Tiếp tục khám phá Việt Nam nào!`);
-    } else {
-      toast.showInfo?.(`Đã gỡ dấu chân tỉnh thành`);
+    const updated = isAdding
+      ? [...allVisitedIds, provinceId]
+      : allVisitedIds.filter(id => id !== provinceId);
+    setManualVisitedIds(updated);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+    } catch (err) {
+      console.warn('Could not save footprint to localStorage:', err);
+    }
+    toast.showSuccess?.(isAdding ? '🎉 Đã lưu dấu chân!' : 'Đã gỡ dấu chân tỉnh thành');
+  };
+
+  const handleConfirmAllSuggestions = async () => {
+    if (!isOwnProfile || suggestedProvinceIds.length === 0) return;
+    if (!currentUser?.token) {
+      toast.showWarning?.('Vui lòng đăng nhập để lưu dấu chân vào tài khoản');
+      return;
+    }
+    setIsSyncingBatch(true);
+    try {
+      let latest = allVisitedIds;
+      for (const code of suggestedProvinceIds) {
+        const res = await provinceApi.setVisited(code, true);
+        if (Array.isArray(res)) latest = res;
+      }
+      setServerVisited(latest);
+      toast.showSuccess?.(`Đã xác nhận thêm ${suggestedProvinceIds.length} tỉnh thành vào dấu chân!`);
+    } catch {
+      toast.showError?.('Có lỗi khi đồng bộ dấu chân.');
+    } finally {
+      setIsSyncingBatch(false);
     }
   };
 
-  // Thống kê tiến độ (tổng cấp đầu động từ danh mục server)
-  const totalCount = provinceList.length;
+  // Thống kê tiến độ (tổng cấp đầu động từ danh mục server 34 tỉnh)
+  const totalCount = provinceList.length || 34;
   const visitedCount = allVisitedIds.length;
   const progressPercent = Math.min(100, Math.round((visitedCount / totalCount) * 100));
 
-  // Cấp bậc Blogger Explorer
+  // Cấp bậc Explorer chuẩn hóa theo 34 tỉnh thành
   const explorerRank = useMemo(() => {
-    if (visitedCount >= 50) return { title: 'Bậc Thầy Chinh Phục Việt Nam', badge: '👑 Master Explorer', color: 'from-amber-500 to-rose-600', level: 5 };
-    if (visitedCount >= 30) return { title: 'Blogger Du Lịch Kỳ Cựu', badge: '🌟 Pro Explorer', color: 'from-purple-600 to-indigo-600', level: 4 };
-    if (visitedCount >= 15) return { title: 'Phượt Thủ Đam Mê', badge: '🎒 Passionate Rider', color: 'from-sky-500 to-blue-600', level: 3 };
+    if (visitedCount >= 27) return { title: 'Bậc Thầy Chinh Phục Việt Nam', badge: '👑 Master Explorer', color: 'from-amber-500 to-rose-600', level: 5 };
+    if (visitedCount >= 19) return { title: 'Blogger Du Lịch Kỳ Cựu', badge: '🌟 Pro Explorer', color: 'from-purple-600 to-indigo-600', level: 4 };
+    if (visitedCount >= 11) return { title: 'Phượt Thủ Đam Mê', badge: '🎒 Passionate Rider', color: 'from-sky-500 to-blue-600', level: 3 };
     if (visitedCount >= 5) return { title: 'Lãng Tử Khám Phá', badge: '🧭 Wanderer', color: 'from-emerald-500 to-teal-600', level: 2 };
     return { title: 'Tập Sự Khởi Hành', badge: '🌿 Novice Traveler', color: 'from-slate-600 to-slate-800', level: 1 };
   }, [visitedCount]);
@@ -263,18 +300,26 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
     return stats;
   }, [allVisitedIds, provinceList]);
 
-  // Lọc danh sách tỉnh thành theo tab và tìm kiếm
+  // Lọc danh sách tỉnh thành theo miền, trạng thái và tìm kiếm
   const filteredProvinces = useMemo(() => {
     return provinceList.filter(p => {
       const matchRegion = selectedRegion === 'all' || p.region === selectedRegion;
+      const isVis = allVisitedIds.includes(p.id);
+      const isSug = suggestedProvinceIds.includes(p.id);
+      const matchStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'visited' && isVis) ||
+        (statusFilter === 'unvisited' && !isVis) ||
+        (statusFilter === 'suggested' && isSug);
+      const q = searchQuery.trim().toLowerCase();
       const matchQuery =
-        !searchQuery.trim() ||
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.highlight.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.aliases.some(a => a.includes(searchQuery.toLowerCase()));
-      return matchRegion && matchQuery;
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.highlight.toLowerCase().includes(q) ||
+        p.aliases.some(a => a.includes(q));
+      return matchRegion && matchStatus && matchQuery;
     });
-  }, [selectedRegion, searchQuery, provinceList]);
+  }, [selectedRegion, statusFilter, searchQuery, provinceList, allVisitedIds, suggestedProvinceIds]);
 
   // Đếm bài viết & lịch trình liên quan đến một tỉnh
   const getProvinceStories = (prov) => {
@@ -295,9 +340,10 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
   }, [selectedProvinceForStories, posts, itineraries]);
 
   const handleShareFootprint = () => {
-    const text = `Tôi đã đặt chân đến ${visitedCount}/${totalCount} tỉnh thành Việt Nam (${progressPercent}% đất nước) trên Wayfare!`;
+    const targetPath = !isOwnProfile && userId ? `/profile/${userId}?tab=footprint` : '/profile?tab=footprint';
+    const shareUrl = `${window.location.origin}${targetPath}`;
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText(shareUrl);
       toast.showSuccess?.('Đã sao chép liên kết dấu chân du lịch của bạn! 🚀');
     }
   };
@@ -396,46 +442,113 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
       {/* ========================================================= */}
       {/* FILTER & SEARCH CONTROLS                                  */}
       {/* ========================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFDF8] p-3.5 sm:p-4 rounded-[6px] border border-ink-200/80 shadow-2xs">
-        {/* Region Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
-          {REGION_META.map(reg => {
-            const isActive = selectedRegion === reg.id;
-            return (
-              <button
-                key={reg.id}
-                onClick={() => setSelectedRegion(reg.id)}
-                className={`px-3 py-1.5 rounded-[5px] text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-clay-600 text-white shadow-xs font-bold'
-                    : 'bg-[#F8F4EC] hover:bg-[#EFE9DC] text-ink-700 border border-ink-200/80'
-                }`}
-              >
-                <span>{reg.label}</span>
-                <span className={`ml-1.5 text-[10px] px-1.5 py-0.5 rounded-[3px] ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-ink-200 text-ink-700'
-                }`}>
-                  {reg.id === 'all'
-                    ? `${visitedCount}/${totalCount}`
-                    : `${regionStats[reg.id]?.visited || 0}/${regionStats[reg.id]?.total || 0}`}
-                </span>
-              </button>
-            );
-          })}
+      <div className="bg-[#FFFDF8] p-3.5 sm:p-4 rounded-[6px] border border-ink-200/80 shadow-2xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Region Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+            {REGION_META.map(reg => {
+              const isActive = selectedRegion === reg.id;
+              return (
+                <button
+                  key={reg.id}
+                  onClick={() => setSelectedRegion(reg.id)}
+                  className={`px-3 py-1.5 rounded-[5px] text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-clay-600 text-white shadow-xs font-bold'
+                      : 'bg-[#F8F4EC] hover:bg-[#EFE9DC] text-ink-700 border border-ink-200/80'
+                  }`}
+                >
+                  <span>{reg.label}</span>
+                  <span className={`ml-1.5 text-[10px] px-1.5 py-0.5 rounded-[3px] ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-ink-200 text-ink-700'
+                  }`}>
+                    {reg.id === 'all'
+                      ? `${visitedCount}/${totalCount}`
+                      : `${regionStats[reg.id]?.visited || 0}/${regionStats[reg.id]?.total || 0}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search province input */}
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Tìm tỉnh, điểm đến..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-medium text-ink-800 placeholder-ink-400 focus:outline-hidden focus:ring-1 focus:ring-clay-500/20 focus:border-clay-500 transition-all"
+            />
+          </div>
         </div>
 
-        {/* Search province input */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Tìm tỉnh, điểm đến..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs font-medium text-ink-800 placeholder-ink-400 focus:outline-hidden focus:ring-1 focus:ring-clay-500/20 focus:border-clay-500 transition-all"
-          />
+        {/* Status filter pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-ink-200/60">
+          <span className="text-[11px] font-bold text-ink-500 mr-1">Trạng thái:</span>
+          {[
+            { id: 'all', label: `Tất cả (${totalCount})` },
+            { id: 'visited', label: `Đã đặt chân (${visitedCount})` },
+            { id: 'unvisited', label: `Chưa ghé (${Math.max(0, totalCount - visitedCount)})` },
+            ...(isOwnProfile && suggestedProvinceIds.length > 0
+              ? [{ id: 'suggested', label: `Gợi ý (${suggestedProvinceIds.length})` }]
+              : [])
+          ].map(st => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(st.id)}
+              className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold transition-all cursor-pointer ${
+                statusFilter === st.id
+                  ? 'bg-ink-900 text-white'
+                  : 'bg-[#F8F4EC] text-ink-600 hover:bg-[#EFE9DC] border border-ink-200/70'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* SUGGESTION BANNER (Tỉnh phát hiện từ bài viết/lịch trình) */}
+      {/* ========================================================= */}
+      {isOwnProfile && suggestedProvinceIds.length > 0 && (
+        <div className="bg-amber-50/80 border border-amber-200 rounded-[6px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Phát hiện {suggestedProvinceIds.length} tỉnh thành từ bài viết &amp; lịch trình chưa đánh dấu:</span>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {suggestedProvinceIds.map(code => {
+                const p = provinceList.find(item => item.id === code);
+                if (!p) return null;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={(e) => handleToggleCheckin(code, e)}
+                    className="px-2.5 py-1 rounded-[4px] bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3 h-3 text-amber-700" />
+                    <span>{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={isSyncingBatch}
+            onClick={handleConfirmAllSuggestions}
+            className="px-3.5 py-2 rounded-[5px] bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            {isSyncingBatch ? 'Đang lưu...' : 'Xác nhận tất cả'}
+          </button>
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* PROVINCES GRID TILES */}
@@ -443,7 +556,7 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
         {filteredProvinces.map(prov => {
           const isVisited = allVisitedIds.includes(prov.id);
-          const isAutoDetected = detectedProvinceIds.includes(prov.id);
+          const isSuggested = suggestedProvinceIds.includes(prov.id);
           const { posts: matchedPosts, itineraries: matchedItins } = getProvinceStories(prov);
           const storyCount = matchedPosts.length + matchedItins.length;
 
@@ -453,7 +566,7 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
               onClick={() => {
                 if (storyCount > 0) {
                   setSelectedProvinceForStories(prov);
-                } else {
+                } else if (isOwnProfile) {
                   handleToggleCheckin(prov.id);
                 }
               }}
@@ -473,19 +586,25 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
                     {prov.region === 'north' ? 'Bắc' : prov.region === 'central' ? 'Trung' : prov.region === 'highlands' ? 'T.Nguyên' : 'Nam'}
                   </span>
 
-                  {/* Checkmark Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => handleToggleCheckin(prov.id, e)}
-                    className={`w-6 h-6 rounded-[4px] flex items-center justify-center transition-all cursor-pointer ${
-                      isVisited
-                        ? 'bg-clay-600 text-white shadow-2xs hover:bg-clay-700'
-                        : 'bg-ink-100 text-ink-500 hover:bg-clay-50 hover:text-clay-600 border border-ink-200/60'
-                    }`}
-                    title={isVisited ? 'Bấm để gỡ dấu chân' : 'Bấm để đánh dấu đã từng đến'}
-                  >
-                    {isVisited ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Plus className="w-3.5 h-3.5" />}
-                  </button>
+                  {/* Checkmark Button (chỉ hiện nút thao tác khi xem hồ sơ của chính mình) */}
+                  {isOwnProfile ? (
+                    <button
+                      type="button"
+                      onClick={(e) => handleToggleCheckin(prov.id, e)}
+                      className={`w-6 h-6 rounded-[4px] flex items-center justify-center transition-all cursor-pointer ${
+                        isVisited
+                          ? 'bg-clay-600 text-white shadow-2xs hover:bg-clay-700'
+                          : 'bg-ink-100 text-ink-500 hover:bg-clay-50 hover:text-clay-600 border border-ink-200/60'
+                      }`}
+                      title={isVisited ? 'Bấm để gỡ dấu chân' : 'Bấm để đánh dấu đã từng đến'}
+                    >
+                      {isVisited ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Plus className="w-3.5 h-3.5" />}
+                    </button>
+                  ) : isVisited ? (
+                    <span className="w-6 h-6 rounded-[4px] bg-clay-600 text-white flex items-center justify-center">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                  ) : null}
                 </div>
 
                 <h4 className={`font-black font-display text-sm leading-snug ${isVisited ? 'text-ink-800' : 'text-ink-700'}`}>
@@ -512,9 +631,9 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
                   <span className="text-ink-400 font-serif">Chưa ghé</span>
                 )}
 
-                {isAutoDetected && (
-                  <span className="text-clay-600 font-bold" title="Tự động nhận diện từ bài viết/tour">
-                    Tự động
+                {isSuggested && (
+                  <span className="text-amber-700 font-bold" title="Phát hiện từ bài viết/lịch trình — bấm dấu + để xác nhận">
+                    Gợi ý
                   </span>
                 )}
               </div>
@@ -561,13 +680,21 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
                   </span>
                   <div className="space-y-2">
                     {selectedStories.itineraries.map(itin => (
-                      <div key={itin.id} className="p-3 rounded-[5px] border border-ink-200/80 bg-[#F8F4EC]/60 flex items-center justify-between gap-3">
+                      <button
+                        key={itin.id}
+                        type="button"
+                        onClick={() => {
+                          onOpenItinerary?.(itin);
+                          setSelectedProvinceForStories(null);
+                        }}
+                        className="w-full text-left p-3 rounded-[5px] border border-ink-200/80 bg-[#F8F4EC]/60 hover:bg-[#EFE8DC] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                      >
                         <div className="min-w-0">
                           <h5 className="font-bold text-xs text-ink-800 truncate">{itin.title}</h5>
                           <span className="text-[10px] text-ink-500 font-serif">{itin.destination || selectedProvinceForStories.name}</span>
                         </div>
                         <span className="text-xs font-bold text-clay-700 shrink-0">Xem tour &rarr;</span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -582,10 +709,21 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
                   </span>
                   <div className="space-y-2">
                     {selectedStories.posts.map(p => (
-                      <div key={p.id} className="p-3 rounded-[5px] border border-ink-200/80 bg-[#F8F4EC]/60 space-y-1">
-                        <h5 className="font-bold text-xs text-ink-800">{p.title || 'Chia sẻ chuyến đi'}</h5>
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          onOpenPost?.(p);
+                          setSelectedProvinceForStories(null);
+                        }}
+                        className="w-full text-left p-3 rounded-[5px] border border-ink-200/80 bg-[#F8F4EC]/60 hover:bg-[#EFE8DC] space-y-1 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h5 className="font-bold text-xs text-ink-800 truncate">{p.title || 'Chia sẻ chuyến đi'}</h5>
+                          <span className="text-[11px] font-bold text-clay-700 shrink-0">Đọc bài &rarr;</span>
+                        </div>
                         <p className="text-[11px] text-ink-600 line-clamp-2 font-serif">{p.content}</p>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -593,15 +731,19 @@ export const TravelFootprintSection = ({ posts = [], itineraries = [], userId = 
             </div>
 
             <div className="p-3.5 sm:p-4 border-t border-ink-200/80 flex items-center justify-between bg-[#F8F4EC] rounded-b-[6px]">
-              <button
-                onClick={(e) => {
-                  handleToggleCheckin(selectedProvinceForStories.id, e);
-                  setSelectedProvinceForStories(null);
-                }}
-                className="px-3.5 py-1.5 rounded-[5px] text-xs font-bold bg-[#FFFDF8] hover:bg-ink-100 text-ink-700 border border-ink-200/80 transition-colors cursor-pointer"
-              >
-                {allVisitedIds.includes(selectedProvinceForStories.id) ? 'Gỡ dấu chân tỉnh này' : 'Đánh dấu đã ghé'}
-              </button>
+              {isOwnProfile ? (
+                <button
+                  onClick={(e) => {
+                    handleToggleCheckin(selectedProvinceForStories.id, e);
+                    setSelectedProvinceForStories(null);
+                  }}
+                  className="px-3.5 py-1.5 rounded-[5px] text-xs font-bold bg-[#FFFDF8] hover:bg-ink-100 text-ink-700 border border-ink-200/80 transition-colors cursor-pointer"
+                >
+                  {allVisitedIds.includes(selectedProvinceForStories.id) ? 'Gỡ dấu chân tỉnh này' : 'Đánh dấu đã ghé'}
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 onClick={() => setSelectedProvinceForStories(null)}
                 className="px-4 py-1.5 rounded-[5px] bg-clay-600 text-white text-xs font-bold hover:bg-clay-700 transition-colors cursor-pointer shadow-xs"
