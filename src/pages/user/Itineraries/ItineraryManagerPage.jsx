@@ -4,7 +4,15 @@ import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
+import { SelectMenu } from '../../../components/common/SelectMenu';
 import { itineraryApi, uploadApi } from '../../../services/api';
+
+const SORT_OPTIONS = [
+  { value: 'nearest', label: 'Khởi hành gần nhất' },
+  { value: 'newest', label: 'Mới tạo gần đây' },
+  { value: 'budget_low', label: 'Ngân sách thấp nhất' },
+  { value: 'duration', label: 'Nhiều ngày nhất' },
+];
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
 import { ItineraryShareModal } from '../../../components/itinerary/ItineraryShareModal';
@@ -613,16 +621,13 @@ export const ItineraryManagerPage = () => {
                 className="w-full h-10 pl-8 pr-3 rounded-lg bg-white/90 border border-ink-200/90 text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 focus:bg-white transition-colors"
               />
             </div>
-            <select
+            <SelectMenu
               value={sortOption}
-              onChange={(e) => setSortOption(e.target.value)}
-              className="h-10 px-3 rounded-lg bg-white/90 border border-ink-200/90 text-sm font-medium text-slate-700 outline-none focus:border-clay-500 focus:bg-white cursor-pointer"
-            >
-              <option value="nearest">Khởi hành gần nhất</option>
-              <option value="newest">Mới tạo gần đây</option>
-              <option value="budget_low">Ngân sách thấp nhất</option>
-              <option value="duration">Nhiều ngày nhất</option>
-            </select>
+              onChange={setSortOption}
+              options={SORT_OPTIONS}
+              ariaLabel="Sắp xếp lịch trình"
+              buttonClassName="h-10 px-3.5 rounded-lg bg-white/90 hover:bg-white border border-ink-200/90 text-sm font-medium text-slate-700 w-full sm:w-auto"
+            />
           </div>
         </div>
 

@@ -3,6 +3,12 @@ import { Wallet, Users, Plus, Trash2, UserPlus, Loader2, ArrowRight, LogOut } fr
 import { itineraryApi } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../common/Toast';
+import { SelectMenu } from '../common/SelectMenu';
+
+const MEMBER_ROLE_OPTIONS = [
+  { value: 'VIEWER', label: 'Chỉ xem (Viewer)' },
+  { value: 'EDITOR', label: 'Được sửa (Editor)' },
+];
 
 const EXPENSE_CATEGORIES = ['Ăn uống', 'Di chuyển', 'Khách sạn', 'Vé tham quan', 'Mua sắm', 'Khác'];
 
@@ -260,33 +266,32 @@ export const ItineraryExpensesMembersPanel = ({
       <div className="max-w-2xl mx-auto space-y-5">
         {/* Mời bạn đồng hành */}
         {isOwner && (
-          <form onSubmit={handleAddMember} className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
-            <label className="block text-sm font-bold text-slate-700">
+          <form onSubmit={handleAddMember} className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
+            <label className="block text-sm font-bold text-slate-800">
               Mời bạn đồng hành qua email
             </label>
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
                 type="email"
-                placeholder="Nhập email tài khoản Wayfare (VD: banbe@gmail.com)..."
+                placeholder="Nhập email tài khoản Wayfare..."
                 value={memberEmail}
                 onChange={(e) => setMemberEmail(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500"
+                className="flex-1 min-w-0 h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 transition-colors"
               />
-              <select
+              <SelectMenu
                 value={memberRole}
-                onChange={(e) => setMemberRole(e.target.value)}
-                aria-label="Quyền thành viên"
-                className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 outline-none focus:border-sky-500 cursor-pointer"
-              >
-                <option value="VIEWER">Chỉ xem (Viewer)</option>
-                <option value="EDITOR">Được sửa (Editor)</option>
-              </select>
+                onChange={setMemberRole}
+                options={MEMBER_ROLE_OPTIONS}
+                ariaLabel="Quyền thành viên"
+                menuAlign="left"
+                buttonClassName="h-10 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 w-full sm:w-auto"
+              />
               <button
                 type="submit"
                 disabled={submittingMember}
-                className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-10 px-4 rounded-xl bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
               >
-                <UserPlus className="w-3.5 h-3.5" />
+                <UserPlus className="w-4 h-4 shrink-0" />
                 <span>{submittingMember ? 'Đang mời...' : 'Mời tham gia'}</span>
               </button>
             </div>
@@ -332,19 +337,17 @@ export const ItineraryExpensesMembersPanel = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {isOwner ? (
-                    <select
+                    <SelectMenu
                       value={String(m.role || 'VIEWER').toUpperCase() === 'EDITOR' ? 'EDITOR' : 'VIEWER'}
-                      onChange={(e) => handleUpdateMemberRole(m.userId, e.target.value)}
-                      aria-label={`Đổi quyền cho ${m.fullName || m.email}`}
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold border outline-none cursor-pointer ${
+                      onChange={(val) => handleUpdateMemberRole(m.userId, val)}
+                      options={MEMBER_ROLE_OPTIONS}
+                      ariaLabel={`Đổi quyền cho ${m.fullName || m.email}`}
+                      buttonClassName={`h-8 px-3 rounded-full text-xs font-bold border ${
                         String(m.role || '').toUpperCase() === 'EDITOR'
-                          ? 'bg-amber-50 text-amber-700 border-amber-200'
-                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100/70'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70'
                       }`}
-                    >
-                      <option value="VIEWER">Chỉ xem (Viewer)</option>
-                      <option value="EDITOR">Được sửa (Editor)</option>
-                    </select>
+                    />
                   ) : String(m.role || '').toUpperCase() === 'EDITOR' ? (
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold">
                       Được sửa (Editor)
