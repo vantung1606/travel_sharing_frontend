@@ -30,7 +30,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('spots');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[15px] sm:text-base flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2 -mb-px border-b-2 text-sm flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'spots'
                 ? 'border-clay-600 text-clay-700 font-semibold'
                 : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
@@ -38,7 +38,7 @@ export const ExploreFilterBar = ({
           >
             <span className="hidden sm:inline">Tọa độ bản địa</span>
             <span className="inline sm:hidden">Tọa độ</span>
-            <span className={`text-sm tabular-nums ${exploreLayer === 'spots' ? 'text-clay-500' : 'text-slate-400'}`}>
+            <span className={`text-xs tabular-nums ${exploreLayer === 'spots' ? 'text-clay-500' : 'text-slate-400'}`}>
               {placesCount}
             </span>
           </button>
@@ -48,7 +48,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('destinations');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[15px] sm:text-base flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2 -mb-px border-b-2 text-sm flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'destinations'
                 ? 'border-clay-600 text-clay-700 font-semibold'
                 : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
@@ -56,7 +56,7 @@ export const ExploreFilterBar = ({
           >
             <span className="hidden sm:inline">Cẩm nang tỉnh thành</span>
             <span className="inline sm:hidden">Tỉnh thành</span>
-            <span className={`text-sm tabular-nums ${exploreLayer === 'destinations' ? 'text-clay-500' : 'text-slate-400'}`}>
+            <span className={`text-xs tabular-nums ${exploreLayer === 'destinations' ? 'text-clay-500' : 'text-slate-400'}`}>
               {destinationsCount}
             </span>
           </button>
@@ -66,7 +66,7 @@ export const ExploreFilterBar = ({
               setExploreLayer('saved');
               setSelectedCategory('Tất cả');
             }}
-            className={`pb-2.5 -mb-px border-b-2 text-[15px] sm:text-base flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`pb-2 -mb-px border-b-2 text-sm flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               exploreLayer === 'saved'
                 ? 'border-clay-600 text-clay-700 font-semibold'
                 : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
@@ -74,7 +74,7 @@ export const ExploreFilterBar = ({
           >
             <span className="hidden sm:inline">Địa điểm đã lưu</span>
             <span className="inline sm:hidden">Đã lưu</span>
-            <span className={`text-sm tabular-nums ${exploreLayer === 'saved' ? 'text-clay-500' : 'text-slate-400'}`}>
+            <span className={`text-xs tabular-nums ${exploreLayer === 'saved' ? 'text-clay-500' : 'text-slate-400'}`}>
               {savedCount}
             </span>
           </button>
@@ -85,7 +85,7 @@ export const ExploreFilterBar = ({
                 setExploreLayer('submitted');
                 setSelectedCategory('Tất cả');
               }}
-              className={`pb-2.5 -mb-px border-b-2 text-[15px] sm:text-base flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`pb-2 -mb-px border-b-2 text-sm flex items-baseline gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                 exploreLayer === 'submitted'
                   ? 'border-clay-600 text-clay-700 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
@@ -93,7 +93,7 @@ export const ExploreFilterBar = ({
             >
               <span className="hidden sm:inline">Đề xuất của tôi</span>
               <span className="inline sm:hidden">Đề xuất</span>
-              <span className={`text-sm tabular-nums ${exploreLayer === 'submitted' ? 'text-clay-500' : 'text-slate-400'}`}>
+              <span className={`text-xs tabular-nums ${exploreLayer === 'submitted' ? 'text-clay-500' : 'text-slate-400'}`}>
                 {submittedCount}
               </span>
             </button>

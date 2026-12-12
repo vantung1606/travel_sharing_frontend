@@ -517,7 +517,7 @@ export const ItineraryManagerPage = () => {
         {/* ─── 1. HEADER GỌN GÀNG: TIÊU ĐỀ + 2 NÚT TẠO ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg sm:text-xl font-semibold text-slate-800">
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-800">
               Lịch trình của tôi
             </h1>
               <p className="text-sm text-slate-500 mt-0.5">
@@ -591,14 +591,14 @@ export const ItineraryManagerPage = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => changeItineraryTab(tab.id)}
-                  className={`relative pb-2.5 text-[15px] sm:text-base whitespace-nowrap transition-colors flex items-baseline gap-1.5 cursor-pointer bg-transparent border-0 ${
+                  className={`relative pb-2 text-sm whitespace-nowrap transition-colors flex items-baseline gap-1.5 cursor-pointer bg-transparent border-0 ${
                     isActive
                       ? 'text-clay-700 font-semibold'
                       : 'text-slate-500 hover:text-slate-800 font-medium'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`text-sm tabular-nums ${isActive ? 'text-clay-500' : 'text-slate-400'}`}>
+                  <span className={`text-xs tabular-nums ${isActive ? 'text-clay-500' : 'text-slate-400'}`}>
                     {tab.count}
                   </span>
                   {isActive && (

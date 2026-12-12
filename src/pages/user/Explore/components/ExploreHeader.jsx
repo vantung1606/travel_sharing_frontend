@@ -12,7 +12,7 @@ export const ExploreHeader = ({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-lg sm:text-xl font-semibold text-slate-800">
+        <h1 className="text-xl sm:text-2xl font-semibold text-slate-800">
           Khám phá điểm đến
         </h1>
         <p className="text-sm text-slate-500 mt-0.5">
