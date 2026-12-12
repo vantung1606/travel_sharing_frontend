@@ -143,8 +143,8 @@
 }
 
 @media (hover: hover) {
-  .user-portal button:not(:disabled):hover,
-  .user-portal [role='button']:hover {
+  .user-portal button:not(:disabled):not([role='tab']):not([data-no-lift]):not(.bg-transparent):hover,
+  .user-portal [role='button']:not([role='tab']):not([data-no-lift]):hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgb(28 28 26 / 12%);
   }

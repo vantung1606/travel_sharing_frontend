@@ -26,6 +26,9 @@ export const ExploreFilterBar = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-ink-200/70 pb-2">
         <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">
           <button
+            type="button"
+            role="tab"
+            data-no-lift="true"
             onClick={() => {
               setExploreLayer('spots');
               setSelectedCategory('Tất cả');
@@ -44,6 +47,9 @@ export const ExploreFilterBar = ({
           </button>
 
           <button
+            type="button"
+            role="tab"
+            data-no-lift="true"
             onClick={() => {
               setExploreLayer('destinations');
               setSelectedCategory('Tất cả');
@@ -62,6 +68,9 @@ export const ExploreFilterBar = ({
           </button>
 
           <button
+            type="button"
+            role="tab"
+            data-no-lift="true"
             onClick={() => {
               setExploreLayer('saved');
               setSelectedCategory('Tất cả');

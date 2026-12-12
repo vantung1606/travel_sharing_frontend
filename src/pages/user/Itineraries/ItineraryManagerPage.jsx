@@ -590,6 +590,9 @@ export const ItineraryManagerPage = () => {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  data-no-lift="true"
                   onClick={() => changeItineraryTab(tab.id)}
                   className={`relative pb-2 text-sm whitespace-nowrap transition-colors flex items-baseline gap-1.5 cursor-pointer bg-transparent border-0 ${
                     isActive

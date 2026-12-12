@@ -54,9 +54,10 @@ export const SelectMenu = ({
           {options.map((opt) => {
             const active = opt.value === value;
             return (
-              <button
+                <button
                 key={opt.value}
                 type="button"
+                data-no-lift="true"
                 onClick={() => {
                   setOpen(false);
                   if (opt.value !== value) onChange?.(opt.value);
@@ -77,3 +78,4 @@ export const SelectMenu = ({
     </div>
   );
 };
+
