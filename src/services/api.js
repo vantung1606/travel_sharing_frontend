@@ -574,6 +574,23 @@ export const itineraryApi = {
     return res.data;
   },
 
+  async updateMemberRole(id, userId, role) {
+    const response = await fetch(`${BASE_URL}/itineraries/${id}/members/${userId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      },
+      body: JSON.stringify({ role })
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${response.status}`);
+    }
+    const res = await response.json();
+    return res.data;
+  },
+
   async removeMember(id, userId) {
     const response = await fetch(`${BASE_URL}/itineraries/${id}/members/${userId}`, {
       method: 'DELETE',

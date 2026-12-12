@@ -245,6 +245,16 @@ export const ItineraryExpensesMembersPanel = ({
     }
   };
 
+  const handleUpdateMemberRole = async (userId, newRole) => {
+    try {
+      const updated = await itineraryApi.updateMemberRole(numericId, userId, newRole);
+      setMembers((prev) => prev.map((m) => (m.userId === userId ? { ...m, role: updated?.role || newRole } : m)));
+      toast.showSuccess(`Đã chuyển quyền thành ${newRole === 'EDITOR' ? 'Được sửa (Editor)' : 'Chỉ xem (Viewer)'}!`);
+    } catch (err) {
+      toast.showError(err?.message || 'Không thể cập nhật quyền thành viên.');
+    }
+  };
+
   if (mode === 'members') {
     return (
       <div className="max-w-2xl mx-auto space-y-5">
@@ -321,7 +331,21 @@ export const ItineraryExpensesMembersPanel = ({
                   <div className="text-sm text-slate-400 truncate">{m.email}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {String(m.role || '').toUpperCase() === 'EDITOR' ? (
+                  {isOwner ? (
+                    <select
+                      value={String(m.role || 'VIEWER').toUpperCase() === 'EDITOR' ? 'EDITOR' : 'VIEWER'}
+                      onChange={(e) => handleUpdateMemberRole(m.userId, e.target.value)}
+                      aria-label={`Đổi quyền cho ${m.fullName || m.email}`}
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold border outline-none cursor-pointer ${
+                        String(m.role || '').toUpperCase() === 'EDITOR'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }`}
+                    >
+                      <option value="VIEWER">Chỉ xem (Viewer)</option>
+                      <option value="EDITOR">Được sửa (Editor)</option>
+                    </select>
+                  ) : String(m.role || '').toUpperCase() === 'EDITOR' ? (
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold">
                       Được sửa (Editor)
                     </span>
