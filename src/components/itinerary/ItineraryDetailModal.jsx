@@ -428,6 +428,18 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     }
     return false;
   }, [readOnly, currentUser, itinerary, myItineraries]);
+
+  // Thành viên có quyền EDITOR được thêm/sửa/xóa/sắp xếp các điểm dừng
+  const isEditor = useMemo(() => {
+    if (readOnly || !currentUser || !Array.isArray(itinerary?.members)) return false;
+    return itinerary.members.some((m) => {
+      const sameId = m.userId != null && currentUser.id != null && String(m.userId) === String(currentUser.id);
+      const sameEmail = m.email && currentUser.email && m.email.toLowerCase() === currentUser.email.toLowerCase();
+      return (sameId || sameEmail) && String(m.role || '').toUpperCase() === 'EDITOR';
+    });
+  }, [readOnly, currentUser, itinerary]);
+
+  const canEditDetails = !readOnly && (isOwner || isEditor);
   // Tab chính của modal: 'schedule' (Lịch trình) | 'expenses' (Chi tiêu) | 'members' (Bạn đồng hành)
   const [sectionTab, setSectionTab] = useState('schedule');
   // 'all' hoặc index 0, 1, 2...
@@ -1233,7 +1245,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                         <Calendar className="w-5 h-5" />
                       </div>
                       <p className="text-sm font-bold text-slate-700">Chưa có mốc giờ / hoạt động nào trong Ngày {dayItem.dayNumber || dayIdx + 1}</p>
-                      {isOwner && (
+                      {canEditDetails && (
                         <>
                           <p className="text-sm text-slate-400">Bạn có thể tự tay thêm hoạt động và điểm dừng chân bất kỳ lúc nào.</p>
                           {addingDayNumber !== (dayItem.dayNumber || dayIdx + 1) && (
@@ -1268,7 +1280,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${cleanPlaceName}, ${act.address || destinationName}`)}`;
 
                       const isEditingThis =
-                        isOwner &&
+                        canEditDetails &&
                         editingActivityId &&
                         addingDayNumber === (dayItem.dayNumber || dayIdx + 1) &&
                         (act.id === editingActivityId || act.title === editingActivityId);
@@ -1329,7 +1341,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                                 <span className="hidden sm:inline">Thêm</span>
                               </button>
 
-                              {isOwner && (
+                              {canEditDetails && (
                                 <>
                                   <button
                                     type="button"
@@ -1435,8 +1447,8 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                     })
                   )}
 
-                  {/* Form thêm hoạt động mới inline (chỉ chủ sở hữu) */}
-                  {isOwner && (!editingActivityId && addingDayNumber === (dayItem.dayNumber || dayIdx + 1) ? (
+                  {/* Form thêm hoạt động mới inline (chủ sở hữu hoặc EDITOR) */}
+                  {canEditDetails && (!editingActivityId && addingDayNumber === (dayItem.dayNumber || dayIdx + 1) ? (
                     renderActivityForm(dayItem.dayNumber || dayIdx + 1)
                   ) : (
                     <button

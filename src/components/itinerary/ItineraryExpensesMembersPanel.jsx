@@ -32,6 +32,7 @@ export const ItineraryExpensesMembersPanel = ({
   const [submittingExp, setSubmittingExp] = useState(false);
 
   const [memberEmail, setMemberEmail] = useState('');
+  const [memberRole, setMemberRole] = useState('VIEWER');
   const [submittingMember, setSubmittingMember] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -223,9 +224,9 @@ export const ItineraryExpensesMembersPanel = ({
     }
     setSubmittingMember(true);
     try {
-      await itineraryApi.addMember(numericId, email, 'VIEWER');
+      await itineraryApi.addMember(numericId, email, memberRole);
       setMemberEmail('');
-      toast.showSuccess(`Đã mời ${email} tham gia chuyến đi!`);
+      toast.showSuccess(`Đã mời ${email} (${memberRole === 'EDITOR' ? 'Được sửa' : 'Chỉ xem'}) tham gia chuyến đi!`);
       await loadData();
     } catch (err) {
       toast.showError(err?.message || 'Không thể mời thành viên.');
@@ -261,6 +262,15 @@ export const ItineraryExpensesMembersPanel = ({
                 onChange={(e) => setMemberEmail(e.target.value)}
                 className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-sky-500"
               />
+              <select
+                value={memberRole}
+                onChange={(e) => setMemberRole(e.target.value)}
+                aria-label="Quyền thành viên"
+                className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 outline-none focus:border-sky-500 cursor-pointer"
+              >
+                <option value="VIEWER">Chỉ xem (Viewer)</option>
+                <option value="EDITOR">Được sửa (Editor)</option>
+              </select>
               <button
                 type="submit"
                 disabled={submittingMember}
@@ -311,9 +321,15 @@ export const ItineraryExpensesMembersPanel = ({
                   <div className="text-sm text-slate-400 truncate">{m.email}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-sm font-semibold">
-                    Thành viên
-                  </span>
+                  {String(m.role || '').toUpperCase() === 'EDITOR' ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold">
+                      Được sửa (Editor)
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-sm font-semibold">
+                      Chỉ xem (Viewer)
+                    </span>
+                  )}
                   {isOwner && (
                     <button
                       type="button"
