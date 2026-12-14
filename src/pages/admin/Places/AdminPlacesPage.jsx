@@ -123,17 +123,27 @@ export const AdminPlacesPage = () => {
   };
   const [newPlaceForm, setNewPlaceForm] = useState(initialFormState);
 
-  // Common Categories List
-  const CATEGORIES = [
-    'Danh lam thắng cảnh',
-    'Di tích lịch sử',
-    'Ẩm thực & Nhà hàng',
-    'Quán Cafe & Bar',
-    'Khách sạn & Homestay',
-    'Điểm check-in chụp ảnh',
-    'Trải nghiệm văn hóa bản địa',
-    'Khu vui chơi giải trí'
+  // Real DB Categories + dynamic categories from loaded places
+  const BASE_CATEGORIES = [
+    'Núi Rừng & Mây Ngàn',
+    'Di Sản & Phố Cổ',
+    'Biển Đảo & Nghỉ Dưỡng',
+    'Danh Lam & Thắng Cảnh',
+    'Quán Cafe & Săn Mây',
+    'Cà Phê',
+    'Homestay & Khách Sạn',
+    'Ẩm thực & Đặc sản',
+    'Vui chơi & Giải trí'
   ];
+
+  const CATEGORIES = useMemo(() => {
+    const set = new Set(BASE_CATEGORIES);
+    [...(allPlaces || []), ...(pendingPlaces || [])].forEach((p) => {
+      const cat = (p?.categoryName || p?.category || '').trim();
+      if (cat) set.add(cat);
+    });
+    return Array.from(set);
+  }, [allPlaces, pendingPlaces]);
 
   // Fetch real data directly from backend database (Single Source of Truth + SWR)
   const loadData = useCallback(async (isManual = false) => {
