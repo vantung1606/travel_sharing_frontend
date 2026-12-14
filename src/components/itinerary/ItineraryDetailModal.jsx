@@ -510,6 +510,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   } = useApp();
   const [geocodedCache, setGeocodedCache] = useState(() => loadGeoCache());
   const [cityDbPlaces, setCityDbPlaces] = useState([]);
+  const geocodedAttemptedRef = React.useRef(new Set());
   const [addToTripItem, setAddToTripItem] = useState(null);
 
   // Kiểm tra quyền sở hữu: chỉ chủ sở hữu (và không ở chế độ readOnly) mới thấy các nút chỉnh sửa / sắp xếp / xóa / đổi quyền riêng tư
@@ -1025,8 +1026,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     let cancelled = false;
     const fetchCityPlaces = async () => {
       try {
-        const dest = String(itinerary?.destination || '').trim();
-        let res = dest ? await placeApi.getPlaces({ city: dest }) : [];
+        const rawDest = String(itinerary?.destination || '')
+          .replace(/,\s*Việt Nam\s*$/i, '')
+          .split(/[-–,&]/)[0]
+          .trim();
+        let res = rawDest ? await placeApi.getPlaces({ city: rawDest }) : [];
         let list = Array.isArray(res) ? res : (res?.data || res?.content || []);
         if (!Array.isArray(list) || list.length === 0) {
           const allRes = await placeApi.getPlaces({});
@@ -1127,16 +1131,20 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     return points;
   }, [days, activeTab, baseCoords, destinationName, mergedDbPlaces, geocodedCache]);
 
-  // Tự động geocode các điểm AI chưa có tọa độ trong CSDL (làm sạch query + cache localStorage)
+  // Tự động geocode các điểm AI chưa có tọa độ trong CSDL qua Photon (ưu tiên quanh tọa độ điểm đến + cache localStorage)
   useEffect(() => {
-    const missingPoints = mapPoints.filter((pt) => !pt.isExact && pt.geoKey && !geocodedCache[pt.geoKey]);
+    const missingPoints = mapPoints.filter(
+      (pt) => !pt.isExact && pt.geoKey && !geocodedCache[pt.geoKey] && !geocodedAttemptedRef.current.has(pt.geoKey)
+    );
     if (missingPoints.length === 0) return;
 
+    missingPoints.forEach((pt) => geocodedAttemptedRef.current.add(pt.geoKey));
     let cancelled = false;
+
     const stripCitySuffix = (text) => {
       let s = String(text || '').trim();
       const escaped = destinationName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      s = s.replace(new RegExp(`,?\\s*Việt Nam\\s*$`, 'i'), '').trim();
+      s = s.replace(/,?\s*Việt Nam\s*$/i, '').trim();
       if (destinationName) {
         s = s.replace(new RegExp(`,?\\s*${escaped}\\s*$`, 'i'), '').trim();
       }
@@ -1144,8 +1152,8 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     };
 
     const runGeocode = async () => {
-      const nextCache = { ...geocodedCache };
-      let changed = false;
+      const nextCache = { ...loadGeoCache(), ...geocodedCache };
+      let pendingUpdates = 0;
 
       for (const pt of missingPoints) {
         if (cancelled) break;
@@ -1153,41 +1161,50 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         if (!shortName) continue;
 
         const queries = [
-          `${shortName}, ${destinationName}, Việt Nam`,
-          `${shortName}, Việt Nam`
+          `${shortName} ${destinationName}`,
+          shortName
         ];
 
         for (const query of queries) {
           if (cancelled) break;
           try {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=${encodeURIComponent(query)}`;
-            const res = await fetch(url, { headers: { 'Accept-Language': 'vi' } });
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=3&lat=${baseCoords.lat}&lon=${baseCoords.lng}`;
+            const res = await fetch(url);
             if (res.ok) {
               const data = await res.json();
-              if (Array.isArray(data) && data.length > 0) {
-                const gLat = parseFloat(data[0].lat);
-                const gLng = parseFloat(data[0].lon);
-                if (
-                  !isNaN(gLat) && !isNaN(gLng) &&
-                  isReasonableNearDestination(gLat, gLng, baseCoords, destinationName)
-                ) {
-                  nextCache[pt.geoKey] = { lat: gLat, lng: gLng, address: data[0].display_name || pt.address };
-                  changed = true;
-                  break;
-                }
+              const features = Array.isArray(data?.features) ? data.features : [];
+              const matched = features.find((f) => {
+                const coords = f?.geometry?.coordinates;
+                if (!Array.isArray(coords) || coords.length < 2) return false;
+                const gLng = parseFloat(coords[0]);
+                const gLat = parseFloat(coords[1]);
+                return !isNaN(gLat) && !isNaN(gLng) && isReasonableNearDestination(gLat, gLng, baseCoords, destinationName);
+              });
+              if (matched) {
+                const [gLng, gLat] = matched.geometry.coordinates.map(Number);
+                const props = matched.properties || {};
+                const addr = [props.name, props.street, props.district || props.city].filter(Boolean).join(', ');
+                nextCache[pt.geoKey] = { lat: gLat, lng: gLng, address: addr || pt.address };
+                pendingUpdates++;
+                break;
               }
             }
           } catch {
             // Bỏ qua lỗi mạng đơn lẻ
           }
-          await new Promise((r) => setTimeout(r, 350));
+          await new Promise((r) => setTimeout(r, 120));
         }
 
-        if (!cancelled && changed) {
+        if (!cancelled && pendingUpdates >= 3) {
           saveGeoCache(nextCache);
           setGeocodedCache({ ...nextCache });
-          changed = false;
+          pendingUpdates = 0;
         }
+      }
+
+      if (!cancelled && pendingUpdates > 0) {
+        saveGeoCache(nextCache);
+        setGeocodedCache({ ...nextCache });
       }
     };
 
@@ -1195,7 +1212,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     return () => {
       cancelled = true;
     };
-  }, [mapPoints, baseCoords, destinationName, geocodedCache]);
+  }, [mapPoints, baseCoords, destinationName]);
 
   const polylinePositions = useMemo(() => {
     return mapPoints.map(p => [p.lat, p.lng]);
