@@ -11,7 +11,7 @@ import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
 import { AddToTripModal } from '../../pages/user/Explore/components/AddToTripModal';
-import { itineraryApi } from '../../services/api';
+import { itineraryApi, placeApi } from '../../services/api';
 
 // Tọa độ trung tâm các tỉnh/thành phố du lịch chính tại Việt Nam
 const VIETNAM_COORDINATES = {
@@ -311,6 +311,32 @@ const saveGeoCache = (cache) => {
   }
 };
 
+// Chuẩn hóa chuỗi tên địa điểm để khớp linh hoạt với CSDL (bỏ dấu, bỏ tên tỉnh ở cuối)
+const normalizePlaceMatchText = (str = '', destinationName = '') => {
+  let s = String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const destNorm = String(destinationName || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (destNorm && s.endsWith(` ${destNorm}`) && s.length > destNorm.length + 4) {
+    s = s.slice(0, -(destNorm.length + 1)).trim();
+  }
+  return s;
+};
+
 // Tra cứu địa điểm có sẵn hợp lý trong CSDL (places)
 const findPlaceInDb = (act, dbPlaces, baseCoords, destinationName) => {
   if (!Array.isArray(dbPlaces) || dbPlaces.length === 0) return null;
@@ -334,17 +360,16 @@ const findPlaceInDb = (act, dbPlaces, baseCoords, destinationName) => {
     if (coords) return coords;
   }
 
-  const cleanName = getCleanPlaceName(act?.location || act?.title).toLowerCase().trim();
-  const rawLoc = (act?.location || '').toLowerCase().trim();
-  const candidate = cleanName.length >= 4 ? cleanName : rawLoc;
-  if (candidate.length < 4) return null;
+  const rawCandidate = getCleanPlaceName(act?.location || act?.title) || act?.location || act?.title || '';
+  const candNorm = normalizePlaceMatchText(rawCandidate, destinationName);
+  if (candNorm.length < 4) return null;
 
   for (const p of dbPlaces) {
-    const pName = (p?.name || '').toLowerCase().trim();
-    if (pName.length < 4) continue;
+    const pNorm = normalizePlaceMatchText(p?.name || '', destinationName);
+    if (pNorm.length < 4) continue;
     const isNameMatch =
-      pName === candidate ||
-      (candidate.length >= 6 && (pName.includes(candidate) || candidate.includes(pName)));
+      pNorm === candNorm ||
+      (candNorm.length >= 6 && (pNorm.includes(candNorm) || candNorm.includes(pNorm)));
     if (!isNameMatch) continue;
     const coords = extractValidCoords(p);
     if (coords) return coords;
@@ -484,6 +509,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     createManualItinerary
   } = useApp();
   const [geocodedCache, setGeocodedCache] = useState(() => loadGeoCache());
+  const [cityDbPlaces, setCityDbPlaces] = useState([]);
   const [addToTripItem, setAddToTripItem] = useState(null);
 
   // Kiểm tra quyền sở hữu: chỉ chủ sở hữu (và không ở chế độ readOnly) mới thấy các nút chỉnh sửa / sắp xếp / xóa / đổi quyền riêng tư
@@ -993,6 +1019,39 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   };
 
   const destinationName = formatDestination(itinerary?.destination || 'Điểm Đến');
+
+  // Tải toàn bộ địa điểm của điểm đến từ CSDL (/api/places?city=...) để đối chiếu tọa độ chuẩn
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCityPlaces = async () => {
+      try {
+        const dest = String(itinerary?.destination || '').trim();
+        let res = dest ? await placeApi.getPlaces({ city: dest }) : [];
+        let list = Array.isArray(res) ? res : (res?.data || res?.content || []);
+        if (!Array.isArray(list) || list.length === 0) {
+          const allRes = await placeApi.getPlaces({});
+          list = Array.isArray(allRes) ? allRes : (allRes?.data || allRes?.content || []);
+        }
+        if (!cancelled && Array.isArray(list)) {
+          setCityDbPlaces(list);
+        }
+      } catch {
+        // Fallback dùng dbPlaces có sẵn từ AppContext
+      }
+    };
+    fetchCityPlaces();
+    return () => {
+      cancelled = true;
+    };
+  }, [itinerary?.destination]);
+
+  const mergedDbPlaces = useMemo(() => {
+    const map = new Map();
+    [...(cityDbPlaces || []), ...(dbPlaces || [])].forEach((p) => {
+      if (p?.id != null) map.set(String(p.id), p);
+    });
+    return Array.from(map.values());
+  }, [cityDbPlaces, dbPlaces]);
   const baseCoords = useMemo(
     () => getDestinationCoordinates(itinerary?.destination, itinerary?.details || itinerary?.activities),
     [itinerary?.destination, itinerary?.details, itinerary?.activities]
@@ -1027,7 +1086,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     sourceDays.forEach((d, dayIndex) => {
       (d.activities || []).forEach((act, actIndex) => {
         pointCount++;
-        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, dbPlaces, geocodedCache);
+        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, geocodedCache);
         const cleanName = getCleanPlaceName(act.location || act.title);
 
         points.push({
@@ -1048,9 +1107,10 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       });
     });
 
-    // Chỉ dịch cực nhẹ (~15-20m) nếu 2 điểm thực sự trùng tọa độ, không bung vòng tròn/chữ thập
+    // Chỉ dịch cực nhẹ (~15-20m) cho các điểm ĐÃ CÓ tọa độ thật bị trùng nhau, không xếp vòng tròn cho điểm chưa có tọa độ
     const coordSeen = new Map();
     points.forEach((pt, idx) => {
+      if (!pt.isExact) return;
       const key = `${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`;
       if (coordSeen.has(key)) {
         const count = coordSeen.get(key);
@@ -1065,49 +1125,69 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     });
 
     return points;
-  }, [days, activeTab, baseCoords, destinationName, dbPlaces, geocodedCache]);
+  }, [days, activeTab, baseCoords, destinationName, mergedDbPlaces, geocodedCache]);
 
-  // Tự động geocode các điểm AI chưa có tọa độ trong CSDL (có cache localStorage)
+  // Tự động geocode các điểm AI chưa có tọa độ trong CSDL (làm sạch query + cache localStorage)
   useEffect(() => {
     const missingPoints = mapPoints.filter((pt) => !pt.isExact && pt.geoKey && !geocodedCache[pt.geoKey]);
     if (missingPoints.length === 0) return;
 
     let cancelled = false;
+    const stripCitySuffix = (text) => {
+      let s = String(text || '').trim();
+      const escaped = destinationName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      s = s.replace(new RegExp(`,?\\s*Việt Nam\\s*$`, 'i'), '').trim();
+      if (destinationName) {
+        s = s.replace(new RegExp(`,?\\s*${escaped}\\s*$`, 'i'), '').trim();
+      }
+      return s;
+    };
+
     const runGeocode = async () => {
       const nextCache = { ...geocodedCache };
       let changed = false;
 
-      for (const pt of missingPoints.slice(0, 12)) {
+      for (const pt of missingPoints) {
         if (cancelled) break;
-        const query = [pt.cleanName, pt.address && !pt.address.startsWith(destinationName) ? pt.address : '', destinationName, 'Việt Nam']
-          .filter(Boolean)
-          .join(', ');
-        try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=${encodeURIComponent(query)}`;
-          const res = await fetch(url, { headers: { 'Accept-Language': 'vi' } });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-              const gLat = parseFloat(data[0].lat);
-              const gLng = parseFloat(data[0].lon);
-              if (
-                !isNaN(gLat) && !isNaN(gLng) &&
-                isReasonableNearDestination(gLat, gLng, baseCoords, destinationName)
-              ) {
-                nextCache[pt.geoKey] = { lat: gLat, lng: gLng, address: data[0].display_name || pt.address };
-                changed = true;
+        const shortName = stripCitySuffix(pt.cleanName);
+        if (!shortName) continue;
+
+        const queries = [
+          `${shortName}, ${destinationName}, Việt Nam`,
+          `${shortName}, Việt Nam`
+        ];
+
+        for (const query of queries) {
+          if (cancelled) break;
+          try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=${encodeURIComponent(query)}`;
+            const res = await fetch(url, { headers: { 'Accept-Language': 'vi' } });
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data) && data.length > 0) {
+                const gLat = parseFloat(data[0].lat);
+                const gLng = parseFloat(data[0].lon);
+                if (
+                  !isNaN(gLat) && !isNaN(gLng) &&
+                  isReasonableNearDestination(gLat, gLng, baseCoords, destinationName)
+                ) {
+                  nextCache[pt.geoKey] = { lat: gLat, lng: gLng, address: data[0].display_name || pt.address };
+                  changed = true;
+                  break;
+                }
               }
             }
+          } catch {
+            // Bỏ qua lỗi mạng đơn lẻ
           }
-        } catch {
-          // Bỏ qua lỗi mạng đơn lẻ
+          await new Promise((r) => setTimeout(r, 350));
         }
-        await new Promise((r) => setTimeout(r, 350));
-      }
 
-      if (!cancelled && changed) {
-        saveGeoCache(nextCache);
-        setGeocodedCache(nextCache);
+        if (!cancelled && changed) {
+          saveGeoCache(nextCache);
+          setGeocodedCache({ ...nextCache });
+          changed = false;
+        }
       }
     };
 
