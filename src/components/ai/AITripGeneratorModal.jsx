@@ -581,7 +581,8 @@ Thông tin chuyến đi:
 ${customPrompt ? `- Yêu cầu thêm: ${customPrompt}` : ''}
 
 QUY TẮC BẮT BUỘC:
-1. TÍNH ĐỊA ĐIỂM THEO GU ĐÃ CHỌN: Mọi địa điểm trong lịch trình PHẢI bám sát đúng các Gu du lịch & Trải nghiệm đã chọn ở trên (tuyệt đối không đưa các hoạt động lạc gu không được chọn).
+${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU CẦU RIÊNG CỦA NGƯỜI DÙNG: "${customPrompt.trim()}". Đây là điều kiện BẮT BUỘC CAO NHẤT (ưu tiên hơn cả Gu du lịch): nếu người dùng nhắc tên địa điểm/quán ăn cụ thể nào thì BẮT BUỘC phải đưa đúng địa điểm đó vào mảng "activities" của lịch trình; nếu có ràng buộc giờ giấc/ăn uống thì phải tuân thủ nghiêm ngặt.` : ''}
+1. TÍNH ĐỊA ĐIỂM THEO GU ĐÃ CHỌN: Mọi địa điểm trong lịch trình PHẢI bám sát đúng các Gu du lịch & Trải nghiệm đã chọn ở trên (ngoại trừ các địa điểm cụ thể mà người dùng đã chỉ định thêm trong Yêu cầu riêng).
 2. NHIỀU ĐIỂM & KHÔNG TRÙNG LẶP: Mỗi ngày PHẢI có ĐỦ 4-5 hoạt động phong phú (Sáng, Trưa, Chiều, Tối), tổng cộng ít nhất ${daysCount * 4} địa điểm khác nhau. Tuyệt đối KHÔNG lặp lại địa điểm giữa các ngày.
 3. HỢP LÝ VỀ TUYẾN ĐƯỜNG & THỜI GIAN: Các địa điểm trong cùng một buổi/ngày phải nằm cùng cụm khu vực địa lý gần nhau để di chuyển thuận tiện, không chạy ngược đường. Nếu chuyến đi dài (>= 5 ngày), viết "note" ngắn gọn (tối đa 10 từ) để xuất đủ toàn bộ ${daysCount} ngày.
 3. BẮT BUỘC VỀ ĐỊA CHỈ & TỌA ĐỘ: Cung cấp "location" (tên ngắn gọn của địa danh/quán ăn), "address" (ĐỊA CHỈ CỤ THỂ CHI TIẾT CÓ THẬT gồm số nhà/tên đường, xã/phường, quận/huyện tại ${destination}. Tuyệt đối KHÔNG chỉ ghi tên tỉnh thành chung chung), và "lat", "lng" (TỌA ĐỘ GPS THỰC TẾ CHÍNH XÁC CỦA ĐỊA ĐIỂM ĐÓ TẠI ${destination}, VIỆT NAM dạng số thập phân float, ví dụ Đà Nẵng: lat ~16.0xx, lng ~108.2xx; Hà Nội: lat ~21.0xx, lng ~105.8xx) để đồng bộ trực quan trên bản đồ số.
