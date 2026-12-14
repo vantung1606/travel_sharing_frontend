@@ -425,28 +425,45 @@ export const AdminUsersPage = () => {
     );
   };
 
-  // Batch lock selected
-  const handleBatchLock = async () => {
-    if (selectedUserIds.length === 0 || isBatchLocking) return;
+  const getBatchTargets = (mode) => {
     const isCallerAdmin = Array.isArray(currentUser?.roles) && currentUser.roles.includes('ROLE_ADMIN');
-    const lockableUsers = usersList.filter((u) => {
+    return usersList.filter((u) => {
       if (!selectedUserIds.includes(u.id)) return false;
       if (currentUser?.id && String(u.id) === String(currentUser.id)) return false;
-      if (isUserLocked(u)) return false;
+      const locked = isUserLocked(u);
+      if (mode === 'lock' && locked) return false;
+      if (mode === 'unlock' && !locked) return false;
       const roles = Array.isArray(u.roles) ? u.roles : [];
       if (roles.includes('ROLE_ADMIN')) return false;
       if (!isCallerAdmin && roles.includes('ROLE_MODERATOR')) return false;
       return true;
     });
-    if (lockableUsers.length === 0) {
-      toast.warning('Không có tài khoản hợp lệ nào để khóa (bỏ qua Admin, chính bạn hoặc tài khoản đã khóa).');
+  };
+
+  // Batch lock or unlock selected accounts
+  const handleBatchStatus = async (mode) => {
+    if (selectedUserIds.length === 0 || isBatchLocking) return;
+    const isLockMode = mode === 'lock';
+    if (!can(isLockMode ? 'USERS_LOCK' : 'USERS_UNLOCK')) {
+      toast.warning('Bạn chưa được cấp quyền thực hiện thao tác này.');
+      return;
+    }
+    const targets = getBatchTargets(mode);
+    if (targets.length === 0) {
+      toast.warning(
+        isLockMode
+          ? 'Không có tài khoản hợp lệ nào đang hoạt động để khóa.'
+          : 'Không có tài khoản hợp lệ nào đang bị khóa để mở khóa.'
+      );
       return;
     }
     const ok = await confirm({
-      title: 'Khóa tài khoản hàng loạt',
-      message: `Bạn có chắc muốn khóa ${lockableUsers.length} tài khoản đang hoạt động đã chọn?`,
-      confirmText: 'Xác nhận khóa',
-      variant: 'warning'
+      title: isLockMode ? 'Khóa tài khoản hàng loạt' : 'Mở khóa tài khoản hàng loạt',
+      message: isLockMode
+        ? `Bạn có chắc muốn khóa ${targets.length} tài khoản đang hoạt động đã chọn?`
+        : `Bạn có chắc muốn mở khóa ${targets.length} tài khoản đang bị khóa đã chọn?`,
+      confirmText: isLockMode ? 'Xác nhận khóa' : 'Xác nhận mở khóa',
+      variant: isLockMode ? 'warning' : 'info'
     });
     if (!ok) {
       return;
@@ -454,18 +471,22 @@ export const AdminUsersPage = () => {
     setIsBatchLocking(true);
     let successCount = 0;
     try {
-      for (const target of lockableUsers) {
+      for (const target of targets) {
         try {
           await adminUserApi.toggleUserStatus(target.id);
           successCount++;
         } catch {
-          // Tiếp tục khóa các tài khoản còn lại nếu 1 tài khoản lỗi
+          // Tiếp tục xử lý các tài khoản còn lại nếu 1 tài khoản lỗi
         }
       }
       if (successCount > 0) {
-        toast.success(`Đã khóa thành công ${successCount}/${lockableUsers.length} tài khoản!`);
+        toast.success(
+          isLockMode
+            ? `Đã khóa thành công ${successCount}/${targets.length} tài khoản!`
+            : `Đã mở khóa thành công ${successCount}/${targets.length} tài khoản!`
+        );
       } else {
-        toast.error('Không thể khóa các tài khoản đã chọn.');
+        toast.error(isLockMode ? 'Không thể khóa các tài khoản đã chọn.' : 'Không thể mở khóa các tài khoản đã chọn.');
       }
       setSelectedUserIds([]);
       await loadData();
@@ -751,12 +772,28 @@ export const AdminUsersPage = () => {
               </div>
               {selectedUserIds.length > 0 && (
                 <div className="flex items-center gap-2 text-xs">
-                  <button 
-                    onClick={handleBatchLock}
-                    className="px-2.5 py-1 rounded-[4px] bg-rose-50 border border-rose-200 text-rose-700 font-serif font-bold hover:bg-rose-100 transition-colors cursor-pointer"
-                  >
-                    Khóa / Mở khóa ({selectedUserIds.length})
-                  </button>
+                  {can('USERS_LOCK') && (
+                    <button
+                      type="button"
+                      disabled={isBatchLocking || getBatchTargets('lock').length === 0}
+                      onClick={() => handleBatchStatus('lock')}
+                      className="px-2.5 py-1 rounded-[4px] bg-rose-50 border border-rose-200 text-rose-700 font-serif font-bold hover:bg-rose-100 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1"
+                    >
+                      <Ban className="w-3.5 h-3.5" />
+                      <span>Khóa ({getBatchTargets('lock').length})</span>
+                    </button>
+                  )}
+                  {can('USERS_UNLOCK') && (
+                    <button
+                      type="button"
+                      disabled={isBatchLocking || getBatchTargets('unlock').length === 0}
+                      onClick={() => handleBatchStatus('unlock')}
+                      className="px-2.5 py-1 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-serif font-bold hover:bg-emerald-100 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1"
+                    >
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Mở khóa ({getBatchTargets('unlock').length})</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>
