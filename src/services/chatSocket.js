@@ -243,7 +243,8 @@ class ChatSocketService {
           });
           listenerItem.subs.push(subId);
         } catch (e) {}
-      } else if (userEmail) {
+      }
+      if (userEmail) {
         try {
           const subEmail = this.client.subscribe(`/topic/notifications.${userEmail.toLowerCase().trim()}`, (msg) => {
             try { onNotification(JSON.parse(msg.body)); } catch (e) {}
@@ -276,7 +277,7 @@ class ChatSocketService {
           clearInterval(checkInterval);
           checkInterval = null;
         }
-      }, 5000);
+      }, 15000);
     }
 
     return () => {
@@ -343,7 +344,7 @@ class ChatSocketService {
           clearInterval(checkInterval);
           checkInterval = null;
         }
-      }, 5000);
+      }, 15000);
     }
 
     return () => {

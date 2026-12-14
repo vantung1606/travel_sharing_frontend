@@ -85,6 +85,13 @@ const AppContent = () => {
   const toast = useToast();
   const recentNotifKeysRef = useRef(new Set());
   const userPortalRef = useRef(null);
+  const addNewNotificationRef = useRef(addNewNotification);
+  const toastRef = useRef(toast);
+
+  useEffect(() => {
+    addNewNotificationRef.current = addNewNotification;
+    toastRef.current = toast;
+  }, [addNewNotification, toast]);
 
   // Đăng ký nhận thông báo Real-time qua STOMP WebSocket
   useEffect(() => {
@@ -104,7 +111,7 @@ const AppContent = () => {
         recentNotifKeysRef.current.add(notifKey);
         setTimeout(() => recentNotifKeysRef.current.delete(notifKey), 4000);
 
-        addNewNotification(notification);
+        addNewNotificationRef.current?.(notification);
 
         // 2. Tôn trọng cài đặt thông báo nổi của người dùng (chuông thông báo vẫn cập nhật ở trên)
         const prefs = appPreferences.get();
@@ -146,14 +153,14 @@ const AppContent = () => {
         // Hiển thị Toast nổi thông báo tức thời
         const title = notification.title || 'Thông báo';
         const msg = notification.message || 'Bạn có thông báo mới';
-        toast.showInfo(`${title}: ${msg}`, 3500);
+        toastRef.current?.showInfo(`${title}: ${msg}`, 3500);
       }
     );
 
     return () => {
       if (unsubscribe) unsubscribe();
     };
-  }, [isLoggedIn, currentUser?.id, currentUser?.email, addNewNotification, toast]);
+  }, [isLoggedIn, currentUser?.id, currentUser?.email]);
 
   const [maintenanceConfig, setMaintenanceConfig] = useState(null);
 
