@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../common/Toast';
 import { aiService } from '../../services/aiService';
-import { Sparkles, X, MapPin, Calendar, DollarSign, Loader2, Check, CheckCircle2, Camera, Utensils, Sun, Landmark, Compass, Music, Heart, ShoppingBag, Users, User, Home, Info, Navigation, Minimize2, Maximize2, Activity, Terminal } from 'lucide-react';
+import { Sparkles, X, MapPin, Calendar, DollarSign, Loader2, Check, CheckCircle2, Camera, Utensils, Sun, Landmark, Compass, Music, Heart, ShoppingBag, Users, User, Home, Info, Navigation, Minimize2, Maximize2, Activity, Terminal, ChevronDown } from 'lucide-react';
 
 const HOT_DESTINATIONS = ['Đà Lạt', 'Hà Giang', 'Phú Quốc', 'Ninh Bình', 'Sa Pa', 'Đà Nẵng - Hội An', 'Quy Nhơn'];
 
@@ -113,6 +113,19 @@ export const AITripGeneratorModal = () => {
 
   // Personalization & AI Tuning
   const [selectedInterests, setSelectedInterests] = useState(['checkin', 'food', 'culture']);
+  const [isInterestOpen, setIsInterestOpen] = useState(false);
+  const interestDropdownRef = React.useRef(null);
+
+  useEffect(() => {
+    if (!isInterestOpen) return;
+    const handleOutside = (e) => {
+      if (interestDropdownRef.current && !interestDropdownRef.current.contains(e.target)) {
+        setIsInterestOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [isInterestOpen]);
   const [accommodation, setAccommodation] = useState('Khách sạn 3 sao tiện nghi, trung tâm');
   const [diningStyle, setDiningStyle] = useState('Quán ăn bản địa chuẩn vị & nổi tiếng');
   const [customPrompt, setCustomPrompt] = useState('');
@@ -908,36 +921,98 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
             </div>
           </div>
 
-          {/* 4. Gu trải nghiệm du lịch (Interests Chips) */}
-          <div className="space-y-2 pt-2 border-t border-slate-200/80">
+          {/* 4. Gu trải nghiệm du lịch (Multi-select Dropdown) */}
+          <div ref={interestDropdownRef} className="space-y-1.5 pt-2 border-t border-slate-200/80 relative">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                <Sparkles className="w-3.5 h-3.5 text-clay-600" />
                 <span>Gu du lịch & Trải nghiệm</span>
               </label>
-              <span className="text-[11px] font-semibold text-slate-400">Chọn 1 hoặc nhiều</span>
+              <span className="text-[11px] font-semibold text-slate-400">
+                {selectedInterests.length > 0 ? `Đã chọn ${selectedInterests.length}` : 'Chọn 1 hoặc nhiều'}
+              </span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {INTEREST_OPTIONS.map(opt => {
-                const isSelected = selectedInterests.includes(opt.id);
-                const Icon = opt.icon;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => toggleInterest(opt.id)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${isSelected
-                        ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
-                        : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+            <button
+              type="button"
+              onClick={() => setIsInterestOpen(prev => !prev)}
+              className={`w-full min-h-[42px] px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                isInterestOpen
+                  ? 'bg-white border-clay-500 ring-2 ring-clay-500/15'
+                  : 'bg-slate-50 hover:bg-white border-slate-300'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                {selectedInterests.length === 0 ? (
+                  <span className="text-xs font-medium text-slate-400">Chọn gu du lịch & trải nghiệm...</span>
+                ) : (
+                  selectedInterests.map(id => {
+                    const opt = INTEREST_OPTIONS.find(o => o.id === id);
+                    if (!opt) return null;
+                    const Icon = opt.icon;
+                    return (
+                      <span
+                        key={id}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-clay-600 text-white text-xs font-semibold"
+                      >
+                        <Icon className="w-3 h-3 shrink-0" />
+                        <span>{opt.label}</span>
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleInterest(id);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.stopPropagation();
+                              toggleInterest(id);
+                            }
+                          }}
+                          className="ml-0.5 rounded-full hover:bg-white/20 p-0.5 cursor-pointer"
+                          title={`Bỏ ${opt.label}`}
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </span>
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
+                  isInterestOpen ? 'rotate-180 text-clay-600' : ''
+                }`}
+              />
+            </button>
+
+            {isInterestOpen && (
+              <div className="mt-1.5 p-1.5 bg-white rounded-xl border border-slate-200 shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-56 overflow-y-auto z-30">
+                {INTEREST_OPTIONS.map(opt => {
+                  const isSelected = selectedInterests.includes(opt.id);
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => toggleInterest(opt.id)}
+                      className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer border ${
+                        isSelected
+                          ? 'bg-clay-50 text-clay-800 border-clay-200'
+                          : 'bg-transparent text-slate-700 border-transparent hover:bg-slate-50'
                       }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-clay-600' : 'text-slate-400'}`} />
+                        <span className="truncate">{opt.label}</span>
+                      </span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 5. Ghi chú thêm cho AI */}
