@@ -1192,7 +1192,7 @@ export const ExplorePage = () => {
             </div>
 
             {/* Right Column: Interactive Real Map */}
-            <div className="lg:col-span-6 sticky top-24 h-[min(50dvh,420px)] sm:h-[min(55dvh,560px)] lg:h-[min(70dvh,760px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
+            <div className="lg:col-span-6 sticky top-24 relative isolate z-0 h-[min(50dvh,420px)] sm:h-[min(55dvh,560px)] lg:h-[min(70dvh,760px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
               <RealMapView
                 items={filteredItems}
                 activeItem={activeItem}
@@ -1289,7 +1289,7 @@ export const ExplorePage = () => {
 
       {/* ─── C. FULL MAP VIEW ─── */}
       {viewMode === 'map' && (
-        <div className="w-full h-[min(62dvh,560px)] sm:h-[min(70dvh,680px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
+        <div className="relative isolate z-0 w-full h-[min(62dvh,560px)] sm:h-[min(70dvh,680px)] rounded-xl overflow-hidden border border-slate-300/90 shadow-sm bg-white">
           <RealMapView
             items={filteredItems}
             activeItem={activeItem}

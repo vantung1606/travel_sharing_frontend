@@ -222,7 +222,7 @@ export const RealMapView = ({
   };
 
   return (
-    <div className={`relative w-full h-full ${miniMode ? 'rounded-none border-0 shadow-none' : 'rounded-3xl border border-slate-700/80 shadow-2xl'} overflow-hidden bg-slate-900 ${className}`}>
+    <div className={`relative isolate z-0 w-full h-full ${miniMode ? 'rounded-none border-0 shadow-none' : 'rounded-xl'} overflow-hidden bg-slate-900 ${className}`}>
       
       {/* Top Map Toolbar Overlay - Chỉ hiển thị trên chế độ Bản đồ lớn */}
       {!miniMode && (
