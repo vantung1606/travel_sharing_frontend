@@ -1063,12 +1063,12 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     return match.length > 0 ? match : days;
   }, [days, activeTab]);
 
-  // Tính toán các tọa độ thực tế của các trạm dừng trên bản đồ
+  // Danh sách các điểm chưa có tọa độ từ DB/AI/từ điển (không phụ thuộc photonCache để tránh hủy vòng lặp)
   const unresolvedMapStops = useMemo(() => {
     const missing = [];
     displayedDays.forEach((d) => {
       (d.activities || []).forEach((act) => {
-        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, photonCache);
+        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, {});
         if (!resolved.isExact && resolved.geoKey) {
           missing.push({
             geoKey: resolved.geoKey,
@@ -1079,7 +1079,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       });
     });
     return missing;
-  }, [displayedDays, destinationName, baseCoords, mergedDbPlaces, photonCache]);
+  }, [displayedDays, destinationName, baseCoords, mergedDbPlaces]);
 
   // Tự động geocode các điểm chưa có tọa độ qua Photon để hiển thị đầy đủ tất cả các điểm
   useEffect(() => {
@@ -1110,7 +1110,13 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         const shortName = stripCity(item.cleanName);
         if (!shortName) continue;
 
-        for (const q of [`${shortName} ${destinationName}`, shortName]) {
+        const queries = [
+          `${shortName} ${destinationName}`,
+          shortName,
+          item.address ? stripCity(item.address) : ''
+        ].filter(Boolean);
+
+        for (const q of queries) {
           if (cancelled) break;
           try {
             const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3&lat=${baseCoords.lat}&lon=${baseCoords.lng}`;

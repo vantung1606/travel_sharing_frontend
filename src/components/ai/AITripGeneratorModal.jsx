@@ -446,10 +446,14 @@ export const AITripGeneratorModal = () => {
           const lat = parseFloat(a?.lat ?? a?.latitude);
           const lng = parseFloat(a?.lng ?? a?.longitude);
           if (!isNaN(lat) && !isNaN(lng) && lat >= 8.0 && lat <= 24.0 && lng >= 102.0 && lng <= 110.0) {
-            const locName = String(a.location || a.title || '').trim().toLowerCase();
-            if (locName) {
-              existing[`${locName}|${destClean}`] = { lat, lng, address: a.address || '' };
-            }
+            const payload = { lat, lng, address: a.address || '' };
+            const keys = new Set([
+              String(a.location || '').trim().toLowerCase(),
+              String(a.title || '').trim().toLowerCase()
+            ].filter(Boolean));
+            keys.forEach((k) => {
+              existing[`${k}|${destClean}`] = payload;
+            });
           }
         });
       });
