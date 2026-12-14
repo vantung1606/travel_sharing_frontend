@@ -11,7 +11,7 @@ import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
 import { AddToTripModal } from '../../pages/user/Explore/components/AddToTripModal';
-import { itineraryApi, placeApi } from '../../services/api';
+import { itineraryApi } from '../../services/api';
 
 // Tọa độ trung tâm các tỉnh/thành phố du lịch chính tại Việt Nam
 const VIETNAM_COORDINATES = {
@@ -292,94 +292,8 @@ const isReasonableNearDestination = (lat, lng, baseCoords, destinationName = '')
   return Math.abs(lat - baseCoords.lat) <= maxDelta && Math.abs(lng - baseCoords.lng) <= maxDelta;
 };
 
-const GEO_CACHE_KEY = 'wayfare_geo_cache_v1';
-
-const loadGeoCache = () => {
-  try {
-    const raw = localStorage.getItem(GEO_CACHE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-};
-
-const saveGeoCache = (cache) => {
-  try {
-    localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache));
-  } catch {
-    // ignore storage quota errors
-  }
-};
-
-// Chuẩn hóa chuỗi tên địa điểm để khớp linh hoạt với CSDL (bỏ dấu, bỏ tên tỉnh ở cuối)
-const normalizePlaceMatchText = (str = '', destinationName = '') => {
-  let s = String(str || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  const destNorm = String(destinationName || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (destNorm && s.endsWith(` ${destNorm}`) && s.length > destNorm.length + 4) {
-    s = s.slice(0, -(destNorm.length + 1)).trim();
-  }
-  return s;
-};
-
-// Tra cứu địa điểm có sẵn hợp lý trong CSDL (places)
-const findPlaceInDb = (act, dbPlaces, baseCoords, destinationName) => {
-  if (!Array.isArray(dbPlaces) || dbPlaces.length === 0) return null;
-
-  const extractValidCoords = (p) => {
-    const lat = parseFloat(p?.latitude ?? p?.lat);
-    const lng = parseFloat(p?.longitude ?? p?.lng);
-    if (
-      !isNaN(lat) && !isNaN(lng) &&
-      lat >= 8.0 && lat <= 24.0 && lng >= 102.0 && lng <= 110.0 &&
-      isReasonableNearDestination(lat, lng, baseCoords, destinationName)
-    ) {
-      return { lat, lng, isExact: true, matchedAddress: p.address || '' };
-    }
-    return null;
-  };
-
-  if (act?.placeId != null) {
-    const byId = dbPlaces.find((p) => String(p.id) === String(act.placeId));
-    const coords = byId ? extractValidCoords(byId) : null;
-    if (coords) return coords;
-  }
-
-  const rawCandidate = getCleanPlaceName(act?.location || act?.title) || act?.location || act?.title || '';
-  const candNorm = normalizePlaceMatchText(rawCandidate, destinationName);
-  if (candNorm.length < 4) return null;
-
-  for (const p of dbPlaces) {
-    const pNorm = normalizePlaceMatchText(p?.name || '', destinationName);
-    if (pNorm.length < 4) continue;
-    const isNameMatch =
-      pNorm === candNorm ||
-      (candNorm.length >= 6 && (pNorm.includes(candNorm) || candNorm.includes(pNorm)));
-    if (!isNameMatch) continue;
-    const coords = extractValidCoords(p);
-    if (coords) return coords;
-  }
-
-  return null;
-};
-
 // Xác định tọa độ thực tế có thật 100% của từng hoạt động
-const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = [], geocodedCache = {}) => {
+const resolvePlaceCoordinates = (act, destinationName, baseCoords) => {
   // 1. Nếu đã có tọa độ GPS hợp lệ (trong lãnh thổ Việt Nam và hợp lý với điểm đến)
   const actLat = parseFloat(act.lat || act.latitude);
   const actLng = parseFloat(act.lng || act.longitude);
@@ -391,13 +305,7 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
     return { lat: actLat, lng: actLng, isExact: true };
   }
 
-  // 2. Tra cứu trong CSDL địa điểm của hệ thống (cái nào có sẵn hợp lý thì lấy ra)
-  const dbMatch = findPlaceInDb(act, dbPlaces, baseCoords, destinationName);
-  if (dbMatch) {
-    return dbMatch;
-  }
-
-  // 3. Tra cứu từ điển danh lam thắng cảnh / quán ăn có thật
+  // 2. Tra cứu từ điển danh lam thắng cảnh / quán ăn có thật
   const cleanName = getCleanPlaceName(act.location || act.title).toLowerCase().trim();
   const rawTitle = (act.title || '').toLowerCase().trim();
   const rawAddress = (act.address || '').toLowerCase().trim();
@@ -420,14 +328,7 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
     }
   }
 
-  // 4. Kiểm tra kết quả geocode của địa điểm AI (nếu đã tra cứu trước đó)
-  const geoKey = `${cleanName || rawLoc}|${(destinationName || '').toLowerCase().trim()}`;
-  const cached = geocodedCache?.[geoKey];
-  if (cached && isReasonableNearDestination(cached.lat, cached.lng, baseCoords, destinationName)) {
-    return { lat: cached.lat, lng: cached.lng, isExact: true, matchedAddress: cached.address };
-  }
-
-  // 5. Tra cứu theo quận / huyện / thị xã (chỉ nhận nếu nằm trong vùng điểm đến)
+  // 3. Tra cứu theo quận / huyện / thị xã (chỉ nhận nếu nằm trong vùng điểm đến)
   for (const [distKey, distCoords] of Object.entries(VIETNAM_DISTRICTS)) {
     const dk = distKey.toLowerCase().trim();
     if (
@@ -435,12 +336,12 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
       isReasonableNearDestination(distCoords.lat, distCoords.lng, baseCoords, destinationName) &&
       (rawAddress.includes(dk) || rawTitle.includes(dk) || rawLoc.includes(dk))
     ) {
-      return { lat: distCoords.lat, lng: distCoords.lng, isExact: false, geoKey };
+      return { lat: distCoords.lat, lng: distCoords.lng, isExact: false };
     }
   }
 
-  // 6. Nếu chưa xác định được chính xác, dùng tọa độ trung tâm điểm đến (baseCoords)
-  return { lat: baseCoords.lat, lng: baseCoords.lng, isExact: false, geoKey };
+  // 4. Nếu chưa xác định được chính xác, dùng tọa độ trung tâm điểm đến (baseCoords)
+  return { lat: baseCoords.lat, lng: baseCoords.lng, isExact: false };
 };
 
 // Component điều khiển camera bản đồ khi danh sách điểm hoặc tab thay đổi
@@ -499,7 +400,6 @@ const createNumberedMarkerIcon = (num, isHighlighted) => {
 export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = false, adminView = false }) => {
   const toast = useToast();
   const {
-    places: dbPlaces = [],
     itineraries: myItineraries,
     isLoggedIn,
     currentUser,
@@ -508,9 +408,6 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     fetchItineraries,
     createManualItinerary
   } = useApp();
-  const [geocodedCache, setGeocodedCache] = useState(() => loadGeoCache());
-  const [cityDbPlaces, setCityDbPlaces] = useState([]);
-  const geocodedAttemptedRef = React.useRef(new Set());
   const [addToTripItem, setAddToTripItem] = useState(null);
 
   // Kiểm tra quyền sở hữu: chỉ chủ sở hữu (và không ở chế độ readOnly) mới thấy các nút chỉnh sửa / sắp xếp / xóa / đổi quyền riêng tư
@@ -1020,42 +917,6 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   };
 
   const destinationName = formatDestination(itinerary?.destination || 'Điểm Đến');
-
-  // Tải toàn bộ địa điểm của điểm đến từ CSDL (/api/places?city=...) để đối chiếu tọa độ chuẩn
-  useEffect(() => {
-    let cancelled = false;
-    const fetchCityPlaces = async () => {
-      try {
-        const rawDest = String(itinerary?.destination || '')
-          .replace(/,\s*Việt Nam\s*$/i, '')
-          .split(/[-–,&]/)[0]
-          .trim();
-        let res = rawDest ? await placeApi.getPlaces({ city: rawDest }) : [];
-        let list = Array.isArray(res) ? res : (res?.data || res?.content || []);
-        if (!Array.isArray(list) || list.length === 0) {
-          const allRes = await placeApi.getPlaces({});
-          list = Array.isArray(allRes) ? allRes : (allRes?.data || allRes?.content || []);
-        }
-        if (!cancelled && Array.isArray(list)) {
-          setCityDbPlaces(list);
-        }
-      } catch {
-        // Fallback dùng dbPlaces có sẵn từ AppContext
-      }
-    };
-    fetchCityPlaces();
-    return () => {
-      cancelled = true;
-    };
-  }, [itinerary?.destination]);
-
-  const mergedDbPlaces = useMemo(() => {
-    const map = new Map();
-    [...(cityDbPlaces || []), ...(dbPlaces || [])].forEach((p) => {
-      if (p?.id != null) map.set(String(p.id), p);
-    });
-    return Array.from(map.values());
-  }, [cityDbPlaces, dbPlaces]);
   const baseCoords = useMemo(
     () => getDestinationCoordinates(itinerary?.destination, itinerary?.details || itinerary?.activities),
     [itinerary?.destination, itinerary?.details, itinerary?.activities]
@@ -1090,7 +951,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     sourceDays.forEach((d, dayIndex) => {
       (d.activities || []).forEach((act, actIndex) => {
         pointCount++;
-        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, geocodedCache);
+        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords);
         const cleanName = getCleanPlaceName(act.location || act.title);
 
         points.push({
@@ -1104,23 +965,22 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           lat: resolved.lat,
           lng: resolved.lng,
           isExact: resolved.isExact,
-          geoKey: resolved.geoKey || null,
           category: act.category,
           dayNumber: d.dayNumber || dayIndex + 1
         });
       });
     });
 
-    // Chỉ dịch cực nhẹ (~15-20m) cho các điểm ĐÃ CÓ tọa độ thật bị trùng nhau, không xếp vòng tròn cho điểm chưa có tọa độ
+    // Tách các điểm bị trùng tọa độ để các trạm (1, 2, 3...) không đè khít lên nhau tạo thành 1 điểm duy nhất
     const coordSeen = new Map();
     points.forEach((pt, idx) => {
-      if (!pt.isExact) return;
-      const key = `${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`;
+      const key = `${pt.lat.toFixed(3)},${pt.lng.toFixed(3)}`;
       if (coordSeen.has(key)) {
         const count = coordSeen.get(key);
         coordSeen.set(key, count + 1);
-        const angle = ((count * 72) + (idx * 25)) * (Math.PI / 180);
-        const dist = 0.00018;
+        // Tách nhẹ theo vòng tròn bán kính 400m - 1.2km (0.005 - 0.012 độ)
+        const angle = ((count * 60) + (idx * 30)) * (Math.PI / 180);
+        const dist = 0.005 + (count * 0.0025);
         pt.lat = Number((pt.lat + Math.sin(angle) * dist).toFixed(6));
         pt.lng = Number((pt.lng + Math.cos(angle) * dist).toFixed(6));
       } else {
@@ -1129,90 +989,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     });
 
     return points;
-  }, [days, activeTab, baseCoords, destinationName, mergedDbPlaces, geocodedCache]);
-
-  // Tự động geocode các điểm AI chưa có tọa độ trong CSDL qua Photon (ưu tiên quanh tọa độ điểm đến + cache localStorage)
-  useEffect(() => {
-    const missingPoints = mapPoints.filter(
-      (pt) => !pt.isExact && pt.geoKey && !geocodedCache[pt.geoKey] && !geocodedAttemptedRef.current.has(pt.geoKey)
-    );
-    if (missingPoints.length === 0) return;
-
-    missingPoints.forEach((pt) => geocodedAttemptedRef.current.add(pt.geoKey));
-    let cancelled = false;
-
-    const stripCitySuffix = (text) => {
-      let s = String(text || '').trim();
-      const escaped = destinationName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      s = s.replace(/,?\s*Việt Nam\s*$/i, '').trim();
-      if (destinationName) {
-        s = s.replace(new RegExp(`,?\\s*${escaped}\\s*$`, 'i'), '').trim();
-      }
-      return s;
-    };
-
-    const runGeocode = async () => {
-      const nextCache = { ...loadGeoCache(), ...geocodedCache };
-      let pendingUpdates = 0;
-
-      for (const pt of missingPoints) {
-        if (cancelled) break;
-        const shortName = stripCitySuffix(pt.cleanName);
-        if (!shortName) continue;
-
-        const queries = [
-          `${shortName} ${destinationName}`,
-          shortName
-        ];
-
-        for (const query of queries) {
-          if (cancelled) break;
-          try {
-            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=3&lat=${baseCoords.lat}&lon=${baseCoords.lng}`;
-            const res = await fetch(url);
-            if (res.ok) {
-              const data = await res.json();
-              const features = Array.isArray(data?.features) ? data.features : [];
-              const matched = features.find((f) => {
-                const coords = f?.geometry?.coordinates;
-                if (!Array.isArray(coords) || coords.length < 2) return false;
-                const gLng = parseFloat(coords[0]);
-                const gLat = parseFloat(coords[1]);
-                return !isNaN(gLat) && !isNaN(gLng) && isReasonableNearDestination(gLat, gLng, baseCoords, destinationName);
-              });
-              if (matched) {
-                const [gLng, gLat] = matched.geometry.coordinates.map(Number);
-                const props = matched.properties || {};
-                const addr = [props.name, props.street, props.district || props.city].filter(Boolean).join(', ');
-                nextCache[pt.geoKey] = { lat: gLat, lng: gLng, address: addr || pt.address };
-                pendingUpdates++;
-                break;
-              }
-            }
-          } catch {
-            // Bỏ qua lỗi mạng đơn lẻ
-          }
-          await new Promise((r) => setTimeout(r, 120));
-        }
-
-        if (!cancelled && pendingUpdates >= 3) {
-          saveGeoCache(nextCache);
-          setGeocodedCache({ ...nextCache });
-          pendingUpdates = 0;
-        }
-      }
-
-      if (!cancelled && pendingUpdates > 0) {
-        saveGeoCache(nextCache);
-        setGeocodedCache({ ...nextCache });
-      }
-    };
-
-    runGeocode();
-    return () => {
-      cancelled = true;
-    };
-  }, [mapPoints, baseCoords, destinationName]);
+  }, [days, activeTab, baseCoords, destinationName]);
 
   const polylinePositions = useMemo(() => {
     return mapPoints.map(p => [p.lat, p.lng]);
