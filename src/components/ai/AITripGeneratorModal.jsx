@@ -423,6 +423,28 @@ export const AITripGeneratorModal = () => {
     }
     const finalDays = Object.values(dayMap).sort((a, b) => a.dayNumber - b.dayNumber);
 
+    // Lưu cache tọa độ thật do AI trả về vào localStorage để bản đồ luôn đọc được sau khi lưu MySQL
+    try {
+      const cacheKey = 'wayfare_ai_coords_v1';
+      const existing = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+      const destClean = String(destination || '').replace(/,\s*Việt Nam$/i, '').trim().toLowerCase();
+      finalDays.forEach((d) => {
+        (d.activities || []).forEach((a) => {
+          const lat = parseFloat(a?.lat ?? a?.latitude);
+          const lng = parseFloat(a?.lng ?? a?.longitude);
+          if (!isNaN(lat) && !isNaN(lng) && lat >= 8.0 && lat <= 24.0 && lng >= 102.0 && lng <= 110.0) {
+            const locName = String(a.location || a.title || '').trim().toLowerCase();
+            if (locName) {
+              existing[`${locName}|${destClean}`] = { lat, lng, address: a.address || '' };
+            }
+          }
+        });
+      });
+      localStorage.setItem(cacheKey, JSON.stringify(existing));
+    } catch {
+      // ignore storage errors
+    }
+
     let finalPlacesList = [];
     if (parsedAI.placesList && Array.isArray(parsedAI.placesList) && parsedAI.placesList.length > 0) {
       finalPlacesList = parsedAI.placesList.slice(0, 6);
@@ -578,8 +600,8 @@ QUY TẮC BẮT BUỘC:
           "location": "Tên địa danh hoặc quán ăn cụ thể",
           "title": "Tên món và tên quán ăn cụ thể",
           "address": "Địa chỉ cụ thể chi tiết tại ${destination}",
-          "lat": 16.0544,
-          "lng": 108.2022,
+          "lat": 16.0611,
+          "lng": 108.2275,
           "note": "Kinh nghiệm ngắn gọn",
           "cost": "45.000đ/người",
           "transit": "15 phút"
