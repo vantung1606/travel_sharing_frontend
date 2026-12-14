@@ -622,7 +622,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     const roles = permissionRoleKey ? permissionRoleKey.split('|') : [];
     const isStaff = roles.includes('ROLE_ADMIN') || roles.includes('ROLE_MODERATOR');
-    if (!isLoggedIn || !isStaff || !currentUser?.token) return undefined;
+    if (!isLoggedIn || !currentUser?.token) return undefined;
 
     let alive = true;
     let refreshing = false;
@@ -631,7 +631,7 @@ export const AppProvider = ({ children }) => {
       refreshing = true;
       try {
         const permissions = await authApi.getMyPermissions();
-        if (!alive || !permissions) return;
+        if (!alive || !permissions || !isStaff) return;
         updateCurrentUser({
           permissions: Array.from(permissions.effectivePermissions || []),
           roles: Array.from(permissions.roles || []),

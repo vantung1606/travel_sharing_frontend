@@ -93,6 +93,7 @@ export const AdminUsersPage = () => {
 
   // Selected for batch action
   const [selectedUserIds, setSelectedUserIds] = useState([]);
+  const [isBatchLocking, setIsBatchLocking] = useState(false);
 
   // Selected user for audit drawer
   const [selectedAuditUser, setSelectedAuditUser] = useState(null);
@@ -426,31 +427,50 @@ export const AdminUsersPage = () => {
 
   // Batch lock selected
   const handleBatchLock = async () => {
-    if (selectedUserIds.length === 0) return;
-    const safeIds = selectedUserIds.filter((id) => !currentUser?.id || String(id) !== String(currentUser.id));
-    if (safeIds.length === 0) {
-      toast.warning('Không thể tự khóa tài khoản của chính mình!');
+    if (selectedUserIds.length === 0 || isBatchLocking) return;
+    const isCallerAdmin = Array.isArray(currentUser?.roles) && currentUser.roles.includes('ROLE_ADMIN');
+    const lockableUsers = usersList.filter((u) => {
+      if (!selectedUserIds.includes(u.id)) return false;
+      if (currentUser?.id && String(u.id) === String(currentUser.id)) return false;
+      if (isUserLocked(u)) return false;
+      const roles = Array.isArray(u.roles) ? u.roles : [];
+      if (roles.includes('ROLE_ADMIN')) return false;
+      if (!isCallerAdmin && roles.includes('ROLE_MODERATOR')) return false;
+      return true;
+    });
+    if (lockableUsers.length === 0) {
+      toast.warning('Không có tài khoản hợp lệ nào để khóa (bỏ qua Admin, chính bạn hoặc tài khoản đã khóa).');
       return;
     }
     const ok = await confirm({
-      title: 'Cập nhật trạng thái tài khoản',
-      message: `Bạn có chắc muốn đổi trạng thái khóa/mở cho ${safeIds.length} tài khoản đã chọn?`,
-      confirmText: 'Xác nhận',
+      title: 'Khóa tài khoản hàng loạt',
+      message: `Bạn có chắc muốn khóa ${lockableUsers.length} tài khoản đang hoạt động đã chọn?`,
+      confirmText: 'Xác nhận khóa',
       variant: 'warning'
     });
     if (!ok) {
       return;
     }
+    setIsBatchLocking(true);
+    let successCount = 0;
     try {
-      for (const id of safeIds) {
-        await adminUserApi.toggleUserStatus(id);
+      for (const target of lockableUsers) {
+        try {
+          await adminUserApi.toggleUserStatus(target.id);
+          successCount++;
+        } catch {
+          // Tiếp tục khóa các tài khoản còn lại nếu 1 tài khoản lỗi
+        }
       }
-      toast.success(`Đã cập nhật trạng thái cho ${safeIds.length} tài khoản!`);
+      if (successCount > 0) {
+        toast.success(`Đã khóa thành công ${successCount}/${lockableUsers.length} tài khoản!`);
+      } else {
+        toast.error('Không thể khóa các tài khoản đã chọn.');
+      }
       setSelectedUserIds([]);
-      loadData();
-    } catch (err) {
-      toast.error('Lỗi khi thao tác hàng loạt');
-      loadData();
+      await loadData();
+    } finally {
+      setIsBatchLocking(false);
     }
   };
 

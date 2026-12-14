@@ -333,7 +333,9 @@ export const ExplorePage = () => {
         'Di Sản & Phố Cổ',
         'Biển Đảo & Nghỉ Dưỡng',
         'Danh Lam & Thắng Cảnh',
-        'Quán Cafe & Săn Mây'
+        'Quán Cafe & Săn Mây',
+        'Cà Phê',
+        'Homestay & Khách Sạn'
       ];
     }
     const dynamicDestCats = Array.from(
