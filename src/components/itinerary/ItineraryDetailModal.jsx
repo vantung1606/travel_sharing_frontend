@@ -5,7 +5,7 @@ import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
-import { findTimeConflict, suggestNextFreeTime } from '../../utils/itineraryTimeUtils';
+import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
@@ -1237,6 +1237,15 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                     {dayItem.title || `Ngày ${dayItem.dayNumber || dayIdx + 1}`}
                   </h3>
                 </div>
+
+                {hasTimeOrderMismatch(dayItem.activities) && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <span>
+                      Khung giờ trong ngày đang bị đảo lộn. Bạn nên chỉnh lại giờ hoặc sắp xếp lại điểm dừng cho hợp lý.
+                    </span>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   {(!dayItem.activities || dayItem.activities.length === 0) ? (

@@ -65,3 +65,19 @@ export function suggestNextFreeTime(tripOrDays, dayNumber, preferredTime = '08:3
   return startHHMM;
 }
 
+export function hasTimeOrderMismatch(activities = []) {
+  if (!Array.isArray(activities) || activities.length < 2) return false;
+  let prevMinutes = null;
+  for (const act of activities) {
+    const hhmm = normalizeHHMM(act?.time || act?.startTime);
+    if (!hhmm) continue;
+    const [hh, mm] = hhmm.split(':').map(Number);
+    const mins = hh * 60 + mm;
+    if (prevMinutes !== null && mins < prevMinutes) {
+      return true;
+    }
+    prevMinutes = mins;
+  }
+  return false;
+}
+
