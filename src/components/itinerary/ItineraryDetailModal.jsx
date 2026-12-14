@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
-import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-react';
+import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle, RefreshCw } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
@@ -349,10 +349,10 @@ const findPlaceInDb = (act, dbPlaces, baseCoords, destinationName) => {
   return null;
 };
 
-// Tra cứu tọa độ đã lưu từ kết quả AI lúc tạo lịch trình
-const findAiCachedCoords = (act, destinationName, baseCoords) => {
+// Tra cứu tọa độ đã lưu từ kết quả AI lúc tạo lịch trình hoặc geocode Photon trước đó
+const findAiCachedCoords = (act, destinationName, baseCoords, photonCache = {}) => {
   try {
-    const cache = JSON.parse(localStorage.getItem('wayfare_ai_coords_v1') || '{}');
+    const aiCache = JSON.parse(localStorage.getItem('wayfare_ai_coords_v1') || '{}');
     const destClean = String(destinationName || '').replace(/,\s*Việt Nam\s*$/i, '').trim().toLowerCase();
     const candidates = [
       String(act?.location || '').trim().toLowerCase(),
@@ -360,7 +360,8 @@ const findAiCachedCoords = (act, destinationName, baseCoords) => {
       getCleanPlaceName(act?.location || act?.title).toLowerCase().trim()
     ].filter(Boolean);
     for (const name of candidates) {
-      const hit = cache[`${name}|${destClean}`];
+      const key = `${name}|${destClean}`;
+      const hit = aiCache[key] || photonCache[key];
       if (hit && isReasonableNearDestination(hit.lat, hit.lng, baseCoords, destinationName)) {
         return { lat: hit.lat, lng: hit.lng, isExact: true, matchedAddress: hit.address || '' };
       }
@@ -372,7 +373,7 @@ const findAiCachedCoords = (act, destinationName, baseCoords) => {
 };
 
 // Xác định tọa độ thực tế có thật 100% của từng hoạt động
-const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []) => {
+const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = [], photonCache = {}) => {
   // 1. Nếu đã có tọa độ GPS hợp lệ (trong lãnh thổ Việt Nam và hợp lý với điểm đến)
   const actLat = parseFloat(act.lat || act.latitude);
   const actLng = parseFloat(act.lng || act.longitude);
@@ -390,8 +391,8 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
     return dbMatch;
   }
 
-  // 3. Tra cứu tọa độ đã nhận từ AI lúc sinh lịch trình
-  const aiMatch = findAiCachedCoords(act, destinationName, baseCoords);
+  // 3. Tra cứu tọa độ đã nhận từ AI hoặc cache Photon
+  const aiMatch = findAiCachedCoords(act, destinationName, baseCoords, photonCache);
   if (aiMatch) {
     return aiMatch;
   }
@@ -419,8 +420,10 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
     }
   }
 
-  // 5. Không gom bừa về tâm thành phố: đánh dấu chưa có tọa độ chính xác
-  return { lat: null, lng: null, isExact: false };
+  // 5. Trả về key để geocode qua Photon nếu chưa có tọa độ
+  const destClean = String(destinationName || '').replace(/,\s*Việt Nam\s*$/i, '').trim().toLowerCase();
+  const geoKey = cleanName ? `${cleanName}|${destClean}` : null;
+  return { lat: null, lng: null, isExact: false, geoKey };
 };
 
 // Component điều khiển camera bản đồ khi danh sách điểm hoặc tab thay đổi
@@ -489,6 +492,16 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     createManualItinerary
   } = useApp();
   const [cityDbPlaces, setCityDbPlaces] = useState([]);
+  const [photonCache, setPhotonCache] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('wayfare_geo_cache_v1') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [mapSyncTick, setMapSyncTick] = useState(0);
+  const [isRefreshingMap, setIsRefreshingMap] = useState(false);
+  const photonAttemptedRef = React.useRef(new Set());
   const [addToTripItem, setAddToTripItem] = useState(null);
 
   // Kiểm tra quyền sở hữu: chỉ chủ sở hữu (và không ở chế độ readOnly) mới thấy các nút chỉnh sửa / sắp xếp / xóa / đổi quyền riêng tư
@@ -1051,6 +1064,109 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   }, [days, activeTab]);
 
   // Tính toán các tọa độ thực tế của các trạm dừng trên bản đồ
+  const unresolvedMapStops = useMemo(() => {
+    const missing = [];
+    displayedDays.forEach((d) => {
+      (d.activities || []).forEach((act) => {
+        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, photonCache);
+        if (!resolved.isExact && resolved.geoKey) {
+          missing.push({
+            geoKey: resolved.geoKey,
+            cleanName: getCleanPlaceName(act.location || act.title) || act.location || act.title,
+            address: act.address || ''
+          });
+        }
+      });
+    });
+    return missing;
+  }, [displayedDays, destinationName, baseCoords, mergedDbPlaces, photonCache]);
+
+  // Tự động geocode các điểm chưa có tọa độ qua Photon để hiển thị đầy đủ tất cả các điểm
+  useEffect(() => {
+    const toLookup = unresolvedMapStops.filter(
+      (item) => !photonCache[item.geoKey] && !photonAttemptedRef.current.has(item.geoKey)
+    );
+    if (toLookup.length === 0) return;
+
+    toLookup.forEach((item) => photonAttemptedRef.current.add(item.geoKey));
+    let cancelled = false;
+    setIsRefreshingMap(true);
+
+    const stripCity = (text) => {
+      let s = String(text || '').replace(/,?\s*Việt Nam\s*$/i, '').trim();
+      const escaped = destinationName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (destinationName) {
+        s = s.replace(new RegExp(`,?\\s*${escaped}\\s*$`, 'i'), '').trim();
+      }
+      return s;
+    };
+
+    const run = async () => {
+      let nextCache = { ...photonCache };
+      let pending = 0;
+
+      for (const item of toLookup) {
+        if (cancelled) break;
+        const shortName = stripCity(item.cleanName);
+        if (!shortName) continue;
+
+        for (const q of [`${shortName} ${destinationName}`, shortName]) {
+          if (cancelled) break;
+          try {
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3&lat=${baseCoords.lat}&lon=${baseCoords.lng}`;
+            const res = await fetch(url);
+            if (res.ok) {
+              const data = await res.json();
+              const features = Array.isArray(data?.features) ? data.features : [];
+              const hit = features.find((f) => {
+                const c = f?.geometry?.coordinates;
+                return Array.isArray(c) && c.length >= 2 && isReasonableNearDestination(Number(c[1]), Number(c[0]), baseCoords, destinationName);
+              });
+              if (hit) {
+                const [gLng, gLat] = hit.geometry.coordinates.map(Number);
+                const props = hit.properties || {};
+                const addr = [props.name, props.street, props.district || props.city].filter(Boolean).join(', ');
+                nextCache[item.geoKey] = { lat: gLat, lng: gLng, address: addr || item.address };
+                pending++;
+                break;
+              }
+            }
+          } catch {
+            // ignore network error
+          }
+          await new Promise((r) => setTimeout(r, 120));
+        }
+
+        if (!cancelled && pending >= 3) {
+          try { localStorage.setItem('wayfare_geo_cache_v1', JSON.stringify(nextCache)); } catch {}
+          setPhotonCache({ ...nextCache });
+          pending = 0;
+        }
+      }
+
+      if (!cancelled) {
+        if (pending > 0) {
+          try { localStorage.setItem('wayfare_geo_cache_v1', JSON.stringify(nextCache)); } catch {}
+          setPhotonCache({ ...nextCache });
+        }
+        setIsRefreshingMap(false);
+      }
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+      setIsRefreshingMap(false);
+    };
+  }, [unresolvedMapStops, baseCoords, destinationName, mapSyncTick]);
+
+  const handleRefreshMapMarkers = () => {
+    photonAttemptedRef.current.clear();
+    setSelectedMapPoint(null);
+    setMapSyncTick((v) => v + 1);
+    toast.showSuccess('Đã cập nhật lại STT và vị trí các điểm trên bản đồ!');
+  };
+
   const mapPoints = useMemo(() => {
     const points = [];
     let pointCount = 0;
@@ -1060,7 +1176,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     sourceDays.forEach((d, dayIndex) => {
       (d.activities || []).forEach((act, actIndex) => {
         pointCount++;
-        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces);
+        const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, photonCache);
         if (!resolved.isExact || resolved.lat == null || resolved.lng == null) return;
         const cleanName = getCleanPlaceName(act.location || act.title);
 
@@ -1098,7 +1214,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     });
 
     return points;
-  }, [days, activeTab, baseCoords, destinationName, mergedDbPlaces]);
+  }, [days, activeTab, baseCoords, destinationName, mergedDbPlaces, photonCache]);
 
   const polylinePositions = useMemo(() => {
     return mapPoints.map(p => [p.lat, p.lng]);
@@ -1616,6 +1732,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
                   <span className="px-2 py-0.5 rounded-md bg-clay-50 text-clay-800 border border-clay-200 text-sm font-semibold">
                     {mapPoints.length} Trạm
                   </span>
+                  <button
+                    type="button"
+                    onClick={handleRefreshMapMarkers}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-clay-50 text-slate-600 hover:text-clay-600 text-xs font-bold transition-all cursor-pointer border border-slate-200/60"
+                    title="Cập nhật lại STT và vị trí trên bản đồ"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingMap ? 'animate-spin text-clay-600' : ''}`} />
+                  </button>
                   <button
                     type="button"
                     onClick={() => setIsMapFullscreen(true)}
