@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
 import { SelectMenu } from '../../../components/common/SelectMenu';
-import { itineraryApi, uploadApi } from '../../../services/api';
+import { itineraryApi, uploadApi, placeApi } from '../../../services/api';
 
 const SORT_OPTIONS = [
   { value: 'nearest', label: 'Khởi hành gần nhất' },
@@ -17,11 +17,12 @@ import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDet
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
 import { ItineraryShareModal } from '../../../components/itinerary/ItineraryShareModal';
 import { EditItineraryModal } from '../../../components/itinerary/EditItineraryModal';
+import { AddToTripModal } from '../Explore/components/AddToTripModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { computeItineraryStatus } from '../../../utils/itineraryUtils';
 import { pickFallbackImage } from '../../../utils/placeImages';
 import { formatVietnamDateOnly, parseDateSafe } from '../../../utils/dateUtils';
-import { MapPin, Calendar, Clock, DollarSign, Users, Search, SlidersHorizontal, ChevronRight, Share2, Plus, Compass, X, ArrowRight, Layers, Trash2, Check, Filter, Navigation, Download, Upload, Camera, Globe, Lock, Edit3, Sparkles } from 'lucide-react';
+import { MapPin, Calendar, Clock, DollarSign, Users, Search, SlidersHorizontal, ChevronRight, Share2, Plus, Compass, X, ArrowRight, Layers, Trash2, Check, Filter, Navigation, Download, Upload, Camera, Globe, Lock, Edit3, Sparkles, Star } from 'lucide-react';
 
 function isGenericCover(url) {
   if (!url) return true;
@@ -121,6 +122,60 @@ export const ItineraryManagerPage = () => {
   const [editingItinerary, setEditingItinerary] = useState(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const [suggestedPlaces, setSuggestedPlaces] = useState([]);
+  const [addPlaceTarget, setAddPlaceTarget] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadSuggestedPlaces = async () => {
+      try {
+        let list = await placeApi.getFeaturedPlaces();
+        if (!Array.isArray(list) || list.length === 0) {
+          const paged = await placeApi.getPlacesPaged({ page: 0, size: 8 });
+          list = paged?.content || paged?.data || [];
+        }
+        if (!cancelled && Array.isArray(list)) {
+          setSuggestedPlaces(list.slice(0, 8));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    loadSuggestedPlaces();
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleAddSuggestedPlaceToTrip = async (payload) => {
+    if (!payload || !addPlaceTarget) return;
+    const itin = payload.itinerary || payload;
+    if (!currentUser?.email || /^itin-|^-/.test(String(itin.id))) {
+      toast.showInfo('Vui lòng chọn hoặc tạo lịch trình đã lưu trên hệ thống.');
+      setAddPlaceTarget(null);
+      return;
+    }
+    const dayNumber = Number(payload.dayNumber) || 1;
+    const currentDayActs = (itin.days || []).find(d => Number(d.dayNumber) === dayNumber)?.activities ||
+      (Array.isArray(itin.details) ? itin.details.filter(d => Number(d.dayNumber) === dayNumber) : []);
+    const detail = {
+      placeId: Number(addPlaceTarget.rawId || addPlaceTarget.id) || null,
+      locationName: addPlaceTarget.name,
+      locationAddress: addPlaceTarget.address || `${addPlaceTarget.city || 'Việt Nam'}, Việt Nam`,
+      category: payload.category || addPlaceTarget.category || 'Khám phá',
+      dayNumber,
+      visitOrder: currentDayActs.length + 1,
+      startTime: payload.startTime || '09:00:00',
+      estimatedCost: payload.estimatedCost !== undefined ? Number(payload.estimatedCost) : (Number(addPlaceTarget.ticketPrice) || 0),
+      note: payload.note || ''
+    };
+    try {
+      await itineraryApi.addItineraryDetail(itin.id, detail, currentUser.email);
+      await fetchItineraries?.();
+      setAddPlaceTarget(null);
+      toast.showSuccess(`Đã thêm "${addPlaceTarget.name}" vào "${itin.title}"!`);
+    } catch (e) {
+      toast.showError(e?.message || 'Không thể thêm địa điểm vào lịch trình.');
+    }
+  };
   const lastOpenedItineraryIdRef = useRef(null);
   const itineraryTabs = ['upcoming', 'completed', 'drafts', 'cancelled'];
 
@@ -844,6 +899,102 @@ export const ItineraryManagerPage = () => {
             })}
           </div>
         )}
+
+        {/* ─── KHÁM PHÁ ĐỊA ĐIỂM GỢI Ý ───────────────────────────── */}
+        {suggestedPlaces.length > 0 && (
+          <section className="mt-10 pt-8 border-t border-ink-200/80 space-y-4">
+            <div className="flex items-end justify-between gap-3 flex-wrap">
+              <div>
+                <h2 className="text-lg sm:text-xl font-semibold text-slate-800 flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-clay-600" />
+                  <span>Gợi ý địa điểm khám phá</span>
+                </h2>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Chọn nhanh điểm đến nổi bật để thêm trực tiếp vào lịch trình của bạn
+                </p>
+              </div>
+              <Link
+                to="/explore"
+                className="text-sm font-semibold text-clay-700 hover:text-clay-800 inline-flex items-center gap-1 hover:underline"
+              >
+                <span>Xem tất cả trên Khám phá</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {suggestedPlaces.map((place) => {
+                const imgSrc = place.coverImageUrl || place.imageUrl || pickFallbackImage(String(place.id || place.name || '0'));
+                const ratingVal = Number(place.averageRating || place.rating || 0);
+                return (
+                  <div
+                    key={place.id}
+                    className="bg-white rounded-xl border border-ink-200/80 overflow-hidden flex flex-col hover:border-clay-300 hover:shadow-sm transition-all"
+                  >
+                    <Link to={`/places/${place.id}`} className="relative h-36 bg-slate-100 overflow-hidden block group">
+                      <img
+                        src={imgSrc}
+                        alt={place.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {place.category && (
+                        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-xs font-semibold shadow-xs">
+                          {place.category}
+                        </span>
+                      )}
+                      {ratingVal > 0 && (
+                        <span className="absolute top-2.5 right-2.5 px-1.5 py-0.5 rounded-md bg-slate-900/75 text-white text-xs font-semibold inline-flex items-center gap-1">
+                          <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                          {ratingVal.toFixed(1)}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                      <div className="space-y-1">
+                        <Link
+                          to={`/places/${place.id}`}
+                          className="font-semibold text-sm text-slate-800 hover:text-clay-700 line-clamp-1 block"
+                        >
+                          {place.name}
+                        </Link>
+                        <p className="text-xs text-slate-500 flex items-center gap-1 truncate">
+                          <MapPin className="w-3 h-3 text-clay-500 shrink-0" />
+                          <span className="truncate">{place.city || place.address || 'Việt Nam'}</span>
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isLoggedIn) {
+                            toast.showInfo('Vui lòng đăng nhập để thêm địa điểm vào lịch trình!');
+                            setAuthMode('login');
+                            setIsAuthModalOpen(true);
+                            return;
+                          }
+                          setAddPlaceTarget({
+                            id: place.id,
+                            rawId: place.id,
+                            name: place.name,
+                            address: place.address,
+                            city: place.city,
+                            category: place.category,
+                            ticketPrice: place.ticketPrice || 0,
+                          });
+                        }}
+                        className="w-full h-9 rounded-lg bg-clay-50 hover:bg-clay-600 text-clay-800 hover:text-white border border-clay-200 hover:border-clay-600 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Thêm vào lịch</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* ─── 6. INTERACTIVE ITINERARY DETAIL MODAL (M10 MODAL) ───────────────────── */}
@@ -1252,6 +1403,18 @@ export const ItineraryManagerPage = () => {
         }}
       />
       <CrossPageHub currentPage="itineraries" />
+
+      <AddToTripModal
+        isOpen={Boolean(addPlaceTarget)}
+        onClose={() => setAddPlaceTarget(null)}
+        item={addPlaceTarget}
+        itineraries={itineraries}
+        onAddToTrip={handleAddSuggestedPlaceToTrip}
+        onCreateNewTripWithItem={() => {
+          setAddPlaceTarget(null);
+          setIsManualModalOpen(true);
+        }}
+      />
     </div>
   );
 };
