@@ -420,10 +420,22 @@ const resolvePlaceCoordinates = (act, destinationName, baseCoords, dbPlaces = []
     }
   }
 
-  // 5. Trả về key để geocode qua Photon nếu chưa có tọa độ
+  // 5. Fallback theo quận/huyện (nếu có trong địa chỉ) hoặc tâm điểm đến để luôn hiện đủ trạm trên bản đồ mini
   const destClean = String(destinationName || '').replace(/,\s*Việt Nam\s*$/i, '').trim().toLowerCase();
   const geoKey = cleanName ? `${cleanName}|${destClean}` : null;
-  return { lat: null, lng: null, isExact: false, geoKey };
+
+  for (const [distKey, distCoords] of Object.entries(VIETNAM_DISTRICTS)) {
+    const dk = distKey.toLowerCase().trim();
+    if (
+      dk.length >= 4 &&
+      isReasonableNearDestination(distCoords.lat, distCoords.lng, baseCoords, destinationName) &&
+      (rawAddress.includes(dk) || rawTitle.includes(dk) || rawLoc.includes(dk))
+    ) {
+      return { lat: distCoords.lat, lng: distCoords.lng, isExact: false, geoKey };
+    }
+  }
+
+  return { lat: baseCoords.lat, lng: baseCoords.lng, isExact: false, geoKey };
 };
 
 // Component điều khiển camera bản đồ khi danh sách điểm hoặc tab thay đổi
@@ -1183,7 +1195,6 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       (d.activities || []).forEach((act, actIndex) => {
         pointCount++;
         const resolved = resolvePlaceCoordinates(act, destinationName, baseCoords, mergedDbPlaces, photonCache);
-        if (!resolved.isExact || resolved.lat == null || resolved.lng == null) return;
         const cleanName = getCleanPlaceName(act.location || act.title);
 
         points.push({
@@ -1194,16 +1205,16 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           location: act.location || cleanName || act.title,
           address: act.address || (resolved.matchedAddress ? resolved.matchedAddress : `${destinationName}, Việt Nam`),
           time: act.time,
-          lat: resolved.lat,
-          lng: resolved.lng,
-          isExact: true,
+          lat: resolved.lat ?? baseCoords.lat,
+          lng: resolved.lng ?? baseCoords.lng,
+          isExact: resolved.isExact,
           category: act.category,
           dayNumber: d.dayNumber || dayIndex + 1
         });
       });
     });
 
-    // Dịch cực nhẹ (~15m) nếu 2 điểm có tọa độ thật trùng hệt nhau
+    // Tách nhẹ nếu có 2 điểm trùng tọa độ để luôn thấy rõ từng số thứ tự trên bản đồ mini
     const coordSeen = new Map();
     points.forEach((pt, idx) => {
       const key = `${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`;
@@ -1211,7 +1222,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         const count = coordSeen.get(key);
         coordSeen.set(key, count + 1);
         const angle = ((count * 72) + (idx * 25)) * (Math.PI / 180);
-        const dist = 0.00018;
+        const dist = pt.isExact ? 0.00018 : 0.0018;
         pt.lat = Number((pt.lat + Math.sin(angle) * dist).toFixed(6));
         pt.lng = Number((pt.lng + Math.cos(angle) * dist).toFixed(6));
       } else {
