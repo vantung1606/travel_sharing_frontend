@@ -674,9 +674,9 @@ export const ExplorePage = () => {
         setMyPlaces(prev => [created, ...prev.filter(p => p.id !== created.id)]);
       }
       if (created.status === 'ACTIVE') {
-        toast.success(`🎉 Tuyệt vời! Địa điểm "${created.name}" đã được AI thẩm định thành công và hiển thị ngay trên hệ thống!`);
+        toast.success(`Đã đăng địa điểm "${created.name}" thành công!`);
       } else {
-        toast.info(`📍 Đã gửi địa điểm "${created.name}" đến Ban Quản Trị phê duyệt: ${created.aiModerationNote || 'Đang chờ duyệt'}`);
+        toast.info(`Đã gửi "${created.name}" chờ Quản trị viên duyệt.`);
       }
       setIsAddPlaceModalOpen(false);
       setNewPlaceForm(defaultPlaceForm);
