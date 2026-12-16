@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../../components/common/Toast';
 import { useApp } from '../../../context/AppContext';
 import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
+import { PlaceCoordinatePicker } from '../../../components/common/PlaceCoordinatePicker';
 import { placeApi, reportApi, uploadApi } from '../../../services/api';
 import { formatVietnamDateOnly } from '../../../utils/dateUtils';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
@@ -1535,27 +1536,17 @@ export const AdminPlacesPage = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="font-bold text-ink-700 block mb-1">Vĩ độ (Latitude)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    placeholder="Tự động định vị nếu để trống"
-                    value={newPlaceForm.latitude}
-                    onChange={(e) => setNewPlaceForm({ ...newPlaceForm, latitude: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-bold text-ink-700 block mb-1">Kinh độ (Longitude)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    placeholder="Tự động định vị nếu để trống"
-                    value={newPlaceForm.longitude}
-                    onChange={(e) => setNewPlaceForm({ ...newPlaceForm, longitude: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
+                <div className="sm:col-span-2">
+                  <PlaceCoordinatePicker
+                    name={newPlaceForm.name}
+                    address={newPlaceForm.address}
+                    city={newPlaceForm.city}
+                    latitude={newPlaceForm.latitude}
+                    longitude={newPlaceForm.longitude}
+                    onChangeCoords={(lat, lng) =>
+                      setNewPlaceForm(prev => ({ ...prev, latitude: lat, longitude: lng }))
+                    }
+                    onError={(msg) => toast.error(msg)}
                   />
                 </div>
 
