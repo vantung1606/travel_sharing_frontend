@@ -663,22 +663,27 @@ export const CommunityPage = () => {
 
   // Real System Itineraries for "Tour được sao chép nhiều / Lịch trình cộng đồng nổi bật"
   const [allPublicItineraries, setAllPublicItineraries] = useState([]);
+  const [isLoadingTrendingTours, setIsLoadingTrendingTours] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
+    setIsLoadingTrendingTours(true);
     itineraryApi.getAllItineraries()
       .then(data => {
         if (isMounted && Array.isArray(data) && data.length > 0) {
           setAllPublicItineraries(data);
         }
       })
-      .catch(err => console.warn('Could not load trending itineraries:', err));
+      .catch(err => console.warn('Could not load trending itineraries:', err))
+      .finally(() => {
+        if (isMounted) setIsLoadingTrendingTours(false);
+      });
     return () => { isMounted = false; };
   }, []);
 
-  // Xếp hạng THẬT từ dữ liệu CSDL: đếm số bản "[Sao chép] ..." + tương tác bài viết gắn kèm + số điểm dừng; loại bỏ bản test/sao chép
+  // Xếp hạng THẬT từ dữ liệu CSDL: đếm số bản "[Sao chép] ..." + tương tác bài viết gắn kèm + số điểm dừng; loại bỏ bản test/sao chép & khử trùng tên
   const { trendingTours, hasRealCloneRankings } = useMemo(() => {
-    const source = allPublicItineraries.length > 0 ? allPublicItineraries : itineraries;
+    const source = allPublicItineraries;
     if (!Array.isArray(source) || source.length === 0) {
       return { trendingTours: [], hasRealCloneRankings: false };
     }
@@ -722,10 +727,20 @@ export const CommunityPage = () => {
         return b._stopsCount - a._stopsCount;
       });
 
-    const top = cleanList.slice(0, 4);
-    const hasClones = top.some(t => t._cloneCount > 0);
-    return { trendingTours: top, hasRealCloneRankings: hasClones };
-  }, [allPublicItineraries, itineraries, posts]);
+    // Khử trùng lặp theo tên tour để không hiện 2 dòng giống hệt nhau
+    const seenTitleKeys = new Set();
+    const deduped = [];
+    for (const item of cleanList) {
+      const k = String(item.title || '').trim().toLowerCase();
+      if (seenTitleKeys.has(k)) continue;
+      seenTitleKeys.add(k);
+      deduped.push(item);
+      if (deduped.length >= 4) break;
+    }
+
+    const hasClones = deduped.some(t => t._cloneCount > 0);
+    return { trendingTours: deduped, hasRealCloneRankings: hasClones };
+  }, [allPublicItineraries, posts]);
 
   // Load Active Places for Check-in Selection
   useEffect(() => {
@@ -2926,7 +2941,17 @@ export const CommunityPage = () => {
             </div>
 
             <div className="space-y-2">
-              {trendingTours.map((tour, idx) => {
+              {isLoadingTrendingTours ? (
+                [0, 1, 2, 3].map(idx => (
+                  <div key={idx} className="flex items-center gap-2.5 p-2 animate-pulse">
+                    <div className="w-11 h-11 rounded-sm bg-slate-200/70 shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <div className="h-3 bg-slate-200/80 rounded w-4/5" />
+                      <div className="h-2.5 bg-slate-200/60 rounded w-1/2" />
+                    </div>
+                  </div>
+                ))
+              ) : trendingTours.map((tour, idx) => {
                 const coverImg = tour.coverImageUrl || tour.img || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=200&q=80';
                 const budgetText = tour.budgetTotal
                   ? Number(tour.budgetTotal).toLocaleString('vi-VN') + 'đ'
