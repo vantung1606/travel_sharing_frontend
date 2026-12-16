@@ -45,6 +45,7 @@ import { ItineraryPickerModal } from '../../../components/chat/ItineraryPickerMo
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { AiRichMessageBubble } from '../../../components/chat/AiRichMessageBubble';
 import { UserProfileModal } from '../../../components/community/UserProfileModal';
+import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
 import { readSharedLink } from '../../../utils/inAppShare';
 
 // Định dạng đoạn xem trước tin nhắn cuối ở sidebar (tránh hiện chuỗi JSON thô của lịch trình)
@@ -2208,15 +2209,15 @@ export const MessagesPage = ({
                   )}
 
                   <div className="relative shrink-0">
-                    <img
-                      src={(thread.type === 'AI' || thread.isPinned) ? '/images/ai-robot-avatar.jpg' : thread.avatar}
-                      alt={thread.name}
-                      className={`w-10 h-10 rounded-full object-cover border ${
-                        thread.type === 'AI' || thread.isPinned
-                          ? 'border-indigo-400 ring-2 ring-indigo-200'
-                          : 'border-ink-200/70'
-                      }`}
-                    />
+                    {(thread.type === 'AI' || thread.isPinned) ? (
+                      <AnimatedRobotIcon size="md" shape="circle" alt={thread.name} className="w-10 h-10" />
+                    ) : (
+                      <img
+                        src={thread.avatar}
+                        alt={thread.name}
+                        className="w-10 h-10 rounded-full object-cover border border-ink-200/70"
+                      />
+                    )}
                     {thread.type === 'AI' || thread.isPinned ? (
                       <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-indigo-600 text-[#FFFDF8] border-2 border-[#FFFDF8] flex items-center justify-center shadow-xs" title="Trợ lý du lịch AI">
                         <Sparkles className="w-2.5 h-2.5 text-white" />
@@ -2359,19 +2360,23 @@ export const MessagesPage = ({
                     <ArrowLeft className="w-4 h-4" />
                   </button>
 
-                  <img
-                    src={(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned) ? '/images/ai-robot-avatar.jpg' : (currentThreadObj?.avatar || 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=150&q=80')}
-                    alt=""
-                    onClick={() => {
-                      if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
-                        setViewingProfileUserId(directPartner.userId);
-                      }
-                    }}
-                    title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
-                    className={`w-9 h-9 rounded-full object-cover border border-ink-200 shrink-0 ${
-                      currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'cursor-pointer hover:ring-2 hover:ring-clay-300 transition-all' : ''
-                    }`}
-                  />
+                  {(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned) ? (
+                    <AnimatedRobotIcon size="md" shape="circle" alt="Trợ lý Wayfare" />
+                  ) : (
+                    <img
+                      src={currentThreadObj?.avatar || 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=150&q=80'}
+                      alt=""
+                      onClick={() => {
+                        if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
+                          setViewingProfileUserId(directPartner.userId);
+                        }
+                      }}
+                      title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
+                      className={`w-9 h-9 rounded-full object-cover border border-ink-200 shrink-0 ${
+                        currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'cursor-pointer hover:ring-2 hover:ring-clay-300 transition-all' : ''
+                      }`}
+                    />
+                  )}
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -2491,11 +2496,15 @@ export const MessagesPage = ({
                         className={`flex gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}
                       >
                         {!isMe && (
-                          <img
-                            src={(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned || msg.senderEmail === 'assistant@wayfare.com') ? '/images/ai-robot-avatar.jpg' : (msg.senderAvatar || currentThreadObj?.avatar)}
-                            alt=""
-                            className="w-7 h-7 rounded-full object-cover shrink-0 mt-1 border border-ink-200/70"
-                          />
+                          (currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned || msg.senderEmail === 'assistant@wayfare.com') ? (
+                            <AnimatedRobotIcon size="xs" shape="circle" showAura={false} alt="" className="mt-1" />
+                          ) : (
+                            <img
+                              src={msg.senderAvatar || currentThreadObj?.avatar}
+                              alt=""
+                              className="w-7 h-7 rounded-full object-cover shrink-0 mt-1 border border-ink-200/70"
+                            />
+                          )
                         )}
 
                         <div className={`min-w-0 ${embedded ? 'max-w-[85%] [overflow-wrap:anywhere] [&_img]:max-w-full [&_video]:max-w-full' : 'max-w-[82%] sm:max-w-[70%]'} flex flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}>

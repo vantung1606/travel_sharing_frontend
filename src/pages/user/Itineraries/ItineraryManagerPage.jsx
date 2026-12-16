@@ -14,6 +14,7 @@ const SORT_OPTIONS = [
   { value: 'duration', label: 'Nhiều ngày nhất' },
 ];
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
+import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
 import { ItineraryShareModal } from '../../../components/itinerary/ItineraryShareModal';
 import { EditItineraryModal } from '../../../components/itinerary/EditItineraryModal';
@@ -590,11 +591,7 @@ export const ItineraryManagerPage = () => {
               }}
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-semibold transition-colors cursor-pointer"
             >
-              <img
-                src="/images/ai-robot-avatar.jpg"
-                alt=""
-                className="w-5 h-5 rounded-full object-cover bg-white ring-1 ring-white/60 shrink-0"
-              />
+              <AnimatedRobotIcon size="sm" shape="circle" showAura={false} alt="" />
               <span>Tạo bằng AI</span>
             </button>
             <button

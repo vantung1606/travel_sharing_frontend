@@ -693,11 +693,43 @@ select option {
   transform: translateY(0);
 }
 
+@keyframes wf-robot-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(1.5deg);
+  }
+}
+
+@keyframes wf-robot-aura {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+}
+
+.wf-robot-bob {
+  animation: wf-robot-bob 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.wf-robot-aura {
+  animation: wf-robot-aura 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wf-modal-panel,
   .wf-drawer-right,
   .wf-heart-pop,
   .wf-shimmer,
+  .wf-robot-bob,
+  .wf-robot-aura,
   .animate-page-enter,
   .animate-top-progress {
     animation: none !important;
