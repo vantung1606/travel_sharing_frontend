@@ -22,6 +22,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RichPostContent } from '../../../components/community/RichTextToolbar';
 import { ProposePlaceModal } from '../../../components/community/ProposePlaceModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
+import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
 import { getUserTier } from '../../../utils/tierSystem';
 import { formatDisplayDateTime, formatDisplayTimeAgo } from '../../../utils/dateUtils';
 import { AtSign, Heart, MessageCircle, MessageSquare, Share2, Bookmark, MapPin, Award, TrendingUp, Compass, Route, Copy, DollarSign, Camera, Image as ImageIcon, CheckCircle2, Send, Search, SlidersHorizontal, Filter, Plus, PlusCircle, X, Loader2, Eye, MoreHorizontal, ChevronLeft, ChevronRight, ArrowRight, Flame, Check, UserCheck, ShieldCheck, AlertCircle, AlertTriangle, ShieldAlert, Lock, Globe, Upload, Video, Trash2, Edit, UserPlus, CornerDownRight, Flag, EyeOff, BookOpen } from 'lucide-react';
@@ -128,6 +129,7 @@ export const CommunityPage = () => {
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [attachedItineraryId, setAttachedItineraryId] = useState('');
   const [places, setPlaces] = useState([]);
+  const [isLoadingPlaces, setIsLoadingPlaces] = useState(true);
   const [attachedPlaceId, setAttachedPlaceId] = useState('');
   const [isProposePlaceModalOpen, setIsProposePlaceModalOpen] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
@@ -661,99 +663,37 @@ export const CommunityPage = () => {
     handleOpenPostDetail(normalizedId);
   }, [searchParams, handleOpenPostDetail]);
 
-  // Real System Itineraries for "Tour được sao chép nhiều / Lịch trình cộng đồng nổi bật"
-  const [allPublicItineraries, setAllPublicItineraries] = useState([]);
-  const [isLoadingTrendingTours, setIsLoadingTrendingTours] = useState(true);
-
+  // Load Active Places for Check-in Selection & Sidebar Highlights
   useEffect(() => {
     let isMounted = true;
-    setIsLoadingTrendingTours(true);
-    itineraryApi.getAllItineraries()
-      .then(data => {
-        if (isMounted && Array.isArray(data) && data.length > 0) {
-          setAllPublicItineraries(data);
-        }
-      })
-      .catch(err => console.warn('Could not load trending itineraries:', err))
-      .finally(() => {
-        if (isMounted) setIsLoadingTrendingTours(false);
-      });
-    return () => { isMounted = false; };
-  }, []);
-
-  // Xếp hạng THẬT từ dữ liệu CSDL: đếm số bản "[Sao chép] ..." + tương tác bài viết gắn kèm + số điểm dừng; loại bỏ bản test/sao chép & khử trùng tên
-  const { trendingTours, hasRealCloneRankings } = useMemo(() => {
-    const source = allPublicItineraries;
-    if (!Array.isArray(source) || source.length === 0) {
-      return { trendingTours: [], hasRealCloneRankings: false };
-    }
-
-    const cloneCountByTitle = new Map();
-    source.forEach(item => {
-      const rawTitle = String(item?.title || '').trim();
-      const match = rawTitle.match(/^\[Sao chép\]\s*(.+)$/i);
-      if (match && match[1]) {
-        const baseKey = match[1].trim().toLowerCase();
-        cloneCountByTitle.set(baseKey, (cloneCountByTitle.get(baseKey) || 0) + 1);
-      }
-    });
-
-    const engagementByItinId = new Map();
-    posts.forEach(p => {
-      const itinId = p.itineraryId || p.attachedItinerary?.id;
-      if (!itinId) return;
-      const score = (Number(p.likesCount) || 0) + (Number(p.commentsCount) || 0) * 2;
-      engagementByItinId.set(String(itinId), (engagementByItinId.get(String(itinId)) || 0) + score);
-    });
-
-    const cleanList = source
-      .filter(item => {
-        const t = String(item?.title || '').trim();
-        if (!t) return false;
-        if (/^\[Sao chép\]/i.test(t)) return false;
-        if (/prod\s*test/i.test(t)) return false;
-        return true;
-      })
-      .map(item => {
-        const titleKey = String(item.title || '').trim().toLowerCase();
-        const cloneCount = cloneCountByTitle.get(titleKey) || 0;
-        const engagement = engagementByItinId.get(String(item.id)) || 0;
-        const stopsCount = Array.isArray(item.details) ? item.details.length : (Number(item.placesCount) || 0);
-        return { ...item, _cloneCount: cloneCount, _engagement: engagement, _stopsCount: stopsCount };
-      })
-      .sort((a, b) => {
-        if (b._cloneCount !== a._cloneCount) return b._cloneCount - a._cloneCount;
-        if (b._engagement !== a._engagement) return b._engagement - a._engagement;
-        return b._stopsCount - a._stopsCount;
-      });
-
-    // Khử trùng lặp theo tên tour để không hiện 2 dòng giống hệt nhau
-    const seenTitleKeys = new Set();
-    const deduped = [];
-    for (const item of cleanList) {
-      const k = String(item.title || '').trim().toLowerCase();
-      if (seenTitleKeys.has(k)) continue;
-      seenTitleKeys.add(k);
-      deduped.push(item);
-      if (deduped.length >= 4) break;
-    }
-
-    const hasClones = deduped.some(t => t._cloneCount > 0);
-    return { trendingTours: deduped, hasRealCloneRankings: hasClones };
-  }, [allPublicItineraries, posts]);
-
-  // Load Active Places for Check-in Selection
-  useEffect(() => {
-    let isMounted = true;
+    setIsLoadingPlaces(true);
     placeApi.getPlaces({ status: 'ACTIVE' })
       .then(data => {
         if (isMounted && Array.isArray(data)) {
           setPlaces(data);
         }
       })
-      .catch(err => console.warn('Could not load places for check-in:', err));
+      .catch(err => console.warn('Could not load places for check-in:', err))
+      .finally(() => {
+        if (isMounted) setIsLoadingPlaces(false);
+      });
     return () => { isMounted = false; };
   }, []);
+
+  // Top 4 Featured / Highest-rated Active Places (single-source from places, no flicker)
+  const featuredPlaces = useMemo(() => {
+    if (!Array.isArray(places) || places.length === 0) return [];
+    return [...places]
+      .filter(p => p?.name && !/prod\s*test/i.test(String(p.name)))
+      .sort((a, b) => {
+        const featDiff = (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
+        if (featDiff !== 0) return featDiff;
+        const ratingDiff = (Number(b.averageRating) || 0) - (Number(a.averageRating) || 0);
+        if (ratingDiff !== 0) return ratingDiff;
+        return (Number(b.reviewCount) || Number(b.checkinCount) || 0) - (Number(a.reviewCount) || Number(a.checkinCount) || 0);
+      })
+      .slice(0, 4);
+  }, [places]);
 
   // Real Top Authors computed from live community posts & active creators
   const topAuthors = useMemo(() => {
@@ -784,13 +724,13 @@ export const CommunityPage = () => {
   // Keep the discovery rail at the top after async data hydrates.
   useEffect(() => {
     if (rightSidebarResetCount.current >= 3) return;
-    if (!trendingTours.length && !topAuthors.length) return;
+    if (!featuredPlaces.length && !topAuthors.length) return;
     rightSidebarResetCount.current += 1;
     const timer = setTimeout(() => {
       if (rightSidebarRef.current) rightSidebarRef.current.scrollTop = 0;
     }, 60);
     return () => clearTimeout(timer);
-  }, [trendingTours.length, topAuthors.length]);
+  }, [featuredPlaces.length, topAuthors.length]);
 
   // Filter & Sort Posts
   const displayPosts = useMemo(() => {
@@ -2931,64 +2871,60 @@ export const CommunityPage = () => {
         {/* ========================================================= */}
         <aside ref={rightSidebarRef} className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 sticky self-start overflow-y-auto overscroll-contain sidebar-scrollbar pr-1.5 pb-8 select-none z-10" style={{ top: 'calc(var(--wf-shell-offset, 5rem) + 0.75rem)', maxHeight: 'calc(100dvh - var(--wf-shell-offset, 5rem) - 1.5rem)' }}>
           
-          {/* Top Curated Tours to Clone 1-Click */}
+          {/* Featured Destinations & Quick AI Trip Planner */}
           <div className="bg-white rounded-xl p-4 border border-slate-300/90 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h4 className="text-xs font-extrabold text-[#1E1A15] flex items-center gap-1.5">
-                <Route className="w-4 h-4 text-clay-700" />
-                <span>{(isLoadingTrendingTours || loading || hasRealCloneRankings) ? 'Tour được sao chép nhiều' : 'Lịch trình cộng đồng nổi bật'}</span>
+                <MapPin className="w-4 h-4 text-clay-700" />
+                <span>Điểm đến nổi bật</span>
               </h4>
+              <button
+                type="button"
+                onClick={() => navigate('/explore')}
+                className="text-[11px] font-bold text-clay-700 hover:text-clay-800 hover:underline flex items-center gap-0.5 cursor-pointer"
+              >
+                <span>Khám phá</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
             </div>
 
             <div className="space-y-2">
-              {(isLoadingTrendingTours || loading) ? (
+              {isLoadingPlaces ? (
                 [0, 1, 2, 3].map(idx => (
                   <div key={idx} className="flex items-center gap-2.5 p-2 animate-pulse">
-                    <div className="w-11 h-11 rounded-sm bg-slate-200/70 shrink-0" />
+                    <div className="w-11 h-11 rounded-lg bg-slate-200/70 shrink-0" />
                     <div className="flex-1 space-y-1.5">
                       <div className="h-3 bg-slate-200/80 rounded w-4/5" />
                       <div className="h-2.5 bg-slate-200/60 rounded w-1/2" />
                     </div>
                   </div>
                 ))
-              ) : trendingTours.map((tour, idx) => {
-                const coverImg = tour.coverImageUrl || tour.img || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=200&q=80';
-                const budgetText = tour.budgetTotal
-                  ? Number(tour.budgetTotal).toLocaleString('vi-VN') + 'đ'
-                  : (tour.budget || '3.500.000đ');
-                const durationText = tour.duration || '3N2Đ';
+              ) : featuredPlaces.length === 0 ? (
+                <p className="text-[11px] text-[#8A7F70] py-2 text-center">Chưa có điểm đến nổi bật.</p>
+              ) : featuredPlaces.map((place, idx) => {
+                const coverImg = place.coverImageUrl || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=200&q=80';
+                const ratingText = place.averageRating ? Number(place.averageRating).toFixed(1) : '5.0';
 
                 return (
                   <div
-                    key={tour.id || idx}
-                    onClick={async () => {
-                      setSelectedItineraryReadOnly(true);
-                      setSelectedItineraryForModal(tour);
-                      if (tour?.id) {
-                        try {
-                          const full = await itineraryApi.getItineraryById(tour.id, currentUser?.email);
-                          if (full) setSelectedItineraryForModal(full);
-                        } catch {
-                          // fallback giữ nguyên summary nếu lỗi mạng
-                        }
-                      }
-                    }}
-                    className="flex items-center gap-2.5 p-2 rounded-sm hover:bg-[#F8F4EC] border border-transparent hover:border-[#1E1A15]/10 transition-colors group cursor-pointer"
-                    title="Bấm để xem lịch trình chi tiết và sao chép"
+                    key={place.id || idx}
+                    onClick={() => navigate(`/places/${place.id}`)}
+                    className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F8F4EC] border border-transparent hover:border-[#1E1A15]/10 transition-colors group cursor-pointer"
+                    title="Bấm để xem chi tiết địa điểm"
                   >
                     <img
                       src={coverImg}
-                      alt={tour.title}
-                      className="w-11 h-11 rounded-sm object-cover flex-shrink-0"
+                      alt={place.name}
+                      className="w-11 h-11 rounded-lg object-cover flex-shrink-0 ring-1 ring-[#1E1A15]/10"
                     />
                     <div className="min-w-0 flex-1">
                       <h5 className="font-extrabold text-xs text-[#1E1A15] group-hover:text-clay-700 transition-colors truncate">
-                        {tour.title}
+                        {place.name}
                       </h5>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#6B6154] mt-0.5">
-                        <span className="font-extrabold text-clay-700">{budgetText}</span>
+                      <div className="flex items-center gap-1.5 text-[10px] text-[#6B6154] mt-0.5 truncate">
+                        <span className="font-semibold truncate">{place.city || 'Việt Nam'}</span>
                         <span>•</span>
-                        <span>{durationText}</span>
+                        <span className="font-bold text-amber-600 shrink-0">★ {ratingText}</span>
                       </div>
                     </div>
                   </div>
@@ -2997,11 +2933,12 @@ export const CommunityPage = () => {
             </div>
 
             <button
+              type="button"
               onClick={() => setIsAIGeneratorOpen(true)}
-              className="w-full py-2.5 rounded-sm bg-[#F8F4EC] hover:bg-clay-600 hover:text-white text-clay-700 text-xs font-extrabold transition-colors border border-[#1E1A15]/10 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#F8F4EC] hover:bg-clay-600 hover:text-white text-clay-700 text-xs font-extrabold transition-colors border border-[#1E1A15]/10 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Route className="w-3.5 h-3.5" />
-              <span>Tạo Tour Tùy Biến</span>
+              <AnimatedRobotIcon size={20} />
+              <span>Lập lịch trình với AI</span>
             </button>
           </div>
 
