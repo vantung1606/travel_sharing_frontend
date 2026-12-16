@@ -760,18 +760,13 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
 
         {/* MODAL HEADER */}
         <div className="px-6 sm:px-7 pt-6 pb-4 bg-white flex items-start justify-between gap-4 border-b border-slate-200 shrink-0">
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-md bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
-              <Sparkles className="w-5 h-5 text-sky-600" />
-            </span>
-            <div>
-              <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
-                Lập Lịch Trình AI Thông Minh
-              </h2>
-              <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
-                AI nghiên cứu thực tế theo điểm đến bạn nhập (toàn quốc & quốc tế).
-              </p>
-            </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
+              Lập Lịch Trình AI Thông Minh
+            </h2>
+            <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
+              Gợi ý lịch trình tự động theo nhu cầu của bạn.
+            </p>
           </div>
 
           <button
