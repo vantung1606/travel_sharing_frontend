@@ -102,14 +102,16 @@ export const ExploreSpotCard = ({
 
           <button
             onClick={(e) => onToggleSave(item, e)}
-            className={`w-7 h-7 rounded-[5px] flex items-center justify-center transition-colors cursor-pointer pointer-events-auto border ${
-              isSaved
-                ? 'bg-clay-600 text-[#FFFDF8] border-clay-600'
-                : 'bg-[#F8F4EC]/95 text-ink-500 border-ink-200 hover:text-clay-700'
-            }`}
+            className="p-1 flex items-center justify-center cursor-pointer pointer-events-auto transition-transform duration-200 hover:scale-110 active:scale-95"
             title={isSaved ? 'Gỡ khỏi yêu thích' : 'Lưu vào yêu thích'}
           >
-            <Heart className={`w-3.5 h-3.5 transition-transform duration-200 ${isSaved ? 'fill-current wf-heart-pop' : ''}`} />
+            <Heart
+              className={`w-6 h-6 stroke-[2] transition-all duration-200 ${
+                isSaved
+                  ? 'text-white fill-rose-500 drop-shadow-[0_2px_5px_rgba(225,29,72,0.5)] wf-heart-pop'
+                  : 'text-white fill-black/35 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] hover:fill-rose-400/60'
+              }`}
+            />
           </button>
         </div>
 
