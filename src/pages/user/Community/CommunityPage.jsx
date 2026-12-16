@@ -661,20 +661,71 @@ export const CommunityPage = () => {
     handleOpenPostDetail(normalizedId);
   }, [searchParams, handleOpenPostDetail]);
 
-  // Real System Itineraries for "Tour được sao chép nhiều"
-  const [trendingTours, setTrendingTours] = useState([]);
+  // Real System Itineraries for "Tour được sao chép nhiều / Lịch trình cộng đồng nổi bật"
+  const [allPublicItineraries, setAllPublicItineraries] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
     itineraryApi.getAllItineraries()
       .then(data => {
         if (isMounted && Array.isArray(data) && data.length > 0) {
-          setTrendingTours(data.slice(0, 4));
+          setAllPublicItineraries(data);
         }
       })
       .catch(err => console.warn('Could not load trending itineraries:', err));
     return () => { isMounted = false; };
   }, []);
+
+  // Xếp hạng THẬT từ dữ liệu CSDL: đếm số bản "[Sao chép] ..." + tương tác bài viết gắn kèm + số điểm dừng; loại bỏ bản test/sao chép
+  const { trendingTours, hasRealCloneRankings } = useMemo(() => {
+    const source = allPublicItineraries.length > 0 ? allPublicItineraries : itineraries;
+    if (!Array.isArray(source) || source.length === 0) {
+      return { trendingTours: [], hasRealCloneRankings: false };
+    }
+
+    const cloneCountByTitle = new Map();
+    source.forEach(item => {
+      const rawTitle = String(item?.title || '').trim();
+      const match = rawTitle.match(/^\[Sao chép\]\s*(.+)$/i);
+      if (match && match[1]) {
+        const baseKey = match[1].trim().toLowerCase();
+        cloneCountByTitle.set(baseKey, (cloneCountByTitle.get(baseKey) || 0) + 1);
+      }
+    });
+
+    const engagementByItinId = new Map();
+    posts.forEach(p => {
+      const itinId = p.itineraryId || p.attachedItinerary?.id;
+      if (!itinId) return;
+      const score = (Number(p.likesCount) || 0) + (Number(p.commentsCount) || 0) * 2;
+      engagementByItinId.set(String(itinId), (engagementByItinId.get(String(itinId)) || 0) + score);
+    });
+
+    const cleanList = source
+      .filter(item => {
+        const t = String(item?.title || '').trim();
+        if (!t) return false;
+        if (/^\[Sao chép\]/i.test(t)) return false;
+        if (/prod\s*test/i.test(t)) return false;
+        return true;
+      })
+      .map(item => {
+        const titleKey = String(item.title || '').trim().toLowerCase();
+        const cloneCount = cloneCountByTitle.get(titleKey) || 0;
+        const engagement = engagementByItinId.get(String(item.id)) || 0;
+        const stopsCount = Array.isArray(item.details) ? item.details.length : (Number(item.placesCount) || 0);
+        return { ...item, _cloneCount: cloneCount, _engagement: engagement, _stopsCount: stopsCount };
+      })
+      .sort((a, b) => {
+        if (b._cloneCount !== a._cloneCount) return b._cloneCount - a._cloneCount;
+        if (b._engagement !== a._engagement) return b._engagement - a._engagement;
+        return b._stopsCount - a._stopsCount;
+      });
+
+    const top = cleanList.slice(0, 4);
+    const hasClones = top.some(t => t._cloneCount > 0);
+    return { trendingTours: top, hasRealCloneRankings: hasClones };
+  }, [allPublicItineraries, itineraries, posts]);
 
   // Load Active Places for Check-in Selection
   useEffect(() => {
@@ -2870,12 +2921,12 @@ export const CommunityPage = () => {
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-extrabold text-[#1E1A15] flex items-center gap-1.5">
                 <Route className="w-4 h-4 text-clay-700" />
-                <span>Tour được sao chép nhiều</span>
+                <span>{hasRealCloneRankings ? 'Tour được sao chép nhiều' : 'Lịch trình cộng đồng nổi bật'}</span>
               </h4>
             </div>
 
             <div className="space-y-2">
-              {(trendingTours.length > 0 ? trendingTours : itineraries.slice(0, 3)).map((tour, idx) => {
+              {trendingTours.map((tour, idx) => {
                 const coverImg = tour.coverImageUrl || tour.img || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=200&q=80';
                 const budgetText = tour.budgetTotal
                   ? Number(tour.budgetTotal).toLocaleString('vi-VN') + 'đ'
