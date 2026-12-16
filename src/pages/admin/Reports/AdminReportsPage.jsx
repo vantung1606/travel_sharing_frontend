@@ -2,13 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
-import { adminReportApi, auditLogApi, reportApi, normalizeMediaUrl } from '../../../services/api';
-import { formatVietnam24h, formatVietnamRelativeTime } from '../../../utils/dateUtils';
+import { adminReportApi, reportApi, normalizeMediaUrl } from '../../../services/api';
 import { 
   AlertTriangle, Flame, ShieldAlert, Search, Filter, Download, CheckCircle2, 
   Eye, EyeOff, UserX, Trash2, RefreshCw, TrendingUp, FileText, ShieldCheck, 
-  History, X, MapPin, ExternalLink, ChevronLeft, ChevronRight,
-  Shield, Globe, Laptop, Clock, ArrowRight, Flag, Image as ImageIcon
+  X, MapPin, ExternalLink, ChevronLeft, ChevronRight,
+  Shield, Globe, Clock, ArrowRight, Flag, Image as ImageIcon
 } from 'lucide-react';
 import { getUserTier } from '../../../utils/tierSystem';
 import { useApp } from '../../../context/AppContext';
@@ -25,9 +24,10 @@ export const AdminReportsPage = () => {
   const confirm = useConfirm();
   const { currentUser } = useApp();
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'pending';
+  const rawInitialTab = searchParams.get('tab');
+  const initialTab = rawInitialTab && rawInitialTab !== 'audit' ? rawInitialTab : 'pending';
   const initialType = searchParams.get('type') || 'ALL';
-  const [activeTab, setActiveTab] = useState(initialTab); // 'pending' | 'all' | 'hidden' | 'audit' | 'system_reports'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'pending' | 'all' | 'hidden' | 'system_reports'
   const [pendingSubFilter, setPendingSubFilter] = useState('all'); // 'all' | 'ai_pending' | 'user_reported'
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -47,16 +47,6 @@ export const AdminReportsPage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPostModal, setSelectedPostModal] = useState(null);
   const [confirmModal, setConfirmModal] = useState(null);
-
-  // Real Audit Logs States
-  const [auditLogs, setAuditLogs] = useState([]);
-  const [auditFilterAction, setAuditFilterAction] = useState('ALL');
-  const [auditSearchQuery, setAuditSearchQuery] = useState('');
-  const [auditPage, setAuditPage] = useState(0);
-  const [auditTotalPages, setAuditTotalPages] = useState(1);
-  const [auditTotalElements, setAuditTotalElements] = useState(0);
-  const [auditLoading, setAuditLoading] = useState(false);
-  const [auditStats, setAuditStats] = useState({ totalLogs: 0, logsToday: 0, securityCount: 0 });
 
   // System Reports (Place, User, Review) States (Batch 1 #74, #75, #76)
   const [systemReports, setSystemReports] = useState([]);
@@ -101,60 +91,6 @@ export const AdminReportsPage = () => {
     }
   };
 
-  // Fetch Audit Logs with Filtering & Pagination
-  const fetchAuditLogs = async (pageNum = 0, query = auditSearchQuery, actionFilter = auditFilterAction) => {
-    setAuditLoading(true);
-    try {
-      const act = actionFilter === 'ALL' ? '' : actionFilter;
-      const res = await auditLogApi.getLogs({
-        keyword: query,
-        action: act,
-        category: actionFilter === 'ALL' ? 'SECURITY' : '',
-        page: pageNum,
-        size: 15
-      });
-
-      if (res && Array.isArray(res.content)) {
-        if (res.content.length === 0 && actionFilter === 'ALL' && !query) {
-          // Fallback to fetch without category constraint if empty
-          const fallback = await auditLogApi.getLogs({ page: pageNum, size: 15 });
-          if (fallback && Array.isArray(fallback.content)) {
-            setAuditLogs(fallback.content);
-            setAuditTotalPages(fallback.totalPages || 1);
-            setAuditTotalElements(fallback.totalElements || 0);
-          } else {
-            setAuditLogs([]);
-            setAuditTotalPages(1);
-            setAuditTotalElements(0);
-          }
-        } else {
-          setAuditLogs(res.content);
-          setAuditTotalPages(res.totalPages || 1);
-          setAuditTotalElements(res.totalElements || 0);
-        }
-      } else {
-        setAuditLogs([]);
-        setAuditTotalPages(1);
-        setAuditTotalElements(0);
-      }
-      setAuditPage(pageNum);
-
-      // Load stats
-      const stats = await auditLogApi.getStats().catch(() => null);
-      if (stats) {
-        setAuditStats({
-          totalLogs: stats.totalLogs || 0,
-          logsToday: stats.logsToday || 0,
-          securityCount: stats.securityCount || 0
-        });
-      }
-    } catch (err) {
-      console.error('Failed to load audit logs:', err);
-    } finally {
-      setAuditLoading(false);
-    }
-  };
-
   // Load Real Data from Backend
   const loadData = async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -178,10 +114,6 @@ export const AdminReportsPage = () => {
         setSystemReports(sysReportsData);
       }
 
-      if (activeTab === 'audit') {
-        await fetchAuditLogs(auditPage);
-      }
-
       if (isManual) {
         toast.success('Đã đồng bộ dữ liệu bài viết & báo cáo thời gian thực!');
       }
@@ -195,14 +127,12 @@ export const AdminReportsPage = () => {
   };
 
   useEffect(() => {
-    if (activeTab === 'audit') {
-      fetchAuditLogs(0);
-    } else if (activeTab === 'system_reports') {
+    if (activeTab === 'system_reports') {
       fetchSystemReports(systemReportStatusFilter, systemReportTypeFilter);
     } else {
       loadData();
     }
-  }, [activeTab, auditFilterAction, systemReportStatusFilter, systemReportTypeFilter]);
+  }, [activeTab, systemReportStatusFilter, systemReportTypeFilter]);
 
   // Actions on Reported Posts
   const handleApprovePost = async (id, title = '') => {
@@ -295,129 +225,8 @@ export const AdminReportsPage = () => {
     }
   };
 
-  // Formatters & Helpers for Moderation Audit Logs
-  const getAuditActionStyle = (action) => {
-    const act = (action || '').toUpperCase();
-    if (act.includes('APPROVE')) {
-      return {
-        bg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        badge: 'bg-emerald-600',
-        icon: CheckCircle2,
-        label: 'Phê duyệt xuất bản'
-      };
-    }
-    if (act.includes('DISMISS')) {
-      return {
-        bg: 'bg-clay-50 text-clay-800 border-clay-200',
-        badge: 'bg-clay-600',
-        icon: ShieldCheck,
-        label: 'Bác bỏ báo cáo'
-      };
-    }
-    if (act.includes('UNHIDE')) {
-      return {
-        bg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        badge: 'bg-emerald-600',
-        icon: RefreshCw,
-        label: 'Bỏ ẩn bài viết'
-      };
-    }
-    if (act.includes('HIDE')) {
-      return {
-        bg: 'bg-amber-50 text-amber-800 border-amber-200',
-        badge: 'bg-amber-600',
-        icon: EyeOff,
-        label: 'Tạm ẩn bài viết'
-      };
-    }
-    if (act.includes('BAN') || act.includes('LOCK')) {
-      return {
-        bg: 'bg-rose-50 text-rose-800 border-rose-200',
-        badge: 'bg-rose-600',
-        icon: UserX,
-        label: 'Gỡ bài & Khóa TK'
-      };
-    }
-    if (act.includes('DELETE')) {
-      return {
-        bg: 'bg-rose-50 text-rose-800 border-rose-200',
-        badge: 'bg-rose-600',
-        icon: Trash2,
-        label: 'Xóa vĩnh viễn'
-      };
-    }
-    if (act.includes('REPORT')) {
-      return {
-        bg: 'bg-amber-50 text-amber-800 border-amber-200',
-        badge: 'bg-amber-600',
-        icon: AlertTriangle,
-        label: 'Báo cáo vi phạm'
-      };
-    }
-    if (act.includes('FLAG') || act.includes('AI')) {
-      return {
-        bg: 'bg-clay-50 text-clay-800 border-clay-200',
-        badge: 'bg-clay-600',
-        icon: ShieldCheck,
-        label: 'Hệ thống gắn cờ'
-      };
-    }
-    return {
-      bg: 'bg-[#F8F4EC] text-ink-700 border-ink-200/80',
-      badge: 'bg-ink-600',
-      icon: History,
-      label: action || 'Thao tác hệ thống'
-    };
-  };
-
-  const formatAuditTime = (dateStr) => formatVietnam24h(dateStr, 'Vừa xong');
-  const formatAuditRelative = (dateStr) => formatVietnamRelativeTime(dateStr);
-
-  const parseClientDevice = (userAgent) => {
-    if (!userAgent || userAgent === 'Unknown') return 'Chưa xác định';
-    const ua = userAgent.toLowerCase();
-    if (ua.includes('wayfare android app')) return 'Ứng dụng Android';
-    if (ua.includes('wayfare ios app')) return 'Ứng dụng iOS';
-    if (ua.includes('android') || ua.includes('iphone') || ua.includes('ipad') || ua.includes('mobile')) return 'Trình duyệt di động';
-    if (ua.includes('mozilla') || ua.includes('chrome') || ua.includes('safari') || ua.includes('firefox')) return 'Trình duyệt web';
-    return 'Chưa xác định';
-  };
-
   // Export CSV
   const handleExportCSV = () => {
-    if (activeTab === 'audit') {
-      if (auditLogs.length === 0) {
-        toast.info('Không có dữ liệu nhật ký kiểm duyệt để xuất file');
-        return;
-      }
-      const headers = ['Mã ID', 'Người Thực Hiện', 'Email', 'Vai Trò', 'Hành Động', 'Chi Tiết Thao Tác', 'Địa Chỉ IP', 'Thiết Bị', 'Thời Gian'];
-      const rows = auditLogs.map(l => [
-        l.id,
-        `"${(l.userName || '').replace(/"/g, '""')}"`,
-        `"${(l.userEmail || '').replace(/"/g, '""')}"`,
-        `"${l.userRole || 'ADMIN'}"`,
-        `"${l.action || ''}"`,
-        `"${(l.details || '').replace(/"/g, '""')}"`,
-        `"${l.ipAddress || ''}"`,
-        `"${(l.userAgent || '').replace(/"/g, '""')}"`,
-        l.createdAt || ''
-      ]);
-
-      const csvContent = 'data:text/csv;charset=utf-8,\uFEFF'
-        + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `wayfare_moderation_audit_logs_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      toast.success('Đã xuất toàn bộ nhật ký kiểm duyệt ra file CSV thành công! 📊');
-      return;
-    }
-
     if (activeTab === 'system_reports') {
       if (systemReports.length === 0) {
         toast.info('Không có dữ liệu báo cáo vi phạm để xuất file');
@@ -694,18 +503,6 @@ export const AdminReportsPage = () => {
           <span className="px-2 py-0.5 rounded-[4px] bg-ink-100 text-ink-700 border border-ink-200 text-[10px] font-bold">
             {metrics.hiddenPostsCount}
           </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('audit')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-[5px] text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'audit'
-              ? 'bg-[#FFFDF8] text-clay-700 border border-ink-200/80 shadow-none'
-              : 'text-ink-600 hover:text-ink-800 hover:bg-[#FFFDF8]/60 border border-transparent'
-          }`}
-        >
-          <History className="w-3.5 h-3.5 text-clay-600" />
-          <span>Nhật ký kiểm duyệt (Audit Log)</span>
         </button>
 
         <button
@@ -1082,310 +879,6 @@ export const AdminReportsPage = () => {
                 )}
               </tbody>
             </table>
-          </div>
-        </div>
-      )}
-
-      {/* 6. Audit Log Tab Content */}
-      {activeTab === 'audit' && (
-        <div className="space-y-4">
-          {/* Audit Header Banner */}
-          <div className="admin-panel bg-[#FFFDF8] rounded-[6px] border border-ink-200/80 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-[5px] bg-[#F8F4EC] text-clay-700 flex items-center justify-center font-bold shrink-0 border border-ink-200/80">
-                <History className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-display font-black text-lg text-ink-800">
-                    Nhật ký kiểm duyệt nội dung & Hành động Quản trị
-                  </h3>
-                  <span className="px-2 py-0.5 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10px]">
-                    Realtime Sync
-                  </span>
-                </div>
-                <p className="text-xs text-ink-400 max-w-2xl">
-                  Lưu vết 100% thời gian thực toàn bộ quyết định kiểm duyệt: Phê duyệt bài viết, Bác bỏ báo cáo, Tạm ẩn/Bỏ ẩn, Gỡ bỏ & Khóa tài khoản, và Báo cáo vi phạm từ du khách.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 self-end lg:self-auto shrink-0">
-              <button
-                onClick={() => fetchAuditLogs(auditPage)}
-                disabled={auditLoading}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-[5px] bg-[#FFFDF8] hover:bg-[#F8F4EC] border border-ink-200/80 text-ink-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
-                title="Tải lại nhật ký"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 text-ink-400 ${auditLoading ? 'animate-spin text-clay-600' : ''}`} />
-                <span>Làm mới</span>
-              </button>
-
-              <button
-                onClick={handleExportCSV}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-[5px] bg-[#FFFDF8] border border-ink-200/80 hover:bg-[#F8F4EC] text-ink-700 text-xs font-bold transition-colors cursor-pointer"
-                title="Xuất file CSV"
-              >
-                <Download className="w-3.5 h-3.5 text-ink-400" />
-                <span>Xuất CSV</span>
-              </button>
-
-              <Link
-                to="/admin/audit-logs"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] text-xs font-bold border border-clay-600 transition-colors"
-                title="Mở toàn bộ hệ thống Audit Logs"
-              >
-                <span>Tất cả Audit Logs</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Quick Metrics Bar */}
-          <div className="admin-stat-grid grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="admin-stat-card admin-panel bg-[#FFFDF8] p-4 rounded-[6px] border border-ink-200/80 flex items-center justify-between">
-              <div>
-                <span className="admin-stat-label text-[11px] font-bold text-ink-400 uppercase tracking-wider">Tổng bản ghi kiểm duyệt</span>
-                <div className="admin-stat-value font-display font-black text-2xl text-ink-800 mt-0.5">{auditTotalElements}</div>
-              </div>
-              <div className="admin-stat-icon w-9 h-9 rounded-[5px] bg-[#F8F4EC] text-clay-700 border border-ink-200/80 flex items-center justify-center">
-                <FileText className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="admin-stat-card admin-panel bg-[#FFFDF8] p-4 rounded-[6px] border border-ink-200/80 flex items-center justify-between">
-              <div>
-                <span className="admin-stat-label text-[11px] font-bold text-ink-400 uppercase tracking-wider">Hoạt động hôm nay</span>
-                <div className="admin-stat-value font-display font-black text-2xl text-emerald-700 mt-0.5">{auditStats.logsToday}</div>
-              </div>
-              <div className="admin-stat-icon w-9 h-9 rounded-[5px] bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="admin-stat-card admin-panel bg-[#FFFDF8] p-4 rounded-[6px] border border-ink-200/80 flex items-center justify-between">
-              <div>
-                <span className="admin-stat-label text-[11px] font-bold text-ink-400 uppercase tracking-wider">Sự kiện An toàn & Bảo mật</span>
-                <div className="admin-stat-value font-display font-black text-2xl text-rose-700 mt-0.5">{auditStats.securityCount || auditTotalElements}</div>
-              </div>
-              <div className="admin-stat-icon w-9 h-9 rounded-[5px] bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center">
-                <Shield className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-
-          {/* Search Bar & Action Filter Tabs */}
-          <div className="admin-panel bg-[#FFFDF8] rounded-[6px] border border-ink-200/80 p-4 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              {/* Search Bar */}
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={auditSearchQuery}
-                  onChange={(e) => setAuditSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && fetchAuditLogs(0, e.target.value, auditFilterAction)}
-                  placeholder="Tìm kiếm theo tiêu đề bài viết, mã #ID, admin..."
-                  className="w-full pl-9 pr-20 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] text-xs text-ink-800 placeholder:text-ink-300 focus:border-clay-600 outline-none transition-all"
-                />
-                <button
-                  onClick={() => fetchAuditLogs(0, auditSearchQuery, auditFilterAction)}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-[4px] bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] text-[11px] font-bold cursor-pointer transition-colors"
-                >
-                  Tìm
-                </button>
-              </div>
-
-              {/* Page Indicator */}
-              <div className="text-xs text-ink-500 font-medium">
-                Trang <span className="font-bold text-ink-800">{auditPage + 1}</span> / {auditTotalPages || 1} ({auditTotalElements} bản ghi)
-              </div>
-            </div>
-
-            {/* Action Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-ink-200/60">
-              <span className="text-[11px] font-bold text-ink-400 uppercase tracking-wider mr-1">Bộ lọc thao tác:</span>
-              {[
-                { id: 'ALL', label: 'Tất cả' },
-                { id: 'MODERATION_APPROVE', label: 'Phê duyệt' },
-                { id: 'MODERATION_DISMISS', label: 'Bác bỏ báo cáo' },
-                { id: 'MODERATION_HIDE', label: 'Tạm ẩn' },
-                { id: 'MODERATION_UNHIDE', label: 'Bỏ ẩn' },
-                { id: 'MODERATION_REMOVE_BAN', label: 'Gỡ bài & Khóa TK' },
-                { id: 'MODERATION_DELETE', label: 'Xóa vĩnh viễn' },
-                { id: 'USER_REPORT_POST', label: 'Báo cáo từ du khách' },
-                { id: 'AI_FLAG_POST', label: 'Hệ thống gắn cờ' }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setAuditFilterAction(tab.id);
-                    fetchAuditLogs(0, auditSearchQuery, tab.id);
-                  }}
-                  className={`px-3 py-1 rounded-[5px] text-xs font-bold transition-all cursor-pointer ${
-                    auditFilterAction === tab.id
-                      ? 'bg-clay-600 text-[#FFFDF8] border border-clay-600'
-                      : 'bg-[#F8F4EC] text-ink-600 hover:bg-[#F8F4EC]/80 border border-ink-200/80'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Audit Logs Table */}
-          <div className="bg-[#FFFDF8] rounded-[6px] border border-ink-200/80 overflow-hidden">
-            {auditLoading ? (
-              <div className="p-12 text-center text-ink-400 space-y-2">
-                <RefreshCw className="w-5 h-5 animate-spin mx-auto text-clay-600" />
-                <p className="text-xs font-medium">Đang truy vấn nhật ký kiểm duyệt thời gian thực...</p>
-              </div>
-            ) : auditLogs.length === 0 ? (
-              <div className="p-12 text-center text-ink-400 space-y-3">
-                <div className="w-12 h-12 rounded-[5px] bg-[#F8F4EC] text-ink-400 flex items-center justify-center mx-auto border border-ink-200/80">
-                  <History className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-display font-bold text-ink-800 text-sm">Chưa có bản ghi nhật ký phù hợp</h4>
-                  <p className="text-xs text-ink-400 mt-1">Các thao tác kiểm duyệt mới của người phụ trách sẽ được lưu vết tại đây.</p>
-                </div>
-                <button
-                  onClick={() => {
-                    setAuditFilterAction('ALL');
-                    setAuditSearchQuery('');
-                    fetchAuditLogs(0, '', 'ALL');
-                  }}
-                  className="px-4 py-1.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 text-xs font-bold border border-ink-200/80 transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Xóa bộ lọc & Tải lại</span>
-                </button>
-              </div>
-            ) : (
-              <div className="overflow-x-auto w-full">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F4EC] text-ink-600 font-bold text-[11px] uppercase tracking-wider border-b border-ink-200/80">
-                    <tr>
-                      <th className="py-3 px-4 w-16">#ID</th>
-                      <th className="py-3 px-4 w-44">Hành động</th>
-                      <th className="py-3 px-4 w-52">Người thực hiện</th>
-                      <th className="py-3 px-4 min-w-[280px]">Nội dung chi tiết thao tác</th>
-                      <th className="py-3 px-4 w-36">Thiết bị & IP</th>
-                      <th className="py-3 px-4 w-40 text-right">Thời gian</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ink-200/60 bg-[#FFFDF8]">
-                    {auditLogs.map((log) => {
-                      const style = getAuditActionStyle(log.action);
-                      const ActionIcon = style.icon;
-                      const isActorAdmin = (log.userRole || '').toUpperCase().includes('ADMIN');
-
-                      return (
-                        <tr key={log.id} className="hover:bg-[#F8F4EC]/50 transition-colors">
-                          {/* ID */}
-                          <td className="py-3.5 px-4 font-mono text-clay-700 font-bold">
-                            #{log.id}
-                          </td>
-
-                          {/* Action Badge */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] text-[10px] font-bold border ${style.bg}`}>
-                              <ActionIcon className="w-3 h-3 shrink-0" />
-                              <span>{style.label}</span>
-                            </span>
-                          </td>
-
-                          {/* Actor */}
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-2.5">
-                              {log.userAvatar ? (
-                                <img
-                                  src={getSafeImageUrl(log.userAvatar)}
-                                  alt={log.userName || 'User'}
-                                  className="w-7 h-7 rounded-full object-cover border border-ink-200/80 shrink-0"
-                                />
-                              ) : (
-                                <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                                  isActorAdmin ? 'bg-clay-700 text-[#FFFDF8]' : 'bg-ink-800 text-[#FFFDF8]'
-                                }`}>
-                                  {(log.userName || 'A').charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <p className="font-bold text-ink-800 truncate text-xs">{log.userName || 'Người phụ trách'}</p>
-                                  {isActorAdmin && (
-                                    <span className="px-1.5 py-0.2 rounded-[4px] bg-clay-50 text-clay-800 font-bold text-[9px] uppercase border border-clay-200">
-                                      Admin
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[10px] text-ink-400 truncate">{log.userEmail || '@system'}</p>
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Details */}
-                          <td className="py-3.5 px-4">
-                            <div className="max-w-xl text-ink-800 leading-relaxed font-normal text-xs">
-                              {log.details}
-                            </div>
-                          </td>
-
-                          {/* Device & IP */}
-                          <td className="py-3.5 px-4 whitespace-nowrap text-ink-500">
-                            <div className="flex items-center gap-1 font-mono text-[11px] text-ink-700 font-bold">
-                              <Globe className="w-3 h-3 text-ink-400" />
-                              <span>{log.ipAddress || 'Chưa xác định'}</span>
-                            </div>
-                            <div className="flex items-center gap-1 text-[10px] text-ink-400 mt-0.5">
-                              <Laptop className="w-3 h-3 text-ink-400" />
-                              <span>{parseClientDevice(log.userAgent)}</span>
-                            </div>
-                          </td>
-
-                          {/* Timestamp */}
-                          <td className="py-3.5 px-4 whitespace-nowrap text-right">
-                            <p className="font-bold text-ink-800 text-xs">{formatAuditRelative(log.createdAt)}</p>
-                            <p className="text-[10px] text-ink-400 font-mono mt-0.5">{formatAuditTime(log.createdAt)}</p>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Pagination Controls */}
-            {auditTotalPages > 1 && (
-              <div className="p-3.5 bg-[#F8F4EC]/60 border-t border-ink-200/60 flex items-center justify-between text-xs text-ink-500">
-                <span>
-                  Hiển thị trang <strong className="text-ink-800">{auditPage + 1}</strong> trên <strong className="text-ink-800">{auditTotalPages}</strong>
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => fetchAuditLogs(Math.max(0, auditPage - 1))}
-                    disabled={auditPage === 0 || auditLoading}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-[5px] bg-[#FFFDF8] border border-ink-200/80 text-xs font-bold text-ink-700 hover:bg-[#F8F4EC] disabled:opacity-40 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Trước</span>
-                  </button>
-
-                  <button
-                    onClick={() => fetchAuditLogs(Math.min(auditTotalPages - 1, auditPage + 1))}
-                    disabled={auditPage >= auditTotalPages - 1 || auditLoading}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-[5px] bg-[#FFFDF8] border border-ink-200/80 text-xs font-bold text-ink-700 hover:bg-[#F8F4EC] disabled:opacity-40 cursor-pointer"
-                  >
-                    <span>Tiếp theo</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
