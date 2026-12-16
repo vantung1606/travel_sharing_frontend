@@ -2218,11 +2218,7 @@ export const MessagesPage = ({
                         className="w-10 h-10 rounded-full object-cover border border-ink-200/70"
                       />
                     )}
-                    {thread.type === 'AI' || thread.isPinned ? (
-                      <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-indigo-600 text-[#FFFDF8] border-2 border-[#FFFDF8] flex items-center justify-center shadow-xs" title="Trợ lý du lịch AI">
-                        <Sparkles className="w-2.5 h-2.5 text-white" />
-                      </span>
-                    ) : thread.type === 'DIRECT' ? (
+                    {(thread.type === 'AI' || thread.isPinned) ? null : thread.type === 'DIRECT' ? (
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#FFFDF8] ${
                           thread.isOnline ? 'bg-emerald-500' : 'bg-ink-300'

@@ -220,7 +220,7 @@ export const AddToTripModal = ({
                     onClick={onCreateNewTripWithItem}
                     className="px-4 py-2.5 rounded-[5px] bg-clay-600 text-white text-sm font-bold hover:shadow-none transition-all cursor-pointer flex items-center gap-1.5 mx-auto"
                   >
-                    {adminView ? <Plus className="w-3.5 h-3.5 text-amber-300" /> : <Sparkles className="w-3.5 h-3.5 text-amber-300" />}
+                    <Plus className="w-4 h-4" />
                     <span>Tạo lịch trình mới với điểm này</span>
                   </button>
                 </div>
@@ -268,8 +268,8 @@ export const AddToTripModal = ({
                 onClick={onCreateNewTripWithItem}
                 className="text-sm font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1 cursor-pointer"
               >
-                {adminView ? <Plus className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
-                <span>+ Tạo lịch trình mới</span>
+                <Plus className="w-4 h-4" />
+                <span>Tạo lịch trình mới</span>
               </button>
               <button
                 type="button"

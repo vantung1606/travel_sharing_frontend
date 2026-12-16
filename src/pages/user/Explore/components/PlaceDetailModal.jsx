@@ -11,6 +11,7 @@ import { useApp } from '../../../../context/AppContext';
 import { useToast } from '../../../../components/common/Toast';
 import { reviewApi } from '../../../../services/api';
 import { UniversalReportModal } from '../../../../components/common/UniversalReportModal';
+import { AnimatedRobotIcon } from '../../../../components/common/AnimatedRobotIcon';
 
 // Ảnh lỗi (404 do sai mã hoá '%') tự đổi sang ảnh thật dự phòng từ kho Wayfare
 const handleImageError = (e, item) => {
@@ -638,7 +639,7 @@ export const PlaceDetailModal = ({
                 onClick={(e) => onPlanWithAI(item, e)}
                 className="w-full py-2.5 rounded-[5px] bg-clay-50 hover:bg-clay-100 text-clay-800 border border-clay-300 font-bold text-sm flex items-center justify-center gap-2 shadow-none transition-all cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                <AnimatedRobotIcon size="sm" alt="" />
                 <span>Lập Tour AI Với Điểm Này</span>
               </button>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatedRobotIcon } from '../common/AnimatedRobotIcon';
 import {
   Sparkles,
   Plus,
@@ -294,8 +295,8 @@ function ItineraryProposalCard({
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-clay-600 flex items-center gap-1">
-            <Sparkles className="w-3 h-3" />
+          <div className="text-[10px] font-bold uppercase tracking-wider text-clay-600 flex items-center gap-1.5">
+            <AnimatedRobotIcon size="sm" alt="" />
             <span>Kế hoạch chuyến đi đề xuất</span>
           </div>
           <h4 className="text-[13.5px] font-bold text-ink-900 mt-0.5 leading-snug">

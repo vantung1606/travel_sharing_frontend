@@ -215,9 +215,7 @@ export const AITripGeneratorModal = () => {
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400">
-                <Sparkles className="w-5 h-5 animate-spin" />
-              </div>
+              <AnimatedRobotIcon size="md" alt="Trợ lý AI" />
               <div>
                 <h3 className="text-sm font-extrabold text-white flex items-center gap-1.5">
                   <span>WanderAI Live Inspector</span>
