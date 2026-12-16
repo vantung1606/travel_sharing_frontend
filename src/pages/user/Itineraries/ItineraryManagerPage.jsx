@@ -1083,7 +1083,6 @@ export const ItineraryManagerPage = () => {
               {/* Destination */}
               <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-clay-600" />
                   <span>Điểm đến chính</span>
                   <span className="text-rose-500">*</span>
                 </label>
@@ -1100,9 +1099,8 @@ export const ItineraryManagerPage = () => {
               {/* Dates & Auto-calculated Days */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-clay-600" />
-                    <span>Thời gian chuyến đi</span>
+                  <label className="text-sm font-semibold text-slate-700 block">
+                    Thời gian chuyến đi
                   </label>
                   <div className="px-2.5 py-0.5 rounded-full bg-clay-50 border border-clay-200 text-clay-700 font-semibold text-xs">
                     {manualDaysCount} Ngày {manualDaysCount > 1 ? `(${manualDaysCount}N${manualDaysCount - 1}Đ)` : '(Đi về trong ngày)'}
@@ -1149,9 +1147,8 @@ export const ItineraryManagerPage = () => {
               {/* Group Type & Budget */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-clay-600" />
-                    <span>Hình thức nhóm</span>
+                  <label className="text-sm font-semibold text-slate-700 block">
+                    Hình thức nhóm
                   </label>
                   <select
                     value={manualGroup}
@@ -1166,9 +1163,8 @@ export const ItineraryManagerPage = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-clay-600" />
-                    <span>Phong cách du lịch</span>
+                  <label className="text-sm font-semibold text-slate-700 block">
+                    Phong cách du lịch
                   </label>
                   <select
                     value={manualTravelStyle}
@@ -1185,9 +1181,8 @@ export const ItineraryManagerPage = () => {
                 </div>
 
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                    <DollarSign className="w-3.5 h-3.5 text-clay-600" />
-                    <span>Dự toán ngân sách (VNĐ)</span>
+                  <label className="text-sm font-semibold text-slate-700 block">
+                    Dự toán ngân sách (VNĐ)
                   </label>
                   <input
                     type="text"
@@ -1202,9 +1197,8 @@ export const ItineraryManagerPage = () => {
               {/* ─── Lập Lịch Trình Chi Tiết Từng Ngày (Tự điền mốc giờ & địa điểm) ─── */}
               <div className="space-y-3 pt-3 border-t border-[#1E1A15]/12">
                 <div className="flex items-center justify-between">
-                  <label className="font-semibold text-[#2A241D] flex items-center gap-1.5 text-sm">
-                    <Clock className="w-4 h-4 text-clay-600" />
-                    <span>Thiết kế lịch trình từng ngày ({manualDaysCount} ngày)</span>
+                  <label className="font-semibold text-[#2A241D] text-sm block">
+                    Thiết kế lịch trình từng ngày ({manualDaysCount} ngày)
                   </label>
                   <span className="text-xs text-[#7A6F60]">Tự do điền mốc giờ và hoạt động</span>
                 </div>
