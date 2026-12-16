@@ -2936,9 +2936,17 @@ export const CommunityPage = () => {
                 return (
                   <div
                     key={tour.id || idx}
-                    onClick={() => {
+                    onClick={async () => {
                       setSelectedItineraryReadOnly(true);
                       setSelectedItineraryForModal(tour);
+                      if (tour?.id) {
+                        try {
+                          const full = await itineraryApi.getItineraryById(tour.id, currentUser?.email);
+                          if (full) setSelectedItineraryForModal(full);
+                        } catch {
+                          // fallback giữ nguyên summary nếu lỗi mạng
+                        }
+                      }
                     }}
                     className="flex items-center gap-2.5 p-2 rounded-sm hover:bg-[#F8F4EC] border border-transparent hover:border-[#1E1A15]/10 transition-colors group cursor-pointer"
                     title="Bấm để xem lịch trình chi tiết và sao chép"
