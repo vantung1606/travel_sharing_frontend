@@ -1811,12 +1811,20 @@ export const MessagesPage = ({
                           key={member.userId}
                           className="py-3 px-2 flex items-center justify-between gap-3 hover:bg-[#F8F4EC] rounded-[6px] transition-colors"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            onClick={() => {
+                              if (!isMe && member.userId) {
+                                setViewingProfileUserId(member.userId);
+                              }
+                            }}
+                            title={!isMe && member.userId ? 'Xem trang cá nhân' : undefined}
+                            className={`flex items-center gap-3 min-w-0 ${!isMe && member.userId ? 'cursor-pointer group' : ''}`}
+                          >
                             <div className="relative shrink-0">
                               <img
                                 src={member.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
                                 alt=""
-                                className="w-10 h-10 rounded-full object-cover ring-2 ring-slate-100"
+                                className={`w-10 h-10 rounded-full object-cover ring-2 ring-slate-100 ${!isMe && member.userId ? 'group-hover:ring-clay-300 transition-all' : ''}`}
                               />
                               <span
                                 className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${
@@ -1833,7 +1841,7 @@ export const MessagesPage = ({
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-ink-800 truncate">
+                                <p className={`text-xs sm:text-sm font-bold text-ink-800 truncate ${!isMe && member.userId ? 'group-hover:text-clay-700 group-hover:underline' : ''}`}>
                                   {member.fullName}
                                 </p>
                                 {isMe && (
@@ -1854,6 +1862,18 @@ export const MessagesPage = ({
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
+                            {/* Xem hồ sơ thành viên khác */}
+                            {!isMe && member.userId && (
+                              <button
+                                type="button"
+                                onClick={() => setViewingProfileUserId(member.userId)}
+                                title="Xem trang cá nhân"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-ink-600 hover:text-clay-700 text-[11px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <UserIcon className="w-3 h-3" />
+                                <span>Hồ sơ</span>
+                              </button>
+                            )}
                             {/* Vai trò */}
                             {isOwnerRole ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-200 shadow-none">
