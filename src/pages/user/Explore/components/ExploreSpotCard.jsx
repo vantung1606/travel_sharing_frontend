@@ -109,7 +109,7 @@ export const ExploreSpotCard = ({
               className={`w-6 h-6 stroke-[2] transition-all duration-200 ${
                 isSaved
                   ? 'text-white fill-rose-500 drop-shadow-[0_2px_5px_rgba(225,29,72,0.5)] wf-heart-pop'
-                  : 'text-white fill-black/35 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] hover:fill-rose-400/60'
+                  : 'text-ink-600/80 fill-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:text-rose-500 hover:fill-rose-50'
               }`}
             />
           </button>
