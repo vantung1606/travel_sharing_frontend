@@ -442,21 +442,6 @@ export const AdminPlacesPage = () => {
       pendingPlaces.forEach(p => {
         if (!combined.some(cp => String(cp.id) === String(p.id))) combined.push(p);
       });
-      // Fallback: If a place in reports is not found in allPlaces or pendingPlaces, synthesize a placeholder
-      placeReports.forEach(r => {
-        if (!combined.some(cp => String(cp.id) === String(r.targetId))) {
-          combined.push({
-            id: r.targetId,
-            name: r.targetTitle || `Địa điểm #${r.targetId}`,
-            city: 'Chưa cập nhật',
-            address: 'Địa điểm từ báo cáo vi phạm',
-            categoryName: 'Bị báo cáo',
-            status: 'ACTIVE',
-            coverImageUrl: r.evidenceImageUrl || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
-            description: r.description
-          });
-        }
-      });
       sourceList = combined.filter(p => reportedTargetIds.has(String(p.id)));
     } else {
       sourceList = allPlaces;
@@ -653,8 +638,22 @@ export const AdminPlacesPage = () => {
             { label: 'Nổi bật', count: allPlaces.filter(p => p.isFeatured).length, badgeBg: 'bg-amber-100 text-amber-900 border-amber-300 font-bold' },
             { 
               label: 'Bị báo cáo', 
-              count: placeReports.filter(r => r.status === 'PENDING').length, 
-              badgeBg: placeReports.some(r => r.status === 'PENDING') ? 'bg-rose-100 text-rose-800 border-rose-300 font-bold' : 'bg-ink-100 text-ink-600 border-ink-200' 
+              count: (() => {
+                const existingIds = new Set([
+                  ...allPlaces.map(p => String(p.id)),
+                  ...pendingPlaces.map(p => String(p.id)),
+                ]);
+                return placeReports.filter(r => r.status === 'PENDING' && existingIds.has(String(r.targetId))).length;
+              })(),
+              badgeBg: (() => {
+                const existingIds = new Set([
+                  ...allPlaces.map(p => String(p.id)),
+                  ...pendingPlaces.map(p => String(p.id)),
+                ]);
+                return placeReports.some(r => r.status === 'PENDING' && existingIds.has(String(r.targetId)))
+                  ? 'bg-rose-100 text-rose-800 border-rose-300 font-bold'
+                  : 'bg-ink-100 text-ink-600 border-ink-200';
+              })()
             },
             { label: 'Tất cả', count: allPlaces.length, badgeBg: 'bg-ink-100 text-ink-700 border-ink-200' }
           ].map(tab => (
@@ -875,7 +874,7 @@ export const AdminPlacesPage = () => {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1 font-bold text-amber-600">
                             <Star className="w-3.5 h-3.5 fill-amber-300" />
-                            <span>{p.averageRating ? Number(p.averageRating).toFixed(1) : '5.0'}</span>
+                            <span>{Number(p.averageRating) > 0 ? Number(p.averageRating).toFixed(1) : '—'}</span>
                           </div>
                           <span className="text-[10px] text-ink-400">{p.reviewCount || 0} đánh giá</span>
                         </td>
@@ -1038,7 +1037,7 @@ export const AdminPlacesPage = () => {
                 </span>
                 <span className="absolute top-2 right-2 px-2 py-0.5 rounded-[4px] bg-ink-900/80 text-amber-300 text-[10px] font-bold flex items-center gap-1 border border-ink-800">
                   <Star className="w-3 h-3 fill-amber-400" />
-                  {selectedPlace.averageRating ? Number(selectedPlace.averageRating).toFixed(1) : '5.0'} ({selectedPlace.reviewCount || 0})
+                  {Number(selectedPlace.averageRating) > 0 ? Number(selectedPlace.averageRating).toFixed(1) : '—'} ({selectedPlace.reviewCount || 0})
                 </span>
               </div>
 
