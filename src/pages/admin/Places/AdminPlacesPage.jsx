@@ -2,14 +2,14 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../../components/common/Toast';
 import { useApp } from '../../../context/AppContext';
 import { AdminFilterSelect } from '../../../components/admin/AdminFilterSelect';
-import { placeApi, reportApi } from '../../../services/api';
+import { placeApi, reportApi, uploadApi } from '../../../services/api';
 import { formatVietnamDateOnly } from '../../../utils/dateUtils';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
 import { 
   MapPin, Check, X, Search, Star, Clock, ChevronRight, Eye, Trash2, 
   RefreshCw, ShieldCheck, Phone, AlertCircle, Plus, ExternalLink, 
   Filter, ChevronLeft, Building2, Tag, Compass, DollarSign, Image, 
-  Navigation, CheckCircle2, AlertTriangle, EyeOff, Flag, Edit3
+  Navigation, CheckCircle2, AlertTriangle, EyeOff, Flag, Edit3, Upload, Loader2
 } from 'lucide-react';
 
 export const AdminPlacesPage = () => {
@@ -60,6 +60,7 @@ export const AdminPlacesPage = () => {
     return !sessionStorage.getItem('wayfare_admin_all_places');
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -105,20 +106,20 @@ export const AdminPlacesPage = () => {
     }
   };
 
-  // New Place Form Data
+  // New Place Form Data (hints only, no pre-filled values)
   const initialFormState = {
     name: '',
-    city: 'Đà Nẵng',
-    categoryName: 'Danh lam thắng cảnh',
+    city: '',
+    categoryName: 'Núi Rừng & Mây Ngàn',
     address: '',
     latitude: '',
     longitude: '',
     ticketPrice: '',
-    priceRange: 'Miễn phí',
-    openHours: '07:00 - 22:00',
+    priceRange: '',
+    openHours: '',
     phoneNumber: '',
     coverImageUrl: '',
-    amenities: 'Wifi miễn phí, Chỗ đậu xe, Thanh toán thẻ, Chụp ảnh check-in',
+    amenities: '',
     description: ''
   };
   const [newPlaceForm, setNewPlaceForm] = useState(initialFormState);
@@ -302,11 +303,34 @@ export const AdminPlacesPage = () => {
     }
   };
 
-  // Handle Create New Place
+  // Handle Upload Cover Image for Create Place Modal
+  const handleUploadCreateCover = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingCover(true);
+    try {
+      const url = await uploadApi.uploadSingle(file);
+      if (url) {
+        setNewPlaceForm(prev => ({ ...prev, coverImageUrl: url }));
+        toast.success('Đã tải ảnh bìa lên Cloudinary!');
+      }
+    } catch (err) {
+      toast.error('Lỗi tải ảnh: ' + (err.message || 'Không thể tải ảnh'));
+    } finally {
+      setIsUploadingCover(false);
+      e.target.value = '';
+    }
+  };
+
+  // Handle Create New Place (Admin/Moderator creates directly as ACTIVE, no approval needed)
   const handleCreatePlace = async (e) => {
     e.preventDefault();
     if (!newPlaceForm.name.trim()) {
       toast.error('Vui lòng nhập tên địa điểm!');
+      return;
+    }
+    if (!newPlaceForm.city.trim()) {
+      toast.error('Vui lòng nhập hoặc chọn Tỉnh / Thành phố!');
       return;
     }
     const trimmedAddr = newPlaceForm.address.trim();
@@ -325,15 +349,18 @@ export const AdminPlacesPage = () => {
     try {
       const payload = {
         ...newPlaceForm,
+        name: newPlaceForm.name.trim(),
+        city: newPlaceForm.city.trim(),
+        address: trimmedAddr,
         status: 'ACTIVE',
         ticketPrice: newPlaceForm.ticketPrice ? Number(newPlaceForm.ticketPrice) : 0,
         latitude: newPlaceForm.latitude ? Number(newPlaceForm.latitude) : null,
         longitude: newPlaceForm.longitude ? Number(newPlaceForm.longitude) : null,
-        coverImageUrl: newPlaceForm.coverImageUrl.trim() || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'
+        coverImageUrl: newPlaceForm.coverImageUrl.trim() || ''
       };
 
       await placeApi.createPlace(payload, currentUser?.email);
-      toast.success(`Đã thêm mới địa điểm "${newPlaceForm.name}" thành công!`);
+      toast.success(`Đã thêm & xuất bản trực tiếp địa điểm "${newPlaceForm.name.trim()}"!`);
       setIsCreateModalOpen(false);
       setNewPlaceForm(initialFormState);
       await loadData();
@@ -1314,61 +1341,79 @@ export const AdminPlacesPage = () => {
 
       {/* ─── 5. MODAL: CREATE NEW PLACE ───────────────────────────────────────── */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-[2px] animate-in fade-in duration-200">
-          <div className="admin-panel bg-[#FFFDF8] rounded-[6px] max-w-2xl w-full p-6 border border-ink-200 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-ink-200/60 pb-3">
-              <div>
-                <span className="text-[11px] font-bold text-clay-700 uppercase tracking-wider block">
-                  Địa điểm
-                </span>
-                <h3 className="font-display font-black text-xl text-ink-800 mt-0.5">
-                  Thêm địa điểm mới
-                </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-[2px] animate-in fade-in duration-200">
+          <div className="admin-panel bg-[#FFFDF8] rounded-[8px] max-w-2xl w-full border border-ink-200 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-start justify-between px-6 py-4 border-b border-ink-200/70 bg-[#F8F4EC]/70 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-[6px] bg-clay-100 text-clay-700 flex items-center justify-center border border-clay-200 shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-display font-black text-base text-ink-800">
+                    Thêm địa điểm mới
+                  </h3>
+                  <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Khởi tạo từ Quản trị • Xuất bản trực tiếp lên bản đồ (không cần chờ duyệt)</span>
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 rounded-[5px] hover:bg-[#F8F4EC] text-ink-400 hover:text-ink-700 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-[5px] hover:bg-ink-100 text-ink-400 hover:text-ink-700 flex items-center justify-center transition-colors cursor-pointer"
+                title="Đóng"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreatePlace} className="space-y-4 text-xs">
+            <form onSubmit={handleCreatePlace} className="p-6 overflow-y-auto space-y-4 text-xs">
+              {/* Section 1: Basic Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {/* Name */}
                 <div className="sm:col-span-2">
-                  <label className="font-bold text-ink-700 block mb-1">Tên địa điểm *</label>
+                  <label className="font-bold text-ink-700 block mb-1">
+                    Tên địa điểm <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="text"
                     required
                     placeholder="Ví dụ: Bà Nà Hills, Phố cổ Hội An, Bánh Mì Phượng..."
                     value={newPlaceForm.name}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, name: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800 font-medium"
                   />
                 </div>
 
-                {/* City */}
                 <div>
-                  <label className="font-bold text-ink-700 block mb-1">Tỉnh / Thành phố *</label>
+                  <label className="font-bold text-ink-700 block mb-1">
+                    Tỉnh / Thành phố <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ví dụ: Đà Nẵng, Quảng Nam, Lâm Đồng..."
+                    list="admin-create-provinces"
+                    placeholder="Ví dụ: Đà Nẵng, Hà Giang, Lâm Đồng..."
                     value={newPlaceForm.city}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, city: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
+                  <datalist id="admin-create-provinces">
+                    {dynamicCities.map(c => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
                 </div>
 
-                {/* Category */}
                 <div>
-                  <label className="font-bold text-ink-700 block mb-1">Danh mục *</label>
+                  <label className="font-bold text-ink-700 block mb-1">
+                    Danh mục <span className="text-rose-500">*</span>
+                  </label>
                   <select
                     value={newPlaceForm.categoryName}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, categoryName: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs cursor-pointer font-bold text-ink-700"
+                    className="w-full px-3.5 py-2.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs cursor-pointer font-bold text-ink-700"
                   >
                     {CATEGORIES.map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -1376,12 +1421,13 @@ export const AdminPlacesPage = () => {
                   </select>
                 </div>
 
-                {/* Address */}
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-bold text-ink-700 block">Địa chỉ cụ thể *</label>
+                    <label className="font-bold text-ink-700 block">
+                      Địa chỉ cụ thể <span className="text-rose-500">*</span>
+                    </label>
                     <span className="text-[10px] text-clay-700 font-bold bg-clay-50 px-2 py-0.5 rounded-[4px] border border-clay-200">
-                      Kèm Quận/Huyện, Tỉnh/Thành
+                      Số nhà/Đường - Quận/Huyện - Tỉnh/Thành
                     </span>
                   </div>
                   <input
@@ -1390,98 +1436,140 @@ export const AdminPlacesPage = () => {
                     placeholder="Ví dụ: 202 Chương Dương - Sơn Trà - Đà Nẵng"
                     value={newPlaceForm.address}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, address: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800 font-medium"
+                    className="w-full px-3.5 py-2.5 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800 font-medium"
                   />
-                  <p className="text-[11px] text-ink-400 mt-1">
-                    💡 Quy chuẩn: Phải ghi rõ Số nhà/Đường - Phường/Quận/Huyện - Tỉnh/Thành phố.
-                  </p>
+                </div>
+              </div>
+
+              {/* Section 2: Cover Image Upload + URL */}
+              <div className="p-3.5 rounded-[6px] bg-[#F8F4EC]/70 border border-ink-200/70 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-bold text-ink-700 flex items-center gap-1.5">
+                    <Image className="w-3.5 h-3.5 text-clay-700" />
+                    <span>Ảnh bìa địa điểm</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] bg-white hover:bg-clay-50 text-clay-700 border border-clay-300/80 font-bold text-[11px] cursor-pointer transition-colors">
+                    {isUploadingCover ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Đang tải ảnh...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Tải ảnh từ máy</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleUploadCreateCover}
+                      disabled={isUploadingCover}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
 
-                {/* Open Hours */}
+                <div className="flex items-center gap-3">
+                  {newPlaceForm.coverImageUrl && (
+                    <img
+                      src={newPlaceForm.coverImageUrl}
+                      alt="Xem trước ảnh bìa"
+                      className="w-16 h-12 rounded-[5px] object-cover border border-ink-200 shrink-0"
+                    />
+                  )}
+                  <input
+                    type="url"
+                    placeholder="Hoặc dán đường dẫn ảnh bìa (https://...)"
+                    value={newPlaceForm.coverImageUrl}
+                    onChange={(e) => setNewPlaceForm({ ...newPlaceForm, coverImageUrl: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                  />
+                </div>
+              </div>
+
+              {/* Section 3: Operation & Pricing */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Giờ mở cửa</label>
                   <input
                     type="text"
-                    placeholder="07:00 - 22:00 hoặc Mở cả ngày"
+                    placeholder="Ví dụ: 07:00 - 22:00 hoặc Mở cả ngày"
                     value={newPlaceForm.openHours}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, openHours: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
                 </div>
 
-                {/* Phone */}
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Số điện thoại liên hệ</label>
                   <input
                     type="text"
-                    placeholder="0987 654 321 hoặc Hotline"
+                    placeholder="Ví dụ: 0987 654 321 hoặc Hotline"
                     value={newPlaceForm.phoneNumber}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, phoneNumber: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
                 </div>
 
-                {/* Ticket Price */}
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Giá vé tham quan (VNĐ)</label>
                   <input
                     type="number"
+                    min="0"
                     placeholder="0 (nếu miễn phí)"
                     value={newPlaceForm.ticketPrice}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, ticketPrice: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
                 </div>
 
-                {/* Price Range */}
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Khoảng giá dự kiến</label>
                   <input
                     type="text"
-                    placeholder="Miễn phí, hoặc 50.000đ - 150.000đ"
+                    placeholder="Ví dụ: Miễn phí hoặc 50.000đ - 150.000đ"
                     value={newPlaceForm.priceRange}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, priceRange: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
                 </div>
 
-                {/* Latitude & Longitude */}
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Vĩ độ (Latitude)</label>
                   <input
                     type="number"
                     step="any"
-                    placeholder="Ví dụ: 16.0544"
+                    placeholder="Tự động định vị nếu để trống"
                     value={newPlaceForm.latitude}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, latitude: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
                   />
                 </div>
+
                 <div>
                   <label className="font-bold text-ink-700 block mb-1">Kinh độ (Longitude)</label>
                   <input
                     type="number"
                     step="any"
-                    placeholder="Ví dụ: 108.2022"
+                    placeholder="Tự động định vị nếu để trống"
                     value={newPlaceForm.longitude}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, longitude: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs font-mono text-ink-800"
                   />
                 </div>
 
-                {/* Image URL */}
                 <div className="sm:col-span-2">
-                  <label className="font-bold text-ink-700 block mb-1">Đường dẫn ảnh bìa (Cover Image URL)</label>
+                  <label className="font-bold text-ink-700 block mb-1">Tiện ích nổi bật</label>
                   <input
-                    type="url"
-                    placeholder="https://images.unsplash.com/..."
-                    value={newPlaceForm.coverImageUrl}
-                    onChange={(e) => setNewPlaceForm({ ...newPlaceForm, coverImageUrl: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800"
+                    type="text"
+                    placeholder="Ví dụ: Wifi miễn phí, Bãi đỗ xe, Thanh toán thẻ..."
+                    value={newPlaceForm.amenities}
+                    onChange={(e) => setNewPlaceForm({ ...newPlaceForm, amenities: e.target.value })}
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800"
                   />
                 </div>
 
-                {/* Description */}
                 <div className="sm:col-span-2">
                   <label className="font-bold text-ink-700 block mb-1">Mô tả giới thiệu</label>
                   <textarea
@@ -1489,7 +1577,7 @@ export const AdminPlacesPage = () => {
                     placeholder="Chia sẻ điểm đặc biệt, kinh nghiệm tham quan, gợi ý góc chụp ảnh đẹp..."
                     value={newPlaceForm.description}
                     onChange={(e) => setNewPlaceForm({ ...newPlaceForm, description: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[5px] outline-none focus:border-clay-600 text-xs text-ink-800 resize-none"
+                    className="w-full px-3.5 py-2 bg-[#F8F4EC] border border-ink-200/80 rounded-[6px] outline-none focus:border-clay-600 text-xs text-ink-800 resize-none"
                   ></textarea>
                 </div>
               </div>
@@ -1498,16 +1586,16 @@ export const AdminPlacesPage = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2.5 rounded-[5px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 font-bold border border-ink-200/80 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-[6px] bg-[#F8F4EC] hover:bg-ink-100 text-ink-700 font-bold border border-ink-200/80 transition-colors cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] font-bold border border-clay-600 transition-colors cursor-pointer disabled:opacity-50"
+                  disabled={isSubmitting || isUploadingCover}
+                  className="px-5 py-2.5 rounded-[6px] bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] font-bold border border-clay-600 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {isSubmitting ? 'Đang lưu...' : 'Lưu & Đưa lên bản đồ'}
+                  {isSubmitting ? 'Đang xuất bản...' : 'Lưu & Xuất bản ngay'}
                 </button>
               </div>
             </form>
