@@ -25,6 +25,18 @@ const formatShortPrice = (priceStr = '') => {
   return { text: clean || 'Miễn phí', isFree: false };
 };
 
+// Rút gọn nhãn cho băng ruy-băng chéo ở góc ảnh (tránh bị cắt chữ '...')
+const getRibbonLabel = (badge) => {
+  if (!badge) return 'NỔI BẬT';
+  const clean = badge.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+  const lower = clean.toLowerCase();
+  if (lower.includes('xu hướng')) return 'XU HƯỚNG';
+  if (lower.includes('check-in') || lower.includes('checkin')) return 'CHECK-IN';
+  if (lower.includes('hot')) return 'HOT';
+  if (clean.length > 0 && clean.length <= 10) return clean.toUpperCase();
+  return 'NỔI BẬT';
+};
+
 export const ExploreSpotCard = ({
   item,
   isActive = false,
@@ -68,24 +80,25 @@ export const ExploreSpotCard = ({
           decoding="async"
         />
 
+        {/* Diagonal corner ribbon for featured places */}
+        {item.isFeatured && (
+          <div
+            title={item.featuredBadge || 'Điểm đến nổi bật'}
+            className="pointer-events-none absolute -left-8 top-3.5 z-10 w-28 -rotate-45 bg-gradient-to-r from-amber-500 via-orange-500 to-clay-600 py-0.5 text-center text-[9px] font-extrabold uppercase tracking-wider text-white shadow-md"
+          >
+            {getRibbonLabel(item.featuredBadge)}
+          </div>
+        )}
+
         {/* Top badges */}
-        <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2 pointer-events-none">
-          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+        <div className={`absolute top-2 ${item.isFeatured ? 'left-14' : 'left-2'} right-2 flex items-start justify-between gap-2 pointer-events-none`}>
+          <div className="flex items-center gap-1.5 min-w-0 flex-nowrap">
             {showStatus && (
               <span className={`px-2 py-0.5 rounded-[3px] text-xs font-medium border shadow-2xs shrink-0 ${statusMeta.className}`}>
                 {statusMeta.label}
               </span>
             )}
-            {item.isFeatured && (
-              <span
-                title={item.featuredBadge || 'Ghim Nổi Bật bởi Wayfare'}
-                className="px-2 py-0.5 rounded-[3px] bg-amber-500 text-stone-900 font-semibold text-xs shadow-xs flex items-center gap-1 shrink-0"
-              >
-                <span>⭐</span>
-                <span className="truncate max-w-[110px]">{item.featuredBadge || 'Nổi bật'}</span>
-              </span>
-            )}
-            <span className="max-w-[150px] px-2 py-0.5 rounded-[3px] bg-[#F8F4EC]/95 text-xs font-medium text-ink-700 border border-ink-200/80 truncate">
+            <span className="max-w-[140px] px-2 py-0.5 rounded-[3px] bg-[#F8F4EC]/95 text-xs font-medium text-ink-700 border border-ink-200/80 truncate">
               {item.category}
             </span>
             {item.isVerifiedHost && (
