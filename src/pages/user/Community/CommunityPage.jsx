@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
-import { postApi, uploadApi, userApi, itineraryApi, placeApi } from '../../../services/api';
+import { postApi, uploadApi, userApi, itineraryApi, placeApi, reviewApi } from '../../../services/api';
+import { mapApiSpot } from '../../../utils/placeMap';
 import { useCommunityRealtime } from '../../../hooks/useCommunityRealtime';
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { UserProfileModal } from '../../../components/community/UserProfileModal';
@@ -21,6 +22,7 @@ import { MentionSuggestionsDropdown, renderTextWithMentions } from '../../../com
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RichPostContent } from '../../../components/community/RichTextToolbar';
 import { ProposePlaceModal } from '../../../components/community/ProposePlaceModal';
+import { PlaceDetailModal } from '../Explore/components/PlaceDetailModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
 import { getUserTier } from '../../../utils/tierSystem';
@@ -130,6 +132,12 @@ export const CommunityPage = () => {
   const [attachedItineraryId, setAttachedItineraryId] = useState('');
   const [places, setPlaces] = useState([]);
   const [isLoadingPlaces, setIsLoadingPlaces] = useState(true);
+  const [detailPlaceModalItem, setDetailPlaceModalItem] = useState(null);
+  const [placeModalReviews, setPlaceModalReviews] = useState([]);
+  const [isPlaceModalReviewsLoading, setIsPlaceModalReviewsLoading] = useState(false);
+  const [placeModalRating, setPlaceModalRating] = useState(5);
+  const [placeModalComment, setPlaceModalComment] = useState('');
+  const [isSubmittingPlaceModalReview, setIsSubmittingPlaceModalReview] = useState(false);
   const [attachedPlaceId, setAttachedPlaceId] = useState('');
   const [isProposePlaceModalOpen, setIsProposePlaceModalOpen] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
@@ -731,6 +739,81 @@ export const CommunityPage = () => {
     }, 60);
     return () => clearTimeout(timer);
   }, [featuredPlaces.length, topAuthors.length]);
+
+  useEffect(() => {
+    if (!detailPlaceModalItem?.rawId) {
+      setPlaceModalReviews([]);
+      return;
+    }
+    let active = true;
+    setIsPlaceModalReviewsLoading(true);
+    reviewApi.getReviews(detailPlaceModalItem.rawId)
+      .then(res => {
+        if (active) setPlaceModalReviews(Array.isArray(res) ? res : []);
+      })
+      .catch(() => {
+        if (active) setPlaceModalReviews([]);
+      })
+      .finally(() => {
+        if (active) setIsPlaceModalReviewsLoading(false);
+      });
+    return () => { active = false; };
+  }, [detailPlaceModalItem]);
+
+  const handleCopyPlaceGPS = (item, e) => {
+    e?.stopPropagation();
+    const lat = item?.latitude || item?.coordinates?.lat;
+    const lng = item?.longitude || item?.coordinates?.lng;
+    if (!lat || !lng) {
+      toast.showInfo('Tọa độ chưa được cập nhật chính xác');
+      return;
+    }
+    const coordString = `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
+    navigator.clipboard?.writeText(coordString);
+    toast.showSuccess(`Đã sao chép tọa độ GPS: ${coordString} 📍`);
+  };
+
+  const handleOpenPlaceGoogleMaps = (item, e) => {
+    e?.stopPropagation();
+    const lat = item?.latitude || item?.coordinates?.lat;
+    const lng = item?.longitude || item?.coordinates?.lng;
+    if (lat && lng) {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+    } else {
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((item?.name || '') + ' ' + (item?.city || ''))}`, '_blank');
+    }
+  };
+
+  const handleSubmitPlaceModalReview = async (e) => {
+    e.preventDefault();
+    if (!currentUser?.email) {
+      toast.showInfo('Vui lòng đăng nhập để gửi đánh giá!');
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      return;
+    }
+    if (!detailPlaceModalItem?.rawId) return;
+    if (!placeModalComment.trim()) {
+      toast.showWarning('Vui lòng viết đôi lời nhận xét về địa điểm này!');
+      return;
+    }
+    setIsSubmittingPlaceModalReview(true);
+    try {
+      const created = await reviewApi.addReview(
+        detailPlaceModalItem.rawId,
+        { rating: placeModalRating, comment: placeModalComment.trim() },
+        currentUser?.email
+      );
+      toast.showSuccess('Gửi đánh giá thành công! Cảm ơn đóng góp của bạn. ⭐');
+      setPlaceModalReviews(prev => [created, ...prev]);
+      setPlaceModalComment('');
+      setPlaceModalRating(5);
+    } catch (err) {
+      toast.showError('Lỗi gửi đánh giá: ' + (err.message || 'Thao tác thất bại'));
+    } finally {
+      setIsSubmittingPlaceModalReview(false);
+    }
+  };
 
   // Filter & Sort Posts
   const displayPosts = useMemo(() => {
@@ -2909,9 +2992,9 @@ export const CommunityPage = () => {
                 return (
                   <div
                     key={place.id || idx}
-                    onClick={() => navigate(`/places/${place.id}`)}
+                    onClick={() => setDetailPlaceModalItem(mapApiSpot(place))}
                     className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F8F4EC] border border-transparent hover:border-[#1E1A15]/10 transition-colors group cursor-pointer"
-                    title="Bấm để xem chi tiết địa điểm"
+                    title="Bấm để xem nhanh thông tin địa điểm"
                   >
                     <img
                       src={coverImg}
@@ -4148,6 +4231,35 @@ export const CommunityPage = () => {
         onPlaceCreated={handlePlaceCreatedFromProposal}
         currentUser={currentUser}
       />
+
+      {/* ========================================================= */}
+      {/* MODAL 14: PLACE DETAIL MODAL (From Sidebar Highlights)    */}
+      {/* ========================================================= */}
+      {detailPlaceModalItem && (
+        <PlaceDetailModal
+          item={detailPlaceModalItem}
+          onClose={() => setDetailPlaceModalItem(null)}
+          reviews={placeModalReviews}
+          setReviews={setPlaceModalReviews}
+          isReviewsLoading={isPlaceModalReviewsLoading}
+          reviewRating={placeModalRating}
+          setReviewRating={setPlaceModalRating}
+          reviewComment={placeModalComment}
+          setReviewComment={setPlaceModalComment}
+          isSubmittingReview={isSubmittingPlaceModalReview}
+          onSubmitReview={handleSubmitPlaceModalReview}
+          onOpenGoogleMaps={handleOpenPlaceGoogleMaps}
+          onCopyGPS={handleCopyPlaceGPS}
+          onAddToTrip={(place) => {
+            setDetailPlaceModalItem(null);
+            navigate(`/explore?placeId=${place.rawId || place.id}`);
+          }}
+          onPlanWithAI={() => {
+            setDetailPlaceModalItem(null);
+            setIsAIGeneratorOpen(true);
+          }}
+        />
+      )}
 
       <CrossPageHub currentPage="community" />
     </div>
