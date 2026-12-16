@@ -259,38 +259,41 @@ export const PlaceDetailModal = ({
           <div className="lg:col-span-7 space-y-5">
             
             {/* Live Weather Widget Thực Tế */}
-            <div className="p-4 rounded-[6px] bg-[#F8F4EC] border border-sky-100 shadow-none space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sky-950 font-bold text-sm">
-                  <CloudSun className="w-4 h-4 text-sky-600" />
-                  <span>Thời tiết thực tế tại {item.city}</span>
+            <div className="p-3.5 sm:p-4 rounded-[6px] bg-[#F8F4EC] border border-ink-200/70 shadow-none space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-ink-800 font-bold text-xs sm:text-sm min-w-0">
+                  <CloudSun className="w-4 h-4 text-clay-600 shrink-0" />
+                  <span className="truncate">Thời tiết tại {item.city || 'khu vực'}</span>
                 </div>
-                <span className="text-sm text-sky-600 font-semibold bg-sky-100/80 px-2 py-0.5 rounded-full">
-                  Cập nhật vệ tinh trực tiếp
+                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Trực tiếp
                 </span>
               </div>
 
               {liveWeather ? (
-                <div className="flex items-center justify-between pt-1">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl select-none">{liveWeather.icon}</span>
-                    <div>
-                      <div className="text-xl font-extrabold text-ink-800 flex items-center gap-1">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-2xl sm:text-3xl select-none shrink-0">{liveWeather.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-lg sm:text-xl font-extrabold text-ink-800 flex items-baseline gap-1.5 flex-wrap">
                         <span>{liveWeather.temp}°C</span>
-                        <span className="text-sm font-semibold text-ink-400">({liveWeather.label})</span>
+                        <span className="text-xs font-semibold text-ink-500">{liveWeather.label}</span>
                       </div>
-                      <p className="text-sm text-ink-500 font-medium">{liveWeather.vibe}</p>
+                      {liveWeather.vibe && (
+                        <p className="text-xs text-ink-500 font-medium truncate">{liveWeather.vibe}</p>
+                      )}
                     </div>
                   </div>
-                  <div className="space-y-1 text-right text-sm text-ink-400 font-medium">
-                    <div className="flex items-center justify-end gap-1">
-                      <Droplets className="w-3 h-3 text-sky-500" />
-                      <span>Độ ẩm: {liveWeather.humidity}%</span>
+                  <div className="space-y-1 text-right text-xs text-ink-500 font-medium shrink-0">
+                    <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                      <Droplets className="w-3.5 h-3.5 text-sky-500" />
+                      <span>Độ ẩm {liveWeather.humidity}%</span>
                     </div>
                     {liveWeather.windSpeed && (
-                      <div className="flex items-center justify-end gap-1">
-                        <Wind className="w-3 h-3 text-ink-300" />
-                        <span>Gió: {liveWeather.windSpeed} km/h</span>
+                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                        <Wind className="w-3.5 h-3.5 text-ink-400" />
+                        <span>Gió {liveWeather.windSpeed} km/h</span>
                       </div>
                     )}
                   </div>
