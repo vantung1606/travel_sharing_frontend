@@ -2936,12 +2936,12 @@ export const CommunityPage = () => {
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-extrabold text-[#1E1A15] flex items-center gap-1.5">
                 <Route className="w-4 h-4 text-clay-700" />
-                <span>{hasRealCloneRankings ? 'Tour được sao chép nhiều' : 'Lịch trình cộng đồng nổi bật'}</span>
+                <span>{(isLoadingTrendingTours || loading || hasRealCloneRankings) ? 'Tour được sao chép nhiều' : 'Lịch trình cộng đồng nổi bật'}</span>
               </h4>
             </div>
 
             <div className="space-y-2">
-              {isLoadingTrendingTours ? (
+              {(isLoadingTrendingTours || loading) ? (
                 [0, 1, 2, 3].map(idx => (
                   <div key={idx} className="flex items-center gap-2.5 p-2 animate-pulse">
                     <div className="w-11 h-11 rounded-sm bg-slate-200/70 shrink-0" />
