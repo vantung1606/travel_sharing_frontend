@@ -928,9 +928,8 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
           {/* 4. Gu trải nghiệm du lịch (Multi-select Dropdown) */}
           <div ref={interestDropdownRef} className="space-y-1.5 pt-2 border-t border-slate-200/80 relative">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-clay-600" />
-                <span>Gu du lịch & Trải nghiệm</span>
+              <label className="text-xs font-bold text-slate-800 block">
+                Gu du lịch & Trải nghiệm
               </label>
               <span className="text-[11px] font-semibold text-slate-400">
                 {selectedInterests.length > 0 ? `Đã chọn ${selectedInterests.length}` : 'Chọn 1 hoặc nhiều'}
@@ -1021,9 +1020,8 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
 
           {/* 5. Ghi chú thêm cho AI */}
           <div className="space-y-1.5 pt-2 border-t border-slate-200/80">
-            <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5 text-slate-500" />
-              <span>Yêu cầu đặc biệt cho AI (Tùy chọn)</span>
+            <label className="text-xs font-bold text-slate-800 block">
+              Yêu cầu đặc biệt cho AI (Tùy chọn)
             </label>
             <input
               type="text"
