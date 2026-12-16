@@ -43,6 +43,7 @@ import {
 import { ItineraryMessageBubble } from '../../../components/chat/ItineraryMessageBubble';
 import { ItineraryPickerModal } from '../../../components/chat/ItineraryPickerModal';
 import { AiRichMessageBubble } from '../../../components/chat/AiRichMessageBubble';
+import { UserProfileModal } from '../../../components/community/UserProfileModal';
 import { readSharedLink } from '../../../utils/inAppShare';
 
 // Hàm chuẩn hóa tiếng Việt loại bỏ dấu để tìm kiếm tức thì theo chuỗi con (VD: 'tu' -> khớp 'tùng', 'tg' -> không khớp)
@@ -214,6 +215,7 @@ export const MessagesPage = ({
   const [filterTab, setFilterTab] = useState('all'); // 'all' | 'direct' | 'group'
   const [searchTerm, setSearchTerm] = useState('');
   const [startingDirectUserId, setStartingDirectUserId] = useState(null);
+  const [viewingProfileUserId, setViewingProfileUserId] = useState(null);
   const [inputText, setInputText] = useState(initialDraft);
   const [typingUsers, setTypingUsers] = useState({});
   const typingTimeoutRef = useRef(null);
@@ -2245,7 +2247,7 @@ export const MessagesPage = ({
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  navigate(`/profile/${u.userId}`);
+                                  setViewingProfileUserId(u.userId);
                                 }}
                                 title="Xem trang cá nhân"
                                 className="w-7 h-7 rounded-[4px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-ink-600 hover:text-clay-700 flex items-center justify-center transition-colors cursor-pointer"
@@ -2307,7 +2309,7 @@ export const MessagesPage = ({
                     alt=""
                     onClick={() => {
                       if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
-                        navigate(`/profile/${directPartner.userId}`);
+                        setViewingProfileUserId(directPartner.userId);
                       }
                     }}
                     title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
@@ -2321,7 +2323,7 @@ export const MessagesPage = ({
                       <h3
                         onClick={() => {
                           if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
-                            navigate(`/profile/${directPartner.userId}`);
+                            setViewingProfileUserId(directPartner.userId);
                           }
                         }}
                         title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
@@ -2334,7 +2336,7 @@ export const MessagesPage = ({
                       {currentThreadObj?.type === 'DIRECT' && directPartner?.userId && (
                         <button
                           type="button"
-                          onClick={() => navigate(`/profile/${directPartner.userId}`)}
+                          onClick={() => setViewingProfileUserId(directPartner.userId)}
                           title="Xem trang cá nhân"
                           className="px-1.5 py-0.5 rounded-[4px] border border-ink-200 bg-[#F8F4EC] hover:bg-clay-50 hover:border-clay-300 text-ink-600 hover:text-clay-700 text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
                         >
@@ -2739,6 +2741,12 @@ export const MessagesPage = ({
         onClose={() => setIsItineraryPickerOpen(false)}
         onSelectItinerary={handleSendItinerary}
       />
+      {viewingProfileUserId && (
+        <UserProfileModal
+          userId={viewingProfileUserId}
+          onClose={() => setViewingProfileUserId(null)}
+        />
+      )}
       </div>
     </div>
   );
