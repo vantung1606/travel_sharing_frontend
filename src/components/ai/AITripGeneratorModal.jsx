@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../common/Toast';
 import { aiService } from '../../services/aiService';
-import { Sparkles, X, MapPin, Calendar, DollarSign, Loader2, Check, CheckCircle2, Camera, Utensils, Sun, Landmark, Compass, Music, Heart, ShoppingBag, Users, User, Home, Info, Navigation, Minimize2, Maximize2, Activity, Terminal, ChevronDown } from 'lucide-react';
+import { Sparkles, Bot, X, MapPin, Calendar, DollarSign, Loader2, Check, CheckCircle2, Camera, Utensils, Sun, Landmark, Compass, Music, Heart, ShoppingBag, Users, User, Home, Info, Navigation, Minimize2, Maximize2, Activity, Terminal, ChevronDown } from 'lucide-react';
 
 const HOT_DESTINATIONS = ['Đà Lạt', 'Hà Giang', 'Phú Quốc', 'Ninh Bình', 'Sa Pa', 'Đà Nẵng - Hội An', 'Quy Nhơn'];
 
@@ -760,13 +760,18 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
 
         {/* MODAL HEADER */}
         <div className="px-6 sm:px-7 pt-6 pb-4 bg-white flex items-start justify-between gap-4 border-b border-slate-200 shrink-0">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
-              Lập Lịch Trình AI Thông Minh
-            </h2>
-            <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
-              Gợi ý lịch trình tự động theo nhu cầu của bạn.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-10 h-10 rounded-md bg-clay-50 border border-clay-200 text-clay-600 flex items-center justify-center shrink-0 mt-0.5">
+              <Bot className="w-5 h-5 text-clay-600" />
+            </span>
+            <div>
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
+                Lập Lịch Trình AI Thông Minh
+              </h2>
+              <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
+                Gợi ý lịch trình tự động theo nhu cầu của bạn.
+              </p>
+            </div>
           </div>
 
           <button
