@@ -32,10 +32,11 @@ export const AnimatedRobotIcon = ({
         />
       )}
       <img
-        src="/images/ai-robot-avatar.jpg"
+        src="/images/ai-travel-robot.png"
         alt={alt}
-        className={`relative w-full h-full ${radiusCls} object-cover bg-white border border-clay-200/90 shadow-xs wf-robot-bob transition-transform duration-200 group-hover:scale-105`}
+        className={`relative w-full h-full ${radiusCls} object-contain bg-white/95 border border-clay-200/90 shadow-xs wf-robot-bob transition-transform duration-200 group-hover:scale-105`}
       />
     </span>
   );
 };
+
