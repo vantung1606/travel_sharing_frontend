@@ -593,7 +593,7 @@ export const ItineraryManagerPage = () => {
               <img
                 src="/images/ai-robot-avatar.jpg"
                 alt=""
-                className="w-4 h-4 rounded-full object-cover ring-1 ring-white/40"
+                className="w-5 h-5 rounded-full object-cover bg-white ring-1 ring-white/60 shrink-0"
               />
               <span>Tạo bằng AI</span>
             </button>

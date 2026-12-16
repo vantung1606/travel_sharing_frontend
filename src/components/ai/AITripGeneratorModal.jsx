@@ -761,9 +761,11 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
         {/* MODAL HEADER */}
         <div className="px-6 sm:px-7 pt-6 pb-4 bg-white flex items-start justify-between gap-4 border-b border-slate-200 shrink-0">
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-md bg-clay-50 border border-clay-200 text-clay-600 flex items-center justify-center shrink-0 mt-0.5">
-              <Bot className="w-5 h-5 text-clay-600" />
-            </span>
+            <img
+              src="/images/ai-robot-avatar.jpg"
+              alt="Trợ lý AI"
+              className="w-11 h-11 rounded-lg object-cover border border-clay-200 bg-white shrink-0 shadow-xs"
+            />
             <div>
               <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight leading-snug">
                 Lập Lịch Trình AI Thông Minh
@@ -1059,7 +1061,11 @@ ${customPrompt && customPrompt.trim() ? `0. ƯU TIÊN TUYỆT ĐỐI — YÊU C�
               onClick={() => handleGenerate(false)}
               className="px-5 py-2 rounded-md bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <img
+                src="/images/ai-robot-avatar.jpg"
+                alt=""
+                className="w-5 h-5 rounded-full object-cover bg-white ring-1 ring-white/60 shrink-0"
+              />
               <span>{aiGeneratingStatus?.isGenerating ? 'Đang Khởi Tạo...' : 'Khởi Tạo Lịch Trình'}</span>
             </button>
           </div>
