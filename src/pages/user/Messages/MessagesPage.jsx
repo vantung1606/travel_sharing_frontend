@@ -2693,7 +2693,7 @@ export const MessagesPage = ({
                         { label: '✨ Tạo lịch trình mới', text: 'Gợi ý và tạo giúp mình một lịch trình du lịch nổi bật 3 ngày 2 đêm' },
                         { label: '📋 Lịch trình của tôi', text: 'Xem danh sách lịch trình hiện tại của tôi để sửa hoặc xóa' },
                         { label: '❤️ Địa điểm đã lưu', text: 'Xem các địa điểm tôi đã lưu trong danh sách yêu thích' },
-                        { label: '🗺️ Điểm đến hot trong CSDL', text: 'Gợi ý các địa điểm du lịch được đánh giá cao nhất hiện có' },
+                        { label: '🗺️ Điểm đến nổi bật', text: 'Gợi ý các địa điểm du lịch được đánh giá cao nhất hiện có' },
                         { label: '✏️ Sửa / thêm điểm dừng', text: 'Giúp tôi thêm điểm dừng mới vào lịch trình gần nhất' }
                       ].map((item, idx) => (
                         <button
