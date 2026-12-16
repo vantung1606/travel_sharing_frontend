@@ -2903,7 +2903,8 @@ export const CommunityPage = () => {
                 <p className="text-[11px] text-[#8A7F70] py-2 text-center">Chưa có điểm đến nổi bật.</p>
               ) : featuredPlaces.map((place, idx) => {
                 const coverImg = place.coverImageUrl || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=200&q=80';
-                const ratingText = place.averageRating ? Number(place.averageRating).toFixed(1) : '5.0';
+                const ratingVal = Number(place.averageRating);
+                const hasRating = Number.isFinite(ratingVal) && ratingVal > 0;
 
                 return (
                   <div
@@ -2924,7 +2925,11 @@ export const CommunityPage = () => {
                       <div className="flex items-center gap-1.5 text-[10px] text-[#6B6154] mt-0.5 truncate">
                         <span className="font-semibold truncate">{place.city || 'Việt Nam'}</span>
                         <span>•</span>
-                        <span className="font-bold text-amber-600 shrink-0">★ {ratingText}</span>
+                        {hasRating ? (
+                          <span className="font-bold text-amber-600 shrink-0">★ {ratingVal.toFixed(1)}</span>
+                        ) : (
+                          <span className="text-[#8A7F70] shrink-0">Chưa có đánh giá</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2946,7 +2951,7 @@ export const CommunityPage = () => {
           <div className="bg-white rounded-xl p-4 border border-slate-300/90 shadow-sm space-y-3">
             <h4 className="text-xs font-extrabold text-[#1E1A15] flex items-center gap-1.5">
               <Award className="w-4 h-4 text-amber-500" />
-              <span>Top Tác Giả Tuần Này</span>
+              <span>Tác giả nổi bật</span>
             </h4>
 
             <div className="space-y-3">
@@ -3362,7 +3367,7 @@ export const CommunityPage = () => {
                     ...places.map(p => ({
                       value: String(p.id),
                       label: p.name,
-                      description: `${p.city || ''} • ${p.categoryName || 'Địa điểm'} • ⭐ ${p.averageRating ? Number(p.averageRating).toFixed(1) : '5.0'}`,
+                      description: `${p.city || ''} • ${p.categoryName || 'Địa điểm'} • ${Number(p.averageRating) > 0 ? `⭐ ${Number(p.averageRating).toFixed(1)}` : 'Chưa có đánh giá'}`,
                       image: p.coverImageUrl,
                       badge: p.city || 'Việt Nam'
                     }))
