@@ -155,8 +155,8 @@ export const ExploreFilterBar = ({
             type="text"
             placeholder={
               exploreLayer === 'spots'
-                ? 'Tìm quán cafe, homestay, điểm tham quan, Đà Lạt, Hà Giang...'
-                : 'Tìm tỉnh thành, điểm đến nổi tiếng: Sa Pa, Phú Quốc, Ninh Bình...'
+                ? 'Tìm địa điểm, quán ăn, Đà Lạt...'
+                : 'Tìm tỉnh thành, điểm đến...'
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
