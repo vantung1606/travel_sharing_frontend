@@ -58,35 +58,7 @@ export const ExploreFilterDrawer = ({
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-6 flex-1 text-sm">
-          {/* City */}
-          <div className="space-y-3">
-            <label className="font-bold text-ink-800 flex items-center gap-1.5 text-sm">
-              <Building2 className="w-4 h-4 text-clay-600" />
-              <span>Tỉnh thành</span>
-            </label>
-            <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-              {cities.map((c) => {
-                const isSelected = selectedCity === c;
-                return (
-                  <button
-                    key={c}
-                    onClick={() => setSelectedCity(c)}
-                    className={`p-2.5 rounded-[5px] font-bold flex items-center justify-between border transition-colors cursor-pointer ${
-                      isSelected ? selectedClass : idleClass
-                    }`}
-                  >
-                    <span className="truncate">{c}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-sm text-ink-300 leading-relaxed">
-              Bấm một tỉnh để truy vấn trực tiếp theo toạ độ trên server, không cần tải toàn bộ danh sách.
-            </p>
-          </div>
-
-          {/* Region */}
+          {/* Region (chọn Vùng trước -> tự lọc Tỉnh bên dưới) */}
           <div className="space-y-3">
             <label className="font-bold text-ink-800 flex items-center gap-1.5 text-sm">
               <MapPin className="w-4 h-4 text-clay-600" />
@@ -104,7 +76,39 @@ export const ExploreFilterDrawer = ({
                     }`}
                   >
                     <span>{reg}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-clay-600" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* City (lọc theo vùng đang chọn) */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="font-bold text-ink-800 flex items-center gap-1.5 text-sm">
+                <Building2 className="w-4 h-4 text-clay-600" />
+                <span>Tỉnh thành</span>
+              </label>
+              {selectedRegion !== 'Tất cả' && (
+                <span className="text-xs font-semibold text-clay-700 bg-clay-50 px-2 py-0.5 rounded-full border border-clay-200">
+                  {selectedRegion}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+              {cities.map((c) => {
+                const isSelected = selectedCity === c;
+                return (
+                  <button
+                    key={c}
+                    onClick={() => setSelectedCity(c)}
+                    className={`p-2.5 rounded-[5px] font-bold flex items-center justify-between border transition-colors cursor-pointer ${
+                      isSelected ? selectedClass : idleClass
+                    }`}
+                  >
+                    <span className="truncate">{c}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
                   </button>
                 );
               })}

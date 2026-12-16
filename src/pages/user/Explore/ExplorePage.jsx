@@ -789,12 +789,34 @@ export const ExplorePage = () => {
     [places, remotePool]
   );
 
-  // Danh sách tỉnh thành THẬT từ dữ liệu đã tải (xếp theo số lượng địa điểm)
+  // Danh sách tỉnh thành THẬT từ dữ liệu đã tải (tự lọc theo Vùng đang chọn để tránh xung đột)
   const cityOptions = useMemo(() => {
     const names = new Set(provinceCatalog);
     (places || []).forEach(p => { if (p.city) names.add(p.city); });
-    return ['Tất cả', ...[...names].sort((a, b) => a.localeCompare(b, 'vi'))];
-  }, [places, provinceCatalog]);
+    const sorted = [...names]
+      .filter(name => selectedRegion === 'Tất cả' || getRegionByCity(name) === selectedRegion)
+      .sort((a, b) => a.localeCompare(b, 'vi'));
+    return ['Tất cả', ...sorted];
+  }, [places, provinceCatalog, selectedRegion]);
+
+  // Chọn Vùng -> nếu tỉnh đang chọn không thuộc vùng mới thì reset tỉnh về 'Tất cả'
+  const handleSelectRegionSafe = useCallback((nextRegion) => {
+    setSelectedRegion(nextRegion);
+    if (nextRegion !== 'Tất cả' && selectedCity !== 'Tất cả' && getRegionByCity(selectedCity) !== nextRegion) {
+      setSelectedCity('Tất cả');
+    }
+  }, [selectedCity]);
+
+  // Chọn Tỉnh -> tự đồng bộ Vùng tương ứng (vd: chọn Hà Nội -> Vùng tự chuyển Miền Bắc)
+  const handleSelectCitySafe = useCallback((nextCity) => {
+    setSelectedCity(nextCity);
+    if (nextCity && nextCity !== 'Tất cả') {
+      const reg = getRegionByCity(nextCity);
+      if (reg && reg !== 'Khác') {
+        setSelectedRegion(reg);
+      }
+    }
+  }, []);
 
   // Filter & Sort Items
   const filteredItems = useMemo(() => {
@@ -1312,10 +1334,10 @@ export const ExplorePage = () => {
         onClose={() => setIsFilterDrawerOpen(false)}
         regions={regions}
         selectedRegion={selectedRegion}
-        setSelectedRegion={setSelectedRegion}
+        setSelectedRegion={handleSelectRegionSafe}
         cities={cityOptions}
         selectedCity={selectedCity}
-        setSelectedCity={setSelectedCity}
+        setSelectedCity={handleSelectCitySafe}
         sortBy={sortBy}
         setSortBy={setSortBy}
         selectedBudget={selectedBudget}
