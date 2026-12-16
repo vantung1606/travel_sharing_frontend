@@ -47,6 +47,26 @@ import { AiRichMessageBubble } from '../../../components/chat/AiRichMessageBubbl
 import { UserProfileModal } from '../../../components/community/UserProfileModal';
 import { readSharedLink } from '../../../utils/inAppShare';
 
+// Định dạng đoạn xem trước tin nhắn cuối ở sidebar (tránh hiện chuỗi JSON thô của lịch trình)
+const formatLastMsgPreview = (content, messageType) => {
+  if (messageType === 'IMAGE') return '[Hình ảnh 📷]';
+  if (messageType === 'VIDEO') return '[Video 🎬]';
+  if (messageType === 'FILE') return '[Tệp đính kèm 📎]';
+  if (!content) return '';
+  if (messageType === 'ITINERARY' || (typeof content === 'string' && content.trim().startsWith('{'))) {
+    try {
+      const parsed = typeof content === 'object' ? content : JSON.parse(content);
+      if (parsed && (parsed.title || parsed.destination || parsed.budgetTotal !== undefined)) {
+        return parsed.title ? `Đã gửi 1 lịch trình: ${parsed.title}` : 'Đã gửi 1 lịch trình 🗺️';
+      }
+    } catch {
+      // Giữ nguyên nếu không phải JSON hợp lệ
+    }
+    if (messageType === 'ITINERARY') return 'Đã gửi 1 lịch trình 🗺️';
+  }
+  return content;
+};
+
 // Hàm chuẩn hóa tiếng Việt loại bỏ dấu để tìm kiếm tức thì theo chuỗi con (VD: 'tu' -> khớp 'tùng', 'tg' -> không khớp)
 export const normalizeVietnamese = (str) => {
   if (!str) return '';
@@ -543,8 +563,7 @@ export const MessagesPage = ({
       // Cập nhật ngay preview tin nhắn cuối trong danh sách phòng
       setThreads(prev => prev.map(t => {
         if (t.id === activeThreadId) {
-          const previewText = incomingMsg.messageType === 'IMAGE' ? '[Hình ảnh 📷]' :
-                              incomingMsg.messageType === 'VIDEO' ? '[Video 🎬]' : incomingMsg.content;
+          const previewText = formatLastMsgPreview(incomingMsg.content, incomingMsg.messageType);
           return {
             ...t,
             lastMsg: previewText,
@@ -2230,7 +2249,7 @@ export const MessagesPage = ({
                       <span className="text-[9px] text-ink-300 shrink-0">{thread.time}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <p className="text-[10.5px] text-ink-400 truncate">{thread.lastMsg}</p>
+                      <p className="text-[10.5px] text-ink-400 truncate">{formatLastMsgPreview(thread.lastMsg)}</p>
                       {thread.unread > 0 && (
                         <span className="min-w-4 h-4 px-1 rounded-[3px] bg-clay-600 text-[#FFFDF8] text-[9px] font-bold flex items-center justify-center shrink-0">
                           {thread.unread}
