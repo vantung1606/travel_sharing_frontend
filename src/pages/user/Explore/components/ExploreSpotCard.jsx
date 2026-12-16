@@ -116,7 +116,7 @@ export const ExploreSpotCard = ({
         {/* Bottom badges: real weather + GPS distance */}
         <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between gap-2 pointer-events-none">
           {weather && (
-            <span className="px-2.5 py-0.5 rounded-full bg-[#FFFDF8]/92 backdrop-blur-md text-[11px] font-semibold text-ink-800 border border-white/80 shadow-xs flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#FFFDF8]/95 text-[11px] font-semibold text-ink-800 border border-ink-200/80 shadow-sm flex items-center gap-1">
               <span>{weather.icon}</span>
               <span>{weather.temp}°C • {weather.label}</span>
             </span>
