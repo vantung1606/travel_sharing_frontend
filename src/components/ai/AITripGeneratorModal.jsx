@@ -49,7 +49,7 @@ export const AITripGeneratorModal = () => {
   const toast = useToast();
 
   // Core Trip Parameters
-  const [destination, setDestination] = useState('Đà Nẵng, Việt Nam');
+  const [destination, setDestination] = useState('');
 
   // Sync initial destination when triggered from specific spot or place
   useEffect(() => {
