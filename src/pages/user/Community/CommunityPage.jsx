@@ -3073,7 +3073,7 @@ export const CommunityPage = () => {
                     {isMe ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#F3EDE2] text-clay-800 border border-clay-300/60 text-[10.5px] font-extrabold shrink-0" title="Tài khoản của bạn đang đăng nhập">
                         <span className="w-1.5 h-1.5 rounded-full bg-clay-600"></span>
-                        <span>Chính bạn</span>
+                        <span>Bạn</span>
                       </span>
                     ) : (
                       <button
