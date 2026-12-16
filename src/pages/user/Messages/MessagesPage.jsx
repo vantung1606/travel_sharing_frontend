@@ -37,7 +37,8 @@ import {
   Pause,
   FileText,
   Download,
-  Route
+  Route,
+  User as UserIcon
 } from 'lucide-react';
 import { ItineraryMessageBubble } from '../../../components/chat/ItineraryMessageBubble';
 import { ItineraryPickerModal } from '../../../components/chat/ItineraryPickerModal';
@@ -212,6 +213,7 @@ export const MessagesPage = ({
   const [showMobileChat, setShowMobileChat] = useState(Boolean(initialThreadId));
   const [filterTab, setFilterTab] = useState('all'); // 'all' | 'direct' | 'group'
   const [searchTerm, setSearchTerm] = useState('');
+  const [startingDirectUserId, setStartingDirectUserId] = useState(null);
   const [inputText, setInputText] = useState(initialDraft);
   const [typingUsers, setTypingUsers] = useState({});
   const typingTimeoutRef = useRef(null);
@@ -315,6 +317,16 @@ export const MessagesPage = ({
       return () => clearTimeout(timer);
     }
   }, [isCreateModalOpen, userSearchKeyword, loadAvailableUsers]);
+
+  // Tìm kiếm người dùng theo tên / email / @handle ngay tại ô tìm kiếm cột trái
+  useEffect(() => {
+    const trimmed = searchTerm.trim();
+    if (!trimmed) return;
+    const timer = setTimeout(() => {
+      loadAvailableUsers(trimmed, availableUsers.length > 0);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchTerm, loadAvailableUsers, availableUsers.length]);
 
   // 1. Tải danh sách phòng chat từ Backend
   const loadRooms = useCallback(async () => {
@@ -1237,6 +1249,48 @@ export const MessagesPage = ({
     });
   }, [availableUsers, userSearchKeyword]);
 
+  // Kết quả tìm người dùng theo tên / email / @handle ngay ở sidebar chat
+  const sidebarMatchedUsers = useMemo(() => {
+    const trimmed = searchTerm.trim();
+    if (!trimmed) return [];
+    const kw = normalizeVietnamese(trimmed);
+    return availableUsers
+      .filter(u => {
+        if (currentUser?.id && String(u.userId) === String(currentUser.id)) return false;
+        const name = normalizeVietnamese(u.fullName);
+        const handle = normalizeVietnamese(u.handle);
+        const email = normalizeVietnamese(u.email);
+        return name.includes(kw) || handle.includes(kw) || email.includes(kw);
+      })
+      .slice(0, 12);
+  }, [availableUsers, searchTerm, currentUser?.id]);
+
+  // Đối phương trong cuộc trò chuyện 1-1 hiện tại (để bấm xem trang cá nhân)
+  const directPartner = useMemo(() => {
+    if (!currentThreadObj || currentThreadObj.type !== 'DIRECT') return null;
+    const members = Array.isArray(currentThreadObj.members) ? currentThreadObj.members : [];
+    return members.find(m => !currentUser?.id || String(m.userId) !== String(currentUser.id)) || null;
+  }, [currentThreadObj, currentUser?.id]);
+
+  const handleStartDirectChat = useCallback(async (user) => {
+    if (!user?.userId || startingDirectUserId) return;
+    setStartingDirectUserId(user.userId);
+    try {
+      const room = await chatApi.openDirectRoom(user.userId, effectiveEmail);
+      if (room?.id) {
+        deepLinkRoomIdRef.current = room.id;
+        await loadRooms();
+        setActiveThreadId(room.id);
+        setShowMobileChat(true);
+        setSearchTerm('');
+      }
+    } catch (err) {
+      toast?.error?.('Không thể mở cuộc trò chuyện với ' + (user.fullName || user.email || 'người dùng này'));
+    } finally {
+      setStartingDirectUserId(null);
+    }
+  }, [startingDirectUserId, effectiveEmail, loadRooms, toast]);
+
   // Tải danh sách thành viên của phòng
   const loadRoomMembers = useCallback(async (roomId) => {
     if (!roomId) return;
@@ -2002,7 +2056,7 @@ export const MessagesPage = ({
               <Search className="w-3.5 h-3.5 text-ink-300 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Tìm cuộc trò chuyện..."
+                placeholder="Tìm đoạn chat, tên hoặc email..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className="w-full h-9 pl-9 pr-3 rounded-[5px] bg-[#F8F4EC] border border-ink-200 focus:border-clay-500 focus:bg-[#FFFDF8] text-xs font-medium text-ink-800 outline-none transition-colors placeholder:text-ink-300"
@@ -2053,26 +2107,33 @@ export const MessagesPage = ({
                 <Loader2 className="w-5 h-5 animate-spin mx-auto text-clay-600" />
                 <p>Đang tải cuộc trò chuyện...</p>
               </div>
-            ) : filteredThreads.length === 0 ? (
+            ) : filteredThreads.length === 0 && sidebarMatchedUsers.length === 0 ? (
               <div className="py-14 px-4 text-center text-ink-300 text-xs space-y-3">
                 <div className="w-11 h-11 rounded-[6px] bg-clay-50 border border-clay-200 text-clay-700 flex items-center justify-center mx-auto">
                   <MessageSquare className="w-5 h-5" />
                 </div>
-                <p className="font-bold text-ink-600">Chưa có cuộc trò chuyện</p>
-                <p className="text-[10px] leading-relaxed">
-                  Tạo nhóm mới hoặc bắt đầu nhắn tin từ một lịch trình.
+                <p className="font-bold text-ink-600">
+                  {searchTerm.trim() ? 'Không tìm thấy kết quả phù hợp' : 'Chưa có cuộc trò chuyện'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(true)}
-                  className="h-8 px-3 rounded-[5px] bg-clay-50 border border-clay-300 text-clay-700 text-[10px] font-bold inline-flex items-center gap-1 hover:bg-clay-100 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Tạo nhóm</span>
-                </button>
+                <p className="text-[10px] leading-relaxed">
+                  {searchTerm.trim()
+                    ? 'Thử nhập chính xác email, tên hoặc @handle khác.'
+                    : 'Tạo nhóm mới hoặc bắt đầu nhắn tin từ một lịch trình.'}
+                </p>
+                {!searchTerm.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCreateModalOpen(true)}
+                    className="h-8 px-3 rounded-[5px] bg-clay-50 border border-clay-300 text-clay-700 text-[10px] font-bold inline-flex items-center gap-1 hover:bg-clay-100 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Tạo nhóm</span>
+                  </button>
+                )}
               </div>
             ) : (
-              filteredThreads.map(thread => (
+              <>
+                {filteredThreads.map(thread => (
                 <div
                   key={thread.id}
                   onClick={() => {
@@ -2140,7 +2201,78 @@ export const MessagesPage = ({
                     </div>
                   </div>
                 </div>
-              ))
+                ))}
+
+                {searchTerm.trim() && (
+                  <div className="mt-3 pt-2.5 border-t border-ink-200/70">
+                    <div className="px-2 pb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-ink-400">
+                      <span>Người dùng theo tên / email</span>
+                      {isLoadingAvailableUsers && <Loader2 className="w-3 h-3 animate-spin text-clay-600" />}
+                    </div>
+                    {sidebarMatchedUsers.length === 0 && !isLoadingAvailableUsers ? (
+                      <p className="px-2 py-2 text-[11px] text-ink-400">
+                        Không có người dùng nào khớp "{searchTerm.trim()}".
+                      </p>
+                    ) : (
+                      sidebarMatchedUsers.map(u => {
+                        const isStarting = startingDirectUserId === u.userId;
+                        return (
+                          <div
+                            key={`user-search-${u.userId}`}
+                            onClick={() => handleStartDirectChat(u)}
+                            className="p-2 rounded-[5px] hover:bg-[#F8F4EC] border border-transparent hover:border-ink-200/60 cursor-pointer flex items-center gap-2.5 transition-colors"
+                          >
+                            <div className="relative shrink-0">
+                              <img
+                                src={u.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
+                                alt={u.fullName}
+                                className="w-9 h-9 rounded-full object-cover border border-ink-200"
+                              />
+                              {u.isOnline && (
+                                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#FFFDF8]" />
+                              )}
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="text-[12px] font-bold text-ink-800 truncate">{u.fullName}</div>
+                              <div className="text-[10.5px] text-ink-400 truncate">
+                                {u.email || (u.handle ? `@${u.handle.replace(/^@/, '')}` : 'Người dùng Wayfare')}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigate(`/profile/${u.userId}`);
+                                }}
+                                title="Xem trang cá nhân"
+                                className="w-7 h-7 rounded-[4px] border border-ink-200 bg-[#FFFDF8] hover:bg-clay-50 hover:border-clay-300 text-ink-600 hover:text-clay-700 flex items-center justify-center transition-colors cursor-pointer"
+                              >
+                                <UserIcon className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isStarting}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleStartDirectChat(u);
+                                }}
+                                title="Nhắn tin ngay"
+                                className="h-7 px-2 rounded-[4px] bg-clay-600 hover:bg-clay-700 text-[#FFFDF8] text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-60"
+                              >
+                                {isStarting ? <Loader2 className="w-3 h-3 animate-spin" /> : <MessageSquare className="w-3 h-3" />}
+                                <span>Nhắn</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -2173,13 +2305,44 @@ export const MessagesPage = ({
                   <img
                     src={(currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned) ? '/images/ai-robot-avatar.jpg' : (currentThreadObj?.avatar || 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=150&q=80')}
                     alt=""
-                    className="w-9 h-9 rounded-full object-cover border border-ink-200 shrink-0"
+                    onClick={() => {
+                      if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
+                        navigate(`/profile/${directPartner.userId}`);
+                      }
+                    }}
+                    title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
+                    className={`w-9 h-9 rounded-full object-cover border border-ink-200 shrink-0 ${
+                      currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'cursor-pointer hover:ring-2 hover:ring-clay-300 transition-all' : ''
+                    }`}
                   />
 
                   <div className="min-w-0">
-                    <h3 className="font-bold text-xs sm:text-sm text-ink-800 truncate">
-                      {currentThreadObj?.name}
-                    </h3>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <h3
+                        onClick={() => {
+                          if (currentThreadObj?.type === 'DIRECT' && directPartner?.userId) {
+                            navigate(`/profile/${directPartner.userId}`);
+                          }
+                        }}
+                        title={currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'Xem trang cá nhân' : undefined}
+                        className={`font-bold text-xs sm:text-sm text-ink-800 truncate ${
+                          currentThreadObj?.type === 'DIRECT' && directPartner?.userId ? 'cursor-pointer hover:text-clay-700 hover:underline' : ''
+                        }`}
+                      >
+                        {currentThreadObj?.name}
+                      </h3>
+                      {currentThreadObj?.type === 'DIRECT' && directPartner?.userId && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/profile/${directPartner.userId}`)}
+                          title="Xem trang cá nhân"
+                          className="px-1.5 py-0.5 rounded-[4px] border border-ink-200 bg-[#F8F4EC] hover:bg-clay-50 hover:border-clay-300 text-ink-600 hover:text-clay-700 text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+                        >
+                          <UserIcon className="w-2.5 h-2.5" />
+                          <span>Hồ sơ</span>
+                        </button>
+                      )}
+                    </div>
                     <div className="text-[10px] text-ink-400 flex items-center gap-1.5 mt-0.5 min-w-0">
                       {currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned ? (
                         <span className="text-indigo-700 font-bold flex items-center gap-1 min-w-0">
