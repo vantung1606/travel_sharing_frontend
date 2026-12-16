@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
 import { useToast } from '../../../components/common/Toast';
 import { useConfirm } from '../../../components/common/ConfirmModal';
-import { chatApi, uploadApi } from '../../../services/api';
+import { chatApi, uploadApi, itineraryApi } from '../../../services/api';
 import chatSocket from '../../../services/chatSocket';
 import { reconcileIncomingMessage, mergeFetchedWithPending } from '../../../utils/messageReconciliation';
 import {
@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import { ItineraryMessageBubble } from '../../../components/chat/ItineraryMessageBubble';
 import { ItineraryPickerModal } from '../../../components/chat/ItineraryPickerModal';
+import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { AiRichMessageBubble } from '../../../components/chat/AiRichMessageBubble';
 import { UserProfileModal } from '../../../components/community/UserProfileModal';
 import { readSharedLink } from '../../../utils/inAppShare';
@@ -216,6 +217,7 @@ export const MessagesPage = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [startingDirectUserId, setStartingDirectUserId] = useState(null);
   const [viewingProfileUserId, setViewingProfileUserId] = useState(null);
+  const [viewingItinerary, setViewingItinerary] = useState(null);
   const [inputText, setInputText] = useState(initialDraft);
   const [typingUsers, setTypingUsers] = useState({});
   const typingTimeoutRef = useRef(null);
@@ -1292,6 +1294,20 @@ export const MessagesPage = ({
       setStartingDirectUserId(null);
     }
   }, [startingDirectUserId, effectiveEmail, loadRooms, toast]);
+
+  // Mở chi tiết lịch trình ngay trong trang Chat (không chuyển sang trang /itineraries)
+  const handleOpenChatItinerary = useCallback(async (itinData) => {
+    if (!itinData?.id) {
+      if (itinData) setViewingItinerary(itinData);
+      return;
+    }
+    try {
+      const fullData = await itineraryApi.getItineraryById(itinData.id, effectiveEmail);
+      setViewingItinerary(fullData || itinData);
+    } catch (err) {
+      toast?.error?.(err?.message || 'Không thể tải chi tiết lịch trình này.');
+    }
+  }, [effectiveEmail, toast]);
 
   // Tải danh sách thành viên của phòng
   const loadRoomMembers = useCallback(async (roomId) => {
@@ -2508,9 +2524,7 @@ export const MessagesPage = ({
                             <ItineraryMessageBubble
                               content={msg.content}
                               isMe={isMe}
-                              onViewItinerary={(itinData) => {
-                                navigate(`/itineraries?id=${itinData.id || ''}`);
-                              }}
+                              onViewItinerary={handleOpenChatItinerary}
                             />
                           ) : sharedLink ? (
                             <button
@@ -2765,6 +2779,13 @@ export const MessagesPage = ({
         <UserProfileModal
           userId={viewingProfileUserId}
           onClose={() => setViewingProfileUserId(null)}
+        />
+      )}
+      {viewingItinerary && (
+        <ItineraryDetailModal
+          itinerary={viewingItinerary}
+          onClose={() => setViewingItinerary(null)}
+          onUpdate={(updated) => setViewingItinerary(updated)}
         />
       )}
       </div>
