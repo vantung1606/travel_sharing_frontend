@@ -90,23 +90,12 @@ export const ExploreSpotCard = ({
           </div>
         )}
 
-        {/* Top badges */}
-        <div className={`absolute top-2 ${item.isFeatured ? 'left-14' : 'left-2'} right-2 flex items-start justify-between gap-2 pointer-events-none`}>
-          <div className="flex items-center gap-1.5 min-w-0 flex-nowrap">
+        {/* Top bar: status (optional) & save heart — keep cover image clean */}
+        <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2 pointer-events-none">
+          <div className={item.isFeatured ? 'pl-12' : ''}>
             {showStatus && (
-              <span className={`px-2 py-0.5 rounded-[3px] text-xs font-medium border shadow-2xs shrink-0 ${statusMeta.className}`}>
+              <span className={`inline-block px-2 py-0.5 rounded-[3px] text-xs font-medium border shadow-2xs shrink-0 ${statusMeta.className}`}>
                 {statusMeta.label}
-              </span>
-            )}
-            <span className="max-w-[140px] px-2 py-0.5 rounded-[3px] bg-[#F8F4EC]/95 text-xs font-medium text-ink-700 border border-ink-200/80 truncate">
-              {item.category}
-            </span>
-            {item.isVerifiedHost && (
-              <span
-                title="Cơ sở / người đăng đã được xác thực"
-                className="w-5 h-5 rounded-[3px] bg-clay-600 flex items-center justify-center shrink-0"
-              >
-                <BadgeCheck className="w-3.5 h-3.5 text-[#FFFDF8]" />
               </span>
             )}
           </div>
@@ -143,15 +132,26 @@ export const ExploreSpotCard = ({
 
       {/* 2. Content */}
       <div className="p-3.5 flex-1 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-ink-400 flex items-center gap-1 min-w-0">
-            <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-            <span className="truncate">{item.city}</span>
-            {item.region && <span className="text-ink-300 font-normal shrink-0">• {item.region}</span>}
-          </span>
+        {/* Category pill + Verified + Rating */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {item.category && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] bg-clay-50/90 text-clay-700 border border-clay-200/70 text-[11px] font-semibold leading-tight">
+                {item.category}
+              </span>
+            )}
+            {item.isVerifiedHost && (
+              <span
+                title="Cơ sở / người đăng đã được xác thực"
+                className="w-4.5 h-4.5 rounded-[3px] bg-clay-600 flex items-center justify-center shrink-0"
+              >
+                <BadgeCheck className="w-3 h-3 text-[#FFFDF8]" />
+              </span>
+            )}
+          </div>
 
           {item.rating && item.reviewsCount > 0 ? (
-            <span className="flex items-center gap-1 font-semibold text-ink-700 shrink-0">
+            <span className="flex items-center gap-1 text-xs font-semibold text-ink-700 shrink-0">
               <Star className="w-3.5 h-3.5 fill-clay-500 text-clay-500" />
               <span>{item.rating}</span>
               <span className="text-xs text-ink-300 font-normal">({item.reviewsCount})</span>
@@ -159,9 +159,15 @@ export const ExploreSpotCard = ({
           ) : null}
         </div>
 
-        <h3 className="text-[15px] font-semibold text-ink-800 mt-0.5 line-clamp-1 group-hover:text-clay-700 transition-colors">
+        <h3 className="text-[15px] font-semibold text-ink-800 line-clamp-1 group-hover:text-clay-700 transition-colors">
           {item.name}
         </h3>
+
+        <div className="flex items-center gap-1 text-xs font-medium text-ink-400 min-w-0">
+          <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
+          <span className="truncate">{item.city}</span>
+          {item.region && <span className="text-ink-300 font-normal shrink-0">• {item.region}</span>}
+        </div>
 
         <p className="text-xs text-ink-400 line-clamp-2 leading-relaxed">
           {item.description || item.tagline}
