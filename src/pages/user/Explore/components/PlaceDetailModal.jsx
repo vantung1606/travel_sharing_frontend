@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
-  X, Star, Phone, CheckCircle2, ExternalLink, Copy, Calendar, Sparkles, Send, 
+  X, Maximize2, Star, Phone, CheckCircle2, ExternalLink, Copy, Calendar, Sparkles, Send, 
   MapPin, CloudSun, Wind, Droplets, Compass, Edit2, Trash2, Flag, AlertCircle 
 } from 'lucide-react';
 import { RealMapView } from '../../../../components/map/RealMapView';
@@ -50,6 +50,7 @@ export const PlaceDetailModal = ({
 
   const { currentUser } = useApp();
   const toast = useToast();
+  const navigate = useNavigate();
 
   // Review Edit States
   const [editingReviewId, setEditingReviewId] = useState(null);
@@ -216,13 +217,28 @@ export const PlaceDetailModal = ({
             )}
           </div>
 
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-colors cursor-pointer z-10"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {/* Top-right actions: Expand to full page & Close */}
+          <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+            {(item?.rawId || item?.id) && (
+              <button
+                type="button"
+                onClick={() => navigate(`/places/${item.rawId || item.id}`)}
+                className="h-9 px-3 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center gap-1.5 transition-colors cursor-pointer border border-white/20 backdrop-blur-xs text-xs font-bold"
+                title="Phóng to sang trang chi tiết đầy đủ"
+              >
+                <Maximize2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Phóng to</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20 backdrop-blur-xs"
+              title="Đóng"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
           {/* Place Title & Quick Badge Overlay */}
           <div className="absolute bottom-4 left-5 right-5 text-white space-y-1.5 z-10">
