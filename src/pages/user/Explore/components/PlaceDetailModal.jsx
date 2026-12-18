@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  X, Maximize2, Star, Phone, CheckCircle2, ExternalLink, Copy, Calendar, Sparkles, Send, 
-  MapPin, CloudSun, Wind, Droplets, Compass, Edit2, Trash2, Flag, AlertCircle 
+  X, Maximize2, ChevronLeft, ChevronRight, Star, Phone, CheckCircle2, ExternalLink, Copy, Calendar, Sparkles, Send, 
+  MapPin, CloudSun, Wind, Droplets, Compass, Edit2, Trash2, Flag, AlertCircle, Video 
 } from 'lucide-react';
 import { RealMapView } from '../../../../components/map/RealMapView';
 import { fetchLiveWeather } from '../../../../utils/weatherUtils';
@@ -47,6 +47,20 @@ export const PlaceDetailModal = ({
   const [liveWeather, setLiveWeather] = useState(null);
   const [isWeatherLoading, setIsWeatherLoading] = useState(false);
   const [weatherUnavailable, setWeatherUnavailable] = useState(false);
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
+
+  const isVideoMedia = (url = '') => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) || String(url).includes('/video/upload/');
+  const mediaList = React.useMemo(() => {
+    const raw = [];
+    if (Array.isArray(item?.realImages) && item.realImages.length > 0) raw.push(...item.realImages);
+    else if (Array.isArray(item?.images) && item.images.length > 0) raw.push(...item.images);
+    if (item?.image && !raw.includes(item.image)) raw.push(item.image);
+    return Array.from(new Set(raw.filter(Boolean)));
+  }, [item]);
+
+  useEffect(() => {
+    setActiveMediaIdx(0);
+  }, [item?.id, item?.rawId]);
 
   const { currentUser } = useApp();
   const toast = useToast();
@@ -176,15 +190,60 @@ export const PlaceDetailModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/35 backdrop-blur-[2px] animate-fade-in overflow-y-auto">
       <div className="wf-modal-panel bg-[#FFFDF8] rounded-[6px] max-w-4xl w-full shadow-none border border-ink-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
         
-        {/* 1. Modal Image Panorama Header */}
+        {/* 1. Modal Media Panorama Header (Multi-photo & Video) */}
         <div className="relative h-60 sm:h-72 w-full overflow-hidden shrink-0 bg-ink-800">
-          <img
-            src={item.image}
-            alt={item.name}
-            onError={(e) => handleImageError(e, item)}
-            className="w-full h-full object-cover opacity-90"
-          />
-          <div className="absolute inset-0 bg-ink-900/45" />
+          {(() => {
+            const currentMedia = mediaList[activeMediaIdx] || item.image;
+            if (isVideoMedia(currentMedia)) {
+              return (
+                <video
+                  src={currentMedia}
+                  controls
+                  playsInline
+                  className="w-full h-full object-cover bg-black"
+                />
+              );
+            }
+            return (
+              <img
+                src={currentMedia}
+                alt={item.name}
+                onError={(e) => handleImageError(e, item)}
+                className="w-full h-full object-cover opacity-90"
+              />
+            );
+          })()}
+          <div className="absolute inset-0 bg-ink-900/45 pointer-events-none" />
+
+          {mediaList.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveMediaIdx((prev) => (prev - 1 + mediaList.length) % mediaList.length);
+                }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer z-10 border border-white/20"
+                title="Ảnh/Video trước"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveMediaIdx((prev) => (prev + 1) % mediaList.length);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer z-10 border border-white/20"
+                title="Ảnh/Video tiếp"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <span className="absolute bottom-4 right-5 px-2.5 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold border border-white/20 z-10">
+                {activeMediaIdx + 1} / {mediaList.length}
+              </span>
+            </>
+          )}
           
           {/* Top-left actions: Report & Owner Delete */}
           <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
@@ -268,6 +327,44 @@ export const PlaceDetailModal = ({
             </h2>
           </div>
         </div>
+
+        {/* Multi-media thumbnail strip */}
+        {mediaList.length > 1 && (
+          <div className="px-5 py-2 bg-[#F8F4EC] border-b border-ink-200/70 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+            {mediaList.map((mediaUrl, idx) => {
+              const isVid = isVideoMedia(mediaUrl);
+              const isActive = idx === activeMediaIdx;
+              return (
+                <button
+                  key={`${mediaUrl}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveMediaIdx(idx)}
+                  className={`relative w-14 h-10 rounded-md overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                    isActive
+                      ? 'border-clay-600 ring-1 ring-clay-500/30 scale-[1.03]'
+                      : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  {isVid ? (
+                    <>
+                      <video src={mediaUrl} muted playsInline className="w-full h-full object-cover bg-black" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                        <Video className="w-3.5 h-3.5 text-white" />
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={mediaUrl}
+                      alt={`${item.name} ${idx + 1}`}
+                      onError={(e) => handleImageError(e, item)}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* 2. Modal Body: Split 2 Columns (Content Left + Map & Weather Right) */}
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 text-sm">

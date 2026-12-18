@@ -333,7 +333,7 @@ export const AdminPlacesPage = () => {
     const hasDelimiter = trimmedAddr.includes('-') || trimmedAddr.includes(',') || trimmedAddr.includes('/');
     const hasAdminLevel = /quận|huyện|phường|xã|thị xã|tp|thành phố/i.test(trimmedAddr);
     if (!hasDelimiter && !hasAdminLevel && trimmedAddr.length < 16) {
-      toast.warning('⚠️ Địa chỉ chưa đủ cụ thể! Vui lòng ghi đầy đủ: Số nhà/Đường - Phường/Quận/Huyện - Tỉnh/Thành phố.');
+      toast.warning('Vui lòng ghi rõ địa chỉ: Số nhà/Đường - Quận/Huyện - Tỉnh/Thành.');
       return;
     }
 

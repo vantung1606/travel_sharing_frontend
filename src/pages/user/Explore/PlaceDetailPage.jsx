@@ -14,6 +14,29 @@ import { AddToTripModal } from './components/AddToTripModal';
 import { UniversalReportModal } from '../../../components/common/UniversalReportModal';
 import { CrossPageHub, usePageSeo } from '../../../components/common/CrossPageHub';
 
+const isVideoMedia = (url = '') => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) || String(url).includes('/video/upload/');
+
+const renderHeroMedia = (url, alt, className, onErrorCb) => {
+  if (isVideoMedia(url)) {
+    return (
+      <div className="relative w-full h-full bg-slate-950">
+        <video src={url} muted playsInline className={className} />
+        <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-bold border border-white/20">
+          ▶ Video
+        </span>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt={alt}
+      onError={onErrorCb}
+      className={className}
+    />
+  );
+};
+
 export const PlaceDetailPage = () => {
   const { placeId } = useParams();
   const navigate = useNavigate();
@@ -333,12 +356,12 @@ export const PlaceDetailPage = () => {
             onClick={() => setLightboxIndex(0)}
             className="relative h-full sm:col-span-8 rounded-2xl overflow-hidden cursor-pointer group select-none"
           >
-            <img
-              src={galleryImages[0]}
-              alt={place.name}
-              onError={() => handleImageError(galleryImages[0])}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            {renderHeroMedia(
+              galleryImages[0],
+              place.name,
+              'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+              () => handleImageError(galleryImages[0])
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
 
             {/* Quick zoom hint */}
@@ -400,12 +423,12 @@ export const PlaceDetailPage = () => {
               onClick={() => setLightboxIndex(1)}
               className="relative rounded-2xl overflow-hidden cursor-pointer group select-none"
             >
-              <img
-                src={galleryImages[1]}
-                alt={`${place.name} - 2`}
-                onError={() => handleImageError(galleryImages[1])}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {renderHeroMedia(
+                galleryImages[1],
+                `${place.name} - 2`,
+                'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+                () => handleImageError(galleryImages[1])
+              )}
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors" />
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full bg-black/60 backdrop-blur-md text-white">
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -417,12 +440,12 @@ export const PlaceDetailPage = () => {
               onClick={() => setLightboxIndex(2)}
               className="relative rounded-2xl overflow-hidden cursor-pointer group select-none"
             >
-              <img
-                src={galleryImages[2]}
-                alt={`${place.name} - 3`}
-                onError={() => handleImageError(galleryImages[2])}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {renderHeroMedia(
+                galleryImages[2],
+                `${place.name} - 3`,
+                'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+                () => handleImageError(galleryImages[2])
+              )}
               <div className="absolute inset-0 bg-black/45 hover:bg-black/55 transition-colors flex flex-col items-center justify-center text-white gap-1 backdrop-blur-[1px]">
                 <Images className="w-6 h-6 text-white drop-shadow" />
                 <span className="text-sm font-black tracking-wide drop-shadow">
@@ -440,12 +463,12 @@ export const PlaceDetailPage = () => {
             onClick={() => setLightboxIndex(0)}
             className="relative h-full sm:col-span-7 rounded-2xl overflow-hidden cursor-pointer group select-none"
           >
-            <img
-              src={galleryImages[0]}
-              alt={place.name}
-              onError={() => handleImageError(galleryImages[0])}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            {renderHeroMedia(
+              galleryImages[0],
+              place.name,
+              'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+              () => handleImageError(galleryImages[0])
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
             <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
               <div className="min-w-0">
@@ -484,12 +507,22 @@ export const PlaceDetailPage = () => {
           onClick={() => setLightboxIndex(0)}
           className="relative h-56 sm:h-80 md:h-[400px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-950 cursor-pointer group select-none"
         >
-          <img
-            src={galleryImages[0]}
-            alt={place.name}
-            onError={() => handleImageError(galleryImages[0])}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          {isVideoMedia(galleryImages[0]) ? (
+            <video
+              src={galleryImages[0]}
+              controls
+              playsInline
+              onClick={(e) => e.stopPropagation()}
+              className="w-full h-full object-cover bg-black"
+            />
+          ) : (
+            <img
+              src={galleryImages[0]}
+              alt={place.name}
+              onError={() => handleImageError(galleryImages[0])}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
           <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-semibold flex items-center gap-1.5 border border-white/20">
             <ZoomIn className="w-3.5 h-3.5" /> Phóng to
@@ -1122,12 +1155,22 @@ export const PlaceDetailPage = () => {
               </button>
             )}
 
-            <img
-              src={galleryImages[lightboxIndex]}
-              alt={`${place.name} - ảnh ${lightboxIndex + 1}`}
-              onError={handleImageError}
-              className="max-h-[72vh] max-w-[92vw] object-contain rounded-2xl shadow-2xl transition-all duration-300"
-            />
+            {isVideoMedia(galleryImages[lightboxIndex]) ? (
+              <video
+                src={galleryImages[lightboxIndex]}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[72vh] max-w-[92vw] rounded-2xl shadow-2xl bg-black"
+              />
+            ) : (
+              <img
+                src={galleryImages[lightboxIndex]}
+                alt={`${place.name} - ảnh ${lightboxIndex + 1}`}
+                onError={handleImageError}
+                className="max-h-[72vh] max-w-[92vw] object-contain rounded-2xl shadow-2xl transition-all duration-300"
+              />
+            )}
 
             {/* Next Button */}
             {galleryImages.length > 1 && (
@@ -1162,7 +1205,14 @@ export const PlaceDetailPage = () => {
                       : 'border-white/20 opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={`thumb-${idx}`} className="w-full h-full object-cover" />
+                  {isVideoMedia(img) ? (
+                    <div className="relative w-full h-full bg-black">
+                      <video src={img} muted playsInline className="w-full h-full object-cover" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white text-[10px] font-bold">▶</span>
+                    </div>
+                  ) : (
+                    <img src={img} alt={`thumb-${idx}`} className="w-full h-full object-cover" />
+                  )}
                 </button>
               ))}
             </div>

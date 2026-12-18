@@ -643,7 +643,7 @@ export const ExplorePage = () => {
     const hasDelimiter = trimmedAddress.includes('-') || trimmedAddress.includes(',') || trimmedAddress.includes('/');
     const hasAdminLevel = /quận|huyện|phường|xã|thị xã|tp|thành phố/i.test(trimmedAddress);
     if (!hasDelimiter && !hasAdminLevel && trimmedAddress.length < 16) {
-      toast.warning('⚠️ Địa chỉ chưa đủ cụ thể! Không được chỉ ghi tên đường cộc lốc như "202 Chương Dương". Vui lòng ghi đầy đủ: Số nhà/Đường - Phường/Quận/Huyện - Tỉnh/Thành phố (Ví dụ: 202 Chương Dương - Sơn Trà - Đà Nẵng).');
+      toast.warning('Vui lòng ghi rõ địa chỉ: Số nhà/Đường - Quận/Huyện - Tỉnh/Thành.');
       return;
     }
     setIsSubmittingPlace(true);
