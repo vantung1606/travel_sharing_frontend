@@ -42,10 +42,10 @@ const TOPIC_FILTERS = [
   { id: 'checkin', label: 'Check-in', icon: MapPin },
   { id: 'itinerary', label: 'Lịch trình', icon: Route },
   { id: 'video', label: 'Video', icon: Video },
-  { id: 'food', label: 'Ẩm thực', icon: MapPin },
-  { id: 'adventure', label: 'Phượt', icon: Flame },
-  { id: 'beach', label: 'Biển đảo', icon: Globe },
-  { id: 'culture', label: 'Văn hóa', icon: BookOpen }
+  { id: 'food', label: 'Ẩm thực & Check-in', icon: MapPin },
+  { id: 'adventure', label: 'Phượt & Khám phá', icon: Flame },
+  { id: 'beach', label: 'Biển đảo & Nghỉ dưỡng', icon: Globe },
+  { id: 'culture', label: 'Văn hóa & Lịch sử', icon: BookOpen }
 ];
 
 export const CommunityPage = () => {
@@ -802,27 +802,23 @@ export const CommunityPage = () => {
       result = result.filter(p => p.itineraryId || p.itineraryTitle || (p.sharedPost && (p.sharedPost.itineraryId || p.sharedPost.itineraryTitle)));
     } else if (topicFilter === 'food') {
       result = result.filter(p =>
-        (p.tags && (p.tags.toLowerCase().includes('ẩm thực') || p.tags.toLowerCase().includes('check-in') || p.tags.toLowerCase().includes('food'))) ||
         (p.category && p.category.toLowerCase().includes('ẩm thực')) ||
-        (p.content && (p.content.toLowerCase().includes('ẩm thực') || p.content.toLowerCase().includes('món') || p.content.toLowerCase().includes('quán') || p.content.toLowerCase().includes('check-in')))
+        (p.tags && (p.tags.toLowerCase().includes('ẩm thực') || p.tags.toLowerCase().includes('check-in')))
       );
     } else if (topicFilter === 'adventure') {
       result = result.filter(p =>
-        (p.tags && (p.tags.toLowerCase().includes('phượt') || p.tags.toLowerCase().includes('khám phá') || p.tags.toLowerCase().includes('trekking'))) ||
         (p.category && (p.category.toLowerCase().includes('phượt') || p.category.toLowerCase().includes('khám phá'))) ||
-        (p.content && (p.content.toLowerCase().includes('phượt') || p.content.toLowerCase().includes('khám phá') || p.content.toLowerCase().includes('đèo') || p.content.toLowerCase().includes('núi')))
+        (p.tags && (p.tags.toLowerCase().includes('phượt') || p.tags.toLowerCase().includes('khám phá')))
       );
     } else if (topicFilter === 'beach') {
       result = result.filter(p =>
-        (p.tags && (p.tags.toLowerCase().includes('biển') || p.tags.toLowerCase().includes('đảo') || p.tags.toLowerCase().includes('nghỉ dưỡng') || p.tags.toLowerCase().includes('resort'))) ||
         (p.category && (p.category.toLowerCase().includes('biển') || p.category.toLowerCase().includes('nghỉ dưỡng'))) ||
-        (p.content && (p.content.toLowerCase().includes('biển') || p.content.toLowerCase().includes('đảo') || p.content.toLowerCase().includes('nghỉ dưỡng') || p.content.toLowerCase().includes('resort')))
+        (p.tags && (p.tags.toLowerCase().includes('biển') || p.tags.toLowerCase().includes('nghỉ dưỡng')))
       );
     } else if (topicFilter === 'culture') {
       result = result.filter(p =>
-        (p.tags && (p.tags.toLowerCase().includes('văn hóa') || p.tags.toLowerCase().includes('lịch sử') || p.tags.toLowerCase().includes('di sản'))) ||
         (p.category && (p.category.toLowerCase().includes('văn hóa') || p.category.toLowerCase().includes('lịch sử'))) ||
-        (p.content && (p.content.toLowerCase().includes('văn hóa') || p.content.toLowerCase().includes('lịch sử') || p.content.toLowerCase().includes('di sản') || p.content.toLowerCase().includes('bảo tàng') || p.content.toLowerCase().includes('chùa')))
+        (p.tags && (p.tags.toLowerCase().includes('văn hóa') || p.tags.toLowerCase().includes('lịch sử')))
       );
     }
 
@@ -1938,7 +1934,7 @@ export const CommunityPage = () => {
 
               <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                 {/* Topic Filter Dropdown */}
-                <div className="sm:w-44">
+                <div className="sm:w-52">
                   <CustomSelect
                     value={topicFilter}
                     onChange={setTopicFilter}
