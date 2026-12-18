@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, MapPin, Upload, Loader2, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { placeApi, uploadApi } from '../../services/api';
+import { PLACE_CATEGORIES } from '../../utils/placeCategories';
 import { useToast } from '../common/Toast';
 
 const POPULAR_CITIES = [
@@ -9,16 +10,7 @@ const POPULAR_CITIES = [
   'Nha Trang', 'Hà Giang', 'Huế', 'Vũng Tàu', 'Quy Nhơn'
 ];
 
-const CATEGORIES = [
-  'Danh Lam & Thắng Cảnh',
-  'Quán Cafe & Săn Mây',
-  'Ẩm thực & Check-in',
-  'Núi Rừng & Mây Ngàn',
-  'Di Sản & Phố Cổ',
-  'Biển Đảo & Nghỉ Dưỡng',
-  'Văn hóa & Lịch sử',
-  'Lưu Trú & Homestay'
-];
+const CATEGORIES = PLACE_CATEGORIES;
 
 export const ProposePlaceModal = ({ isOpen, onClose, initialName = '', onPlaceCreated, currentUser }) => {
   const toast = useToast();

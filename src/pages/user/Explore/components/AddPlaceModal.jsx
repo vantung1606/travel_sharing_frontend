@@ -8,6 +8,7 @@ import {
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { uploadApi } from '../../../../services/api';
+import { PLACE_CATEGORIES } from '../../../../utils/placeCategories';
 
 const PIN_MARKER_ICON = L.divIcon({
   className: 'wf-pin-picker-icon',
@@ -115,15 +116,7 @@ async function geocodeAddressSmart({ name = '', address = '', city = '' }) {
 
 const POPULAR_CITIES = ['Đà Lạt', 'Đà Nẵng', 'Hà Giang', 'Hội An', 'Phú Quốc', 'Ninh Bình', 'Sapa', 'Quy Nhơn'];
 
-const CATEGORY_ITEMS = [
-  { id: 'Danh Lam & Thắng Cảnh', label: 'Thắng Cảnh' },
-  { id: 'Biển Đảo & Nghỉ Dưỡng', label: 'Biển Đảo' },
-  { id: 'Cà Phê', label: 'Cà Phê' },
-  { id: 'Ẩm Thực & Đặc Sản', label: 'Ẩm Thực' },
-  { id: 'Di Sản & Văn Hóa', label: 'Di Sản Văn Hóa' },
-  { id: 'Homestay & Khách Sạn', label: 'Homestay' },
-  { id: 'Cắm Trại & Hoạt Động', label: 'Cắm Trại & Phượt' }
-];
+const CATEGORY_ITEMS = PLACE_CATEGORIES.map((name) => ({ id: name, label: name }));
 
 export const AddPlaceModal = ({
   isOpen = false,

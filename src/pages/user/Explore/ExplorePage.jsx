@@ -7,6 +7,7 @@ import { reviewApi, itineraryApi, placeApi, provinceApi } from '../../../service
 import { shouldShowPlacesLoadError } from '../../../utils/placesCatalog';
 import { resolvePlaceImage, fixImageUrl, pickFallbackImage } from '../../../utils/placeImages';
 import { mapApiSpot } from '../../../utils/placeMap';
+import { PLACE_CATEGORIES } from '../../../utils/placeCategories';
 import { fetchLiveWeatherBatch } from '../../../utils/weatherUtils';
 import { Compass, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react';
 
@@ -327,16 +328,7 @@ export const ExplorePage = () => {
   // Danh Lam & Thắng Cảnh (7), Quán Cafe & Săn Mây (1).
   const currentCategories = useMemo(() => {
     if (exploreLayer === 'spots') {
-      return [
-        'Tất cả',
-        'Núi Rừng & Mây Ngàn',
-        'Di Sản & Phố Cổ',
-        'Biển Đảo & Nghỉ Dưỡng',
-        'Danh Lam & Thắng Cảnh',
-        'Quán Cafe & Săn Mây',
-        'Cà Phê',
-        'Homestay & Khách Sạn'
-      ];
+      return ['Tất cả', ...PLACE_CATEGORIES];
     }
     const dynamicDestCats = Array.from(
       new Set((destinations || []).map((d) => d.categoryName || d.category).filter(Boolean))

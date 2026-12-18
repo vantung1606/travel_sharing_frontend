@@ -6,6 +6,7 @@ import { PlaceCoordinatePicker } from '../../../components/common/PlaceCoordinat
 import { placeApi, reportApi, uploadApi } from '../../../services/api';
 import { formatVietnamDateOnly } from '../../../utils/dateUtils';
 import { getStaffPresentation } from '../../../utils/staffPresentation';
+import { PLACE_CATEGORIES } from '../../../utils/placeCategories';
 import { 
   MapPin, Check, X, Search, Star, Clock, ChevronRight, Eye, Trash2, 
   RefreshCw, ShieldCheck, Phone, AlertCircle, Plus, ExternalLink, 
@@ -126,17 +127,7 @@ export const AdminPlacesPage = () => {
   const [newPlaceForm, setNewPlaceForm] = useState(initialFormState);
 
   // Real DB Categories + dynamic categories from loaded places
-  const BASE_CATEGORIES = [
-    'Núi Rừng & Mây Ngàn',
-    'Di Sản & Phố Cổ',
-    'Biển Đảo & Nghỉ Dưỡng',
-    'Danh Lam & Thắng Cảnh',
-    'Quán Cafe & Săn Mây',
-    'Cà Phê',
-    'Homestay & Khách Sạn',
-    'Ẩm thực & Đặc sản',
-    'Vui chơi & Giải trí'
-  ];
+  const BASE_CATEGORIES = PLACE_CATEGORIES;
 
   const CATEGORIES = useMemo(() => {
     const set = new Set(BASE_CATEGORIES);
