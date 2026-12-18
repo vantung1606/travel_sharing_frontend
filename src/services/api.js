@@ -2570,6 +2570,24 @@ export const chatApi = {
     }
   },
 
+  async deleteMessage(roomId, messageId, email) {
+    try {
+      const user = JSON.parse(localStorage.getItem('wayfare_user') || '{}');
+      const userEmail = email || user?.email || '';
+      const res = await fetch(`${BASE_URL}/chat/rooms/${roomId}/messages/${messageId}?email=${encodeURIComponent(userEmail)}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error(errJson?.message || `HTTP error ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      throw err;
+    }
+  },
+
   async deleteRoom(roomId, email) {
     try {
       const user = JSON.parse(localStorage.getItem('wayfare_user') || '{}');

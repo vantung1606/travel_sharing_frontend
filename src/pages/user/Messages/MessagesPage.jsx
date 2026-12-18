@@ -26,6 +26,7 @@ import {
   Compass,
   Trash2,
   Check,
+  Copy,
   UserPlus,
   Crown,
   UserMinus,
@@ -1211,6 +1212,38 @@ export const MessagesPage = ({
       toast.showError('Không thể gửi lịch trình: ' + err.message);
     }
   };
+
+  // Sao chép nội dung tin nhắn
+  const handleCopyMessageText = useCallback(async (msg) => {
+    const raw = String(msg?.content || '').trim();
+    if (!raw) return;
+    try {
+      await navigator.clipboard.writeText(raw);
+      toast.showSuccess('Đã sao chép tin nhắn!');
+    } catch {
+      toast.showError('Không thể sao chép vào bộ nhớ tạm.');
+    }
+  }, [toast]);
+
+  // Xóa tin nhắn của chính mình
+  const handleDeleteChatMessage = useCallback(async (msg) => {
+    if (!activeThreadId || !msg?.id || msg?.isPending) return;
+    const ok = await confirm({
+      title: 'Xóa tin nhắn này?',
+      message: 'Tin nhắn sẽ bị xóa khỏi cuộc trò chuyện cho mọi người.',
+      confirmText: 'Xóa tin nhắn',
+      cancelText: 'Hủy',
+      variant: 'danger'
+    });
+    if (!ok) return;
+    try {
+      await chatApi.deleteMessage(activeThreadId, msg.id, effectiveEmail);
+      setMessages((prev) => prev.filter((item) => String(item.id) !== String(msg.id)));
+      toast.showSuccess('Đã xóa tin nhắn!');
+    } catch (err) {
+      toast.showError('Không thể xóa tin nhắn: ' + (err?.message || 'Lỗi kết nối'));
+    }
+  }, [activeThreadId, confirm, effectiveEmail, toast]);
 
   // Chọn hoặc bỏ chọn thành viên trong modal tạo nhóm
   const handleToggleUserSelection = (userId) => {
@@ -2527,7 +2560,7 @@ export const MessagesPage = ({
                     return (
                       <div
                         key={msg.id}
-                        className={`flex gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}
+                        className={`group flex gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}
                       >
                         {!isMe && (
                           (currentThreadObj?.type === 'AI' || currentThreadObj?.isPinned || msg.senderEmail === 'assistant@wayfare.com') ? (
@@ -2647,6 +2680,30 @@ export const MessagesPage = ({
                               )
                             )}
                           </div>
+                        </div>
+
+                        {/* Hover Actions: Copy & Delete */}
+                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1 self-center shrink-0">
+                          {msg.messageType !== 'IMAGE' && msg.messageType !== 'VIDEO' && msg.messageType !== 'AUDIO' && msg.messageType !== 'FILE' && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMessageText(msg)}
+                              title="Sao chép tin nhắn"
+                              className="w-7 h-7 rounded-full bg-[#FFFDF8] hover:bg-[#F8F4EC] border border-ink-200/80 text-ink-500 hover:text-ink-800 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {isMe && !msg.isPending && msg.id != null && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteChatMessage(msg)}
+                              title="Xóa tin nhắn"
+                              className="w-7 h-7 rounded-full bg-[#FFFDF8] hover:bg-rose-50 border border-ink-200/80 hover:border-rose-200 text-ink-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
