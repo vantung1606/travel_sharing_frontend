@@ -44,7 +44,8 @@ const TOPIC_FILTERS = [
   { id: 'video', label: 'Video', icon: Video },
   { id: 'food', label: 'Ẩm thực', icon: MapPin },
   { id: 'adventure', label: 'Phượt', icon: Flame },
-  { id: 'beach', label: 'Biển đảo', icon: Globe }
+  { id: 'beach', label: 'Biển đảo', icon: Globe },
+  { id: 'culture', label: 'Văn hóa', icon: BookOpen }
 ];
 
 export const CommunityPage = () => {
@@ -816,6 +817,12 @@ export const CommunityPage = () => {
         (p.tags && (p.tags.toLowerCase().includes('biển') || p.tags.toLowerCase().includes('đảo') || p.tags.toLowerCase().includes('nghỉ dưỡng') || p.tags.toLowerCase().includes('resort'))) ||
         (p.category && (p.category.toLowerCase().includes('biển') || p.category.toLowerCase().includes('nghỉ dưỡng'))) ||
         (p.content && (p.content.toLowerCase().includes('biển') || p.content.toLowerCase().includes('đảo') || p.content.toLowerCase().includes('nghỉ dưỡng') || p.content.toLowerCase().includes('resort')))
+      );
+    } else if (topicFilter === 'culture') {
+      result = result.filter(p =>
+        (p.tags && (p.tags.toLowerCase().includes('văn hóa') || p.tags.toLowerCase().includes('lịch sử') || p.tags.toLowerCase().includes('di sản'))) ||
+        (p.category && (p.category.toLowerCase().includes('văn hóa') || p.category.toLowerCase().includes('lịch sử'))) ||
+        (p.content && (p.content.toLowerCase().includes('văn hóa') || p.content.toLowerCase().includes('lịch sử') || p.content.toLowerCase().includes('di sản') || p.content.toLowerCase().includes('bảo tàng') || p.content.toLowerCase().includes('chùa')))
       );
     }
 
