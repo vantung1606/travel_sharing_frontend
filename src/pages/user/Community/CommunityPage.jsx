@@ -237,64 +237,8 @@ export const CommunityPage = () => {
     });
   };
 
-  // Topic Filter Bar Drag & Scroll Controls
-  const topicScrollRef = useRef(null);
   const rightSidebarRef = useRef(null);
   const rightSidebarResetCount = useRef(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const isDraggingTopics = useRef(false);
-  const startTopicX = useRef(0);
-  const startTopicScrollLeft = useRef(0);
-  const hasDraggedTopics = useRef(false);
-
-  const checkTopicScroll = useCallback(() => {
-    const el = topicScrollRef.current;
-    if (!el) return;
-    const canLeft = el.scrollLeft > 6;
-    const canRight = el.scrollLeft < el.scrollWidth - el.clientWidth - 6;
-    setCanScrollLeft(canLeft);
-    setCanScrollRight(canRight);
-  }, []);
-
-  useEffect(() => {
-    checkTopicScroll();
-    window.addEventListener('resize', checkTopicScroll);
-    return () => window.removeEventListener('resize', checkTopicScroll);
-  }, [checkTopicScroll]);
-
-  const handleTopicScrollLeft = () => {
-    topicScrollRef.current?.scrollBy({ left: -220, behavior: 'smooth' });
-    setTimeout(checkTopicScroll, 300);
-  };
-
-  const handleTopicScrollRight = () => {
-    topicScrollRef.current?.scrollBy({ left: 220, behavior: 'smooth' });
-    setTimeout(checkTopicScroll, 300);
-  };
-
-  const handleTopicMouseDown = (e) => {
-    isDraggingTopics.current = true;
-    startTopicX.current = e.pageX - (topicScrollRef.current?.offsetLeft || 0);
-    startTopicScrollLeft.current = topicScrollRef.current?.scrollLeft || 0;
-    hasDraggedTopics.current = false;
-  };
-
-  const handleTopicMouseMove = (e) => {
-    if (!isDraggingTopics.current || !topicScrollRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - topicScrollRef.current.offsetLeft;
-    const walk = (x - startTopicX.current) * 1.5;
-    if (Math.abs(walk) > 4) {
-      hasDraggedTopics.current = true;
-    }
-    topicScrollRef.current.scrollLeft = startTopicScrollLeft.current - walk;
-    checkTopicScroll();
-  };
-
-  const handleTopicMouseUpOrLeave = () => {
-    isDraggingTopics.current = false;
-  };
 
   // Share Modal State
   const [sharingPost, setSharingPost] = useState(null);
@@ -1963,9 +1907,9 @@ export const CommunityPage = () => {
               })}
             </div>
 
-            {/* SEARCH & SORT BAR */}
-            <div className="flex items-center gap-3">
-              <div className="relative flex-1">
+            {/* SEARCH, TOPIC FILTER & SORT BAR */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 text-[#8A7F70] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
@@ -1985,82 +1929,38 @@ export const CommunityPage = () => {
                 )}
               </div>
 
-              {/* Sort Selector Dropdown */}
-              <div className="w-40 sm:w-48 shrink-0">
-                <CustomSelect
-                  value={activeSort}
-                  onChange={setActiveSort}
-                  icon={SlidersHorizontal}
-                  size="sm"
-                  buttonClassName="py-2.5 sm:py-3 font-bold border-slate-300 rounded-lg bg-white shadow-2xs"
-                  options={[
-                    { value: 'newest', label: 'Mới nhất' },
-                    { value: 'popular', label: 'Nhiều like nhất' },
-                    { value: 'has_itinerary', label: 'Có lịch trình' }
-                  ]}
-                />
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+                {/* Topic Filter Dropdown */}
+                <div className="sm:w-44">
+                  <CustomSelect
+                    value={topicFilter}
+                    onChange={setTopicFilter}
+                    icon={Filter}
+                    size="sm"
+                    buttonClassName="py-2.5 sm:py-3 font-bold border-slate-300 rounded-lg bg-white shadow-2xs"
+                    options={TOPIC_FILTERS.map((topic) => ({
+                      value: topic.id,
+                      label: topic.id === 'Tất cả' ? 'Chủ đề: Tất cả' : topic.label
+                    }))}
+                  />
+                </div>
+
+                {/* Sort Selector Dropdown */}
+                <div className="sm:w-44">
+                  <CustomSelect
+                    value={activeSort}
+                    onChange={setActiveSort}
+                    icon={SlidersHorizontal}
+                    size="sm"
+                    buttonClassName="py-2.5 sm:py-3 font-bold border-slate-300 rounded-lg bg-white shadow-2xs"
+                    options={[
+                      { value: 'newest', label: 'Mới nhất' },
+                      { value: 'popular', label: 'Nhiều like nhất' },
+                      { value: 'has_itinerary', label: 'Có lịch trình' }
+                    ]}
+                  />
+                </div>
               </div>
-            </div>
-
-            {/* TIER 2: TOPIC & MEDIA FILTER PILLS WITH DRAG-TO-SCROLL & CHEVRONS */}
-            <div className="relative group/topicbar w-full min-w-0">
-              {/* Left Navigation Chevron Button */}
-              {canScrollLeft && (
-                <button
-                  type="button"
-                  onClick={handleTopicScrollLeft}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-clay-700 border border-slate-300 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                  title="Cuộn sang trái"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-              )}
-
-              {/* Scrollable Container with Drag Support */}
-              <div
-                ref={topicScrollRef}
-                onScroll={checkTopicScroll}
-                onMouseDown={handleTopicMouseDown}
-                onMouseMove={handleTopicMouseMove}
-                onMouseUp={handleTopicMouseUpOrLeave}
-                onMouseLeave={handleTopicMouseUpOrLeave}
-                className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar select-none cursor-grab active:cursor-grabbing scroll-smooth px-0.5"
-              >
-                {TOPIC_FILTERS.map(topic => {
-                  const Icon = topic.icon;
-                  const isActive = topicFilter === topic.id;
-
-                  return (
-                    <button
-                      key={topic.id}
-                      onClick={() => {
-                        if (hasDraggedTopics.current) return;
-                        setTopicFilter(topic.id);
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-xs transition-colors shrink-0 cursor-pointer ${
-                        isActive
-                          ? 'bg-clay-600 text-white font-extrabold'
-                          : 'bg-white text-slate-700 border border-slate-300 hover:border-clay-600/70 hover:text-clay-700 font-semibold'
-                      }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#8A7F70]'}`} />
-                      <span>{topic.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right Navigation Chevron Button */}
-              {canScrollRight && (
-                <button
-                  type="button"
-                  onClick={handleTopicScrollRight}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-clay-700 border border-slate-300 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                  title="Cuộn sang phải"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
             </div>
           </div>
 
