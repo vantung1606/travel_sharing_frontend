@@ -46,6 +46,7 @@ import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDet
 import { AiRichMessageBubble } from '../../../components/chat/AiRichMessageBubble';
 import { UserProfileModal } from '../../../components/community/UserProfileModal';
 import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
+import { ChatLinkMessage } from '../../../components/chat/ChatLinkMessage';
 import { readSharedLink } from '../../../utils/inAppShare';
 
 // Định dạng đoạn xem trước tin nhắn cuối ở sidebar (tránh hiện chuỗi JSON thô của lịch trình)
@@ -2580,6 +2581,12 @@ export const MessagesPage = ({
                                   scrollToBottom(false);
                                 }
                               }}
+                            />
+                          ) : /https?:\/\/[^\s<>"']+/i.test(String(msg.content || '')) ? (
+                            <ChatLinkMessage
+                              content={msg.content}
+                              isMe={isMe}
+                              onNavigate={(path) => navigate(path)}
                             />
                           ) : (
                             <div
