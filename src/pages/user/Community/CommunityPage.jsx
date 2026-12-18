@@ -3365,7 +3365,7 @@ export const CommunityPage = () => {
                     className="font-bold text-clay-700 hover:text-clay-800 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <PlusCircle className="w-3.5 h-3.5 text-clay-600" />
-                    <span>Đóng góp địa điểm vào CSDL</span>
+                    <span>Đóng góp địa điểm</span>
                   </button>
                 </div>
 
