@@ -2682,8 +2682,8 @@ export const MessagesPage = ({
                           </div>
                         </div>
 
-                        {/* Hover Actions: Copy & Delete */}
-                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1 self-center shrink-0">
+                        {/* Hover Actions: Copy & Delete (vertical stack) */}
+                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex flex-col items-center gap-1 self-center shrink-0">
                           {msg.messageType !== 'IMAGE' && msg.messageType !== 'VIDEO' && msg.messageType !== 'AUDIO' && msg.messageType !== 'FILE' && (
                             <button
                               type="button"
