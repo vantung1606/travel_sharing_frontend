@@ -49,6 +49,43 @@ import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon'
 import { ChatLinkMessage } from '../../../components/chat/ChatLinkMessage';
 import { readSharedLink } from '../../../utils/inAppShare';
 
+// Bong bóng tin nhắn văn bản tự động thu gọn khi quá dài (> 420 ký tự hoặc > 6 dòng)
+const ExpandableTextBubble = ({ content = '', isMe = false }) => {
+  const [expanded, setExpanded] = useState(false);
+  const text = String(content || '');
+  const lineCount = text.split('\n').length;
+  const isLong = text.length > 420 || lineCount > 6;
+
+  const displayText = !isLong || expanded
+    ? text
+    : (lineCount > 6 && text.split('\n').slice(0, 6).join('\n').length <= 420
+        ? text.split('\n').slice(0, 6).join('\n')
+        : text.slice(0, 420).trimEnd()) + '...';
+
+  return (
+    <div
+      className={`max-w-full min-w-0 px-3.5 py-2.5 rounded-[6px] text-[12px] leading-relaxed break-words whitespace-pre-wrap border ${
+        isMe
+          ? 'bg-clay-600 text-[#FFFDF8] border-clay-600'
+          : 'bg-[#FFFDF8] text-ink-800 border-ink-200/70'
+      }`}
+    >
+      <span>{displayText}</span>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className={`mt-1.5 block text-[11px] font-extrabold underline cursor-pointer ${
+            isMe ? 'text-amber-100 hover:text-white' : 'text-clay-700 hover:text-clay-800'
+          }`}
+        >
+          {expanded ? 'Thu gọn' : 'Xem thêm'}
+        </button>
+      )}
+    </div>
+  );
+};
+
 // Định dạng đoạn xem trước tin nhắn cuối ở sidebar (tránh hiện chuỗi JSON thô của lịch trình)
 const formatLastMsgPreview = (content, messageType) => {
   if (messageType === 'IMAGE') return '[Hình ảnh 📷]';
@@ -2589,15 +2626,7 @@ export const MessagesPage = ({
                               onNavigate={(path) => navigate(path)}
                             />
                           ) : (
-                            <div
-                              className={`max-w-full min-w-0 px-3.5 py-2.5 rounded-[6px] text-[12px] leading-relaxed break-words border ${
-                                isMe
-                                  ? 'bg-clay-600 text-[#FFFDF8] border-clay-600'
-                                  : 'bg-[#FFFDF8] text-ink-800 border-ink-200/70'
-                              }`}
-                            >
-                              {msg.content}
-                            </div>
+                            <ExpandableTextBubble content={msg.content} isMe={isMe} />
                           )}
 
                           <div className="flex items-center gap-1 text-[9px] text-ink-300 px-0.5">
