@@ -3086,33 +3086,24 @@ export const CommunityPage = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCreatePostSubmit} className="space-y-4">
+            <form onSubmit={handleCreatePostSubmit} className="space-y-3.5">
               {/* User preview and Visibility Selector */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#F8F4EC] rounded-sm border border-[#1E1A15]/10">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F8F4EC] rounded-sm border border-[#1E1A15]/10">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <img
                     src={currentUser.avatar}
                     alt={currentUser.name}
-                    className="w-10 h-10 rounded-full object-cover ring-2 ring-sky-100"
+                    className="w-8 h-8 rounded-full object-cover ring-2 ring-sky-100 shrink-0"
                   />
-                  <div>
-                    <h4 className="font-bold text-xs text-[#1E1A15]">{currentUser.name}</h4>
-                    <span className="text-[10px] text-[#8A7F70]">
-                      {postVisibility === 'PUBLIC'
-                        ? 'Đăng công khai toàn hệ thống 🌐'
-                        : postVisibility === 'FRIENDS'
-                          ? 'Bạn bè theo dõi lẫn nhau'
-                          : 'Chỉ mình tôi có thể xem 🔒'}
-                    </span>
-                  </div>
+                  <h4 className="font-bold text-xs text-[#1E1A15] truncate">{currentUser.name}</h4>
                 </div>
 
                 {/* Visibility selector */}
-                <div className="flex items-center gap-1 bg-[#F3EDE2] p-1 rounded-md border border-[#1E1A15]/10 self-end sm:self-center">
+                <div className="flex items-center gap-0.5 bg-[#F3EDE2] p-0.5 rounded-md border border-[#1E1A15]/10 shrink-0">
                   <button
                     type="button"
                     onClick={() => setPostVisibility('PUBLIC')}
-                    className={`px-2.5 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-2 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                       postVisibility === 'PUBLIC'
                         ? 'bg-clay-600 text-white shadow-xs'
                         : 'text-[#6B6154] hover:text-[#1E1A15] hover:bg-white/60'
@@ -3124,7 +3115,7 @@ export const CommunityPage = () => {
                   <button
                     type="button"
                     onClick={() => setPostVisibility('FRIENDS')}
-                    className={`px-2.5 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-2 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                       postVisibility === 'FRIENDS'
                         ? 'bg-emerald-700 text-white shadow-xs'
                         : 'text-[#6B6154] hover:text-[#1E1A15] hover:bg-white/60'
@@ -3136,14 +3127,15 @@ export const CommunityPage = () => {
                   <button
                     type="button"
                     onClick={() => setPostVisibility('PRIVATE')}
-                    className={`px-2.5 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    title="Chỉ mình tôi có thể xem"
+                    className={`px-2 py-1 rounded-sm text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                       postVisibility === 'PRIVATE'
                         ? 'bg-[#2A241D] text-white shadow-xs'
                         : 'text-[#6B6154] hover:text-[#1E1A15] hover:bg-white/60'
                     }`}
                   >
                     <Lock className="w-3 h-3" />
-                    <span>Chỉ mình tôi</span>
+                    <span>Riêng tư</span>
                   </button>
                 </div>
               </div>
