@@ -48,6 +48,7 @@ export const PlaceDetailModal = ({
   const [isWeatherLoading, setIsWeatherLoading] = useState(false);
   const [weatherUnavailable, setWeatherUnavailable] = useState(false);
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
+  const touchStartXRef = React.useRef(null);
 
   const isVideoMedia = (url = '') => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) || String(url).includes('/video/upload/');
   const mediaList = React.useMemo(() => {
@@ -190,29 +191,51 @@ export const PlaceDetailModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/35 backdrop-blur-[2px] animate-fade-in overflow-y-auto">
       <div className="wf-modal-panel bg-[#FFFDF8] rounded-[6px] max-w-4xl w-full shadow-none border border-ink-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
         
-        {/* 1. Modal Media Panorama Header (Multi-photo & Video) */}
-        <div className="relative h-60 sm:h-72 w-full overflow-hidden shrink-0 bg-ink-800">
-          {(() => {
-            const currentMedia = mediaList[activeMediaIdx] || item.image;
-            if (isVideoMedia(currentMedia)) {
-              return (
-                <video
-                  src={currentMedia}
-                  controls
-                  playsInline
-                  className="w-full h-full object-cover bg-black"
-                />
+        {/* 1. Modal Media Panorama Header (Smooth Slide Carousel + Touch Swipe) */}
+        <div
+          className="relative h-60 sm:h-72 w-full overflow-hidden shrink-0 bg-ink-800 select-none"
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current == null || mediaList.length <= 1) return;
+            const endX = e.changedTouches?.[0]?.clientX;
+            if (endX == null) return;
+            const diff = touchStartXRef.current - endX;
+            if (Math.abs(diff) > 40) {
+              setActiveMediaIdx((prev) =>
+                diff > 0
+                  ? (prev + 1) % mediaList.length
+                  : (prev - 1 + mediaList.length) % mediaList.length
               );
             }
-            return (
-              <img
-                src={currentMedia}
-                alt={item.name}
-                onError={(e) => handleImageError(e, item)}
-                className="w-full h-full object-cover opacity-90"
-              />
-            );
-          })()}
+            touchStartXRef.current = null;
+          }}
+        >
+          <div
+            className="flex h-full w-full transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(-${activeMediaIdx * 100}%)` }}
+          >
+            {(mediaList.length > 0 ? mediaList : [item.image]).map((mediaUrl, idx) => (
+              <div key={`${mediaUrl}-${idx}`} className="w-full h-full shrink-0">
+                {isVideoMedia(mediaUrl) ? (
+                  <video
+                    src={mediaUrl}
+                    controls
+                    playsInline
+                    className="w-full h-full object-cover bg-black"
+                  />
+                ) : (
+                  <img
+                    src={mediaUrl}
+                    alt={`${item.name} ${idx + 1}`}
+                    onError={(e) => handleImageError(e, item)}
+                    className="w-full h-full object-cover opacity-90"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
           <div className="absolute inset-0 bg-ink-900/45 pointer-events-none" />
 
           {mediaList.length > 1 && (
