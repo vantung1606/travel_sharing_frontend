@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, X, RotateCcw, ChevronDown } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Search, X, RotateCcw, ChevronDown, Check } from 'lucide-react';
 
 export const ExploreFilterBar = ({
   exploreLayer = 'spots',
@@ -20,6 +20,27 @@ export const ExploreFilterBar = ({
   activeFilterCount = 0,
   onResetFilters = () => {}
 }) => {
+  const [isCatOpen, setIsCatOpen] = useState(false);
+  const catMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isCatOpen) return;
+    const handleClickOutside = (e) => {
+      if (catMenuRef.current && !catMenuRef.current.contains(e.target)) {
+        setIsCatOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setIsCatOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [isCatOpen]);
+
   return (
     <div className="space-y-2.5">
       {/* 1. Discovery tabs + view mode */}
@@ -175,24 +196,56 @@ export const ExploreFilterBar = ({
 
         <div className="flex items-center gap-1.5 shrink-0">
           {categories.length > 0 && (
-            <div className="relative flex-1 sm:flex-initial">
-              <select
-                aria-label="Chọn danh mục"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className={`w-full sm:w-auto sm:max-w-[200px] h-9 pl-3 pr-8 rounded-lg text-xs appearance-none border transition-colors cursor-pointer outline-none truncate ${
+            <div ref={catMenuRef} className="relative flex-1 sm:flex-initial">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isCatOpen}
+                onClick={() => setIsCatOpen((prev) => !prev)}
+                className={`w-full sm:w-auto sm:max-w-[210px] h-9 px-3 rounded-lg text-xs flex items-center justify-between gap-2 border transition-colors cursor-pointer ${
                   selectedCategory && selectedCategory !== 'Tất cả'
                     ? 'bg-clay-50 text-clay-700 border-clay-300 font-semibold'
-                    : 'bg-white/90 text-slate-700 border-ink-200/90 hover:bg-white font-medium'
+                    : isCatOpen
+                      ? 'bg-white text-slate-800 border-clay-400 font-medium'
+                      : 'bg-white/90 text-slate-700 border-ink-200/90 hover:bg-white font-medium'
                 }`}
               >
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat === 'Tất cả' ? 'Danh mục: Tất cả' : cat}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                <span className="truncate">
+                  {selectedCategory === 'Tất cả' ? 'Danh mục: Tất cả' : selectedCategory}
+                </span>
+                <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${isCatOpen ? 'rotate-180 text-clay-600' : 'text-slate-400'}`} />
+              </button>
+
+              {isCatOpen && (
+                <div
+                  role="listbox"
+                  className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-60 max-w-[calc(100vw-2rem)] bg-[#FFFDF8] rounded-xl border border-ink-200/90 shadow-lg py-1.5 z-50 max-h-72 overflow-y-auto"
+                >
+                  {categories.map((cat) => {
+                    const active = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setSelectedCategory(cat);
+                          setIsCatOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-clay-50 text-clay-700 font-semibold'
+                            : 'text-slate-700 hover:bg-[#F8F4EC] font-medium'
+                        }`}
+                      >
+                        <span className="truncate">{cat === 'Tất cả' ? 'Tất cả danh mục' : cat}</span>
+                        {active && <Check className="w-3.5 h-3.5 text-clay-600 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
