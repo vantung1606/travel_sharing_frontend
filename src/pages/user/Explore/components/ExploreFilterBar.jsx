@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Search, X, RotateCcw, ChevronDown } from 'lucide-react';
 
 export const ExploreFilterBar = ({
   exploreLayer = 'spots',
@@ -147,9 +147,9 @@ export const ExploreFilterBar = ({
         </div>
       </div>
 
-      {/* 2. Search + filter trigger */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
+      {/* 2. Search + Category Dropdown + Filter Trigger */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -174,6 +174,28 @@ export const ExploreFilterBar = ({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {categories.length > 0 && (
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                aria-label="Chọn danh mục"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className={`w-full sm:w-auto sm:max-w-[200px] h-9 pl-3 pr-8 rounded-lg text-xs appearance-none border transition-colors cursor-pointer outline-none truncate ${
+                  selectedCategory && selectedCategory !== 'Tất cả'
+                    ? 'bg-clay-50 text-clay-700 border-clay-300 font-semibold'
+                    : 'bg-white/90 text-slate-700 border-ink-200/90 hover:bg-white font-medium'
+                }`}
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'Tất cả' ? 'Danh mục: Tất cả' : cat}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+            </div>
+          )}
+
           {activeFilterCount > 0 && (
             <button
               onClick={onResetFilters}
@@ -199,26 +221,6 @@ export const ExploreFilterBar = ({
             )}
           </button>
         </div>
-      </div>
-
-      {/* 3. Category chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
-        {categories.map((cat) => {
-          const active = selectedCategory === cat;
-          return (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
-                active
-                  ? 'bg-clay-50 text-clay-700 border-clay-300 font-semibold'
-                  : 'bg-white/80 text-slate-600 border-ink-200/80 hover:bg-white hover:text-slate-800 font-medium'
-              }`}
-            >
-              {cat}
-            </button>
-          );
-        })}
       </div>
     </div>
   );
