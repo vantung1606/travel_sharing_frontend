@@ -141,10 +141,30 @@ export const AddPlaceModal = ({
   const [geoNotice, setGeoNotice] = useState('');
   const [geoCandidates, setGeoCandidates] = useState([]);
   const [showPinMap, setShowPinMap] = useState(false);
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef(null);
+  const categoryMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isCategoryOpen) return;
+    const handleOutside = (e) => {
+      if (categoryMenuRef.current && !categoryMenuRef.current.contains(e.target)) {
+        setIsCategoryOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setIsCategoryOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [isCategoryOpen]);
 
   if (!isOpen) return null;
 
@@ -428,28 +448,58 @@ export const AddPlaceModal = ({
           </div>
 
           {/* 3. Danh mục */}
-          <div className="space-y-1.5">
+          <div className="space-y-1.5" ref={categoryMenuRef}>
             <label className="text-xs font-semibold text-slate-700 block">
               Danh mục
             </label>
-            <div className="flex flex-wrap gap-1.5">
-              {CATEGORY_ITEMS.map((cat) => {
-                const isSelected = newPlaceForm.categoryName === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setNewPlaceForm(prev => ({ ...prev, categoryName: cat.id }))}
-                    className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer border ${
-                      isSelected
-                        ? 'bg-clay-600 text-white border-clay-600 font-semibold'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 font-medium'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isCategoryOpen}
+                onClick={() => setIsCategoryOpen((prev) => !prev)}
+                className={`w-full h-10 px-3.5 rounded-xl bg-white border text-sm flex items-center justify-between gap-2 transition-all cursor-pointer outline-none ${
+                  isCategoryOpen
+                    ? 'border-clay-500 ring-2 ring-clay-500/15 text-slate-800 font-semibold'
+                    : 'border-slate-200 hover:border-slate-300 text-slate-800 font-medium'
+                }`}
+              >
+                <span className="truncate">
+                  {(CATEGORY_ITEMS.find((c) => c.id === newPlaceForm.categoryName)?.label) || newPlaceForm.categoryName || 'Chọn danh mục'}
+                </span>
+                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${isCategoryOpen ? 'rotate-180 text-clay-600' : ''}`} />
+              </button>
+
+              {isCategoryOpen && (
+                <div
+                  role="listbox"
+                  className="absolute left-0 right-0 top-full mt-1.5 bg-[#FFFDF8] rounded-xl border border-slate-200 shadow-lg py-1.5 z-50 max-h-60 overflow-y-auto"
+                >
+                  {CATEGORY_ITEMS.map((cat) => {
+                    const isSelected = newPlaceForm.categoryName === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          setNewPlaceForm((prev) => ({ ...prev, categoryName: cat.id }));
+                          setIsCategoryOpen(false);
+                        }}
+                        className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-clay-50 text-clay-700 font-semibold'
+                            : 'text-slate-700 hover:bg-[#F8F4EC] font-medium'
+                        }`}
+                      >
+                        <span className="truncate">{cat.label}</span>
+                        {isSelected && <Check className="w-4 h-4 text-clay-600 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
