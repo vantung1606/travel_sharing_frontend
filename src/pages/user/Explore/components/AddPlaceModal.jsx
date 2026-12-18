@@ -211,46 +211,72 @@ export const AddPlaceModal = ({
     }
   };
 
-  // Handle Local File Upload from device
-  const handleFileSelected = async (file) => {
-    if (!file) return;
+  const isVideoUrl = (url = '') => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) || String(url).includes('/video/upload/');
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Vui lòng chọn file hình ảnh hợp lệ (JPG, PNG, WebP)!');
+  const currentMediaList = (() => {
+    const list = Array.isArray(newPlaceForm.images) ? newPlaceForm.images.filter(Boolean) : [];
+    const cover = newPlaceForm.coverImageUrl?.trim();
+    if (cover && !list.includes(cover)) return [cover, ...list];
+    return list;
+  })();
+
+  // Handle Multi-file Local Upload (Images + Videos) from device
+  const handleFilesSelected = async (fileList) => {
+    const rawFiles = Array.from(fileList || []);
+    if (rawFiles.length === 0) return;
+
+    const remainingSlots = Math.max(0, 6 - currentMediaList.length);
+    if (remainingSlots === 0) {
+      setUploadError('Tối đa 6 ảnh / video cho mỗi địa điểm.');
       return;
     }
 
-    if (file.size > 15 * 1024 * 1024) {
-      setUploadError('Dung lượng ảnh tối đa 15MB!');
-      return;
+    const picked = rawFiles.slice(0, remainingSlots);
+    const validFiles = [];
+    for (const file of picked) {
+      const isImg = file.type.startsWith('image/');
+      const isVid = file.type.startsWith('video/');
+      if (!isImg && !isVid) {
+        setUploadError('Chỉ hỗ trợ file ảnh (JPG, PNG, WebP) hoặc video (MP4, MOV, WebM)!');
+        return;
+      }
+      const maxBytes = isVid ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        setUploadError(isVid ? 'Dung lượng video tối đa 50MB!' : 'Dung lượng ảnh tối đa 15MB!');
+        return;
+      }
+      validFiles.push(file);
     }
 
     setUploadError('');
     setIsUploading(true);
 
-    // Instant local preview so user sees it right away
-    const prevUrl = newPlaceForm.coverImageUrl;
-    const localUrl = URL.createObjectURL(file);
-    setNewPlaceForm(prev => ({ ...prev, coverImageUrl: localUrl }));
-
     try {
-      const serverCdnUrl = await uploadApi.uploadSingle(file);
-      if (serverCdnUrl) {
-        setNewPlaceForm(prev => ({ ...prev, coverImageUrl: serverCdnUrl }));
+      const uploadedUrls = await uploadApi.uploadFiles(validFiles);
+      const cleanUrls = (Array.isArray(uploadedUrls) ? uploadedUrls : [uploadedUrls]).filter(Boolean);
+      if (cleanUrls.length > 0) {
+        setNewPlaceForm(prev => {
+          const prevImages = Array.isArray(prev.images) ? prev.images.filter(Boolean) : [];
+          const merged = Array.from(new Set([...prevImages, ...cleanUrls]));
+          const firstImage = merged.find((u) => !isVideoUrl(u));
+          return {
+            ...prev,
+            images: merged,
+            coverImageUrl: prev.coverImageUrl?.trim() || firstImage || '',
+          };
+        });
       }
     } catch (err) {
-      console.error('Lỗi tải ảnh lên máy chủ:', err);
-      setNewPlaceForm(prev => ({ ...prev, coverImageUrl: prevUrl && !prevUrl.startsWith('blob:') ? prevUrl : '' }));
-      setUploadError('Không thể tải ảnh lên hệ thống: ' + (err.message || 'Lỗi kết nối'));
+      console.error('Lỗi tải media lên máy chủ:', err);
+      setUploadError('Không thể tải tệp lên hệ thống: ' + (err.message || 'Lỗi kết nối'));
     } finally {
-      URL.revokeObjectURL(localUrl);
       setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
   const onFileInputChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) handleFileSelected(file);
+    if (e.target.files?.length) handleFilesSelected(e.target.files);
   };
 
   const handleDragOver = (e) => {
@@ -266,14 +292,18 @@ export const AddPlaceModal = ({
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleFileSelected(file);
+    if (e.dataTransfer.files?.length) handleFilesSelected(e.dataTransfer.files);
   };
 
-  const handleClearImage = () => {
-    setNewPlaceForm(prev => ({ ...prev, coverImageUrl: '' }));
+  const handleRemoveMediaItem = (targetUrl) => {
+    setNewPlaceForm(prev => {
+      const nextImages = (Array.isArray(prev.images) ? prev.images : []).filter(u => u !== targetUrl);
+      const nextCover = prev.coverImageUrl === targetUrl
+        ? (nextImages.find((u) => !isVideoUrl(u)) || '')
+        : prev.coverImageUrl;
+      return { ...prev, images: nextImages, coverImageUrl: nextCover };
+    });
     setUploadError('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return createPortal(
@@ -323,8 +353,8 @@ export const AddPlaceModal = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5 text-clay-600" />
-                <span>Ảnh thực tế</span>
-                <span className="text-slate-400 font-normal">(tùy chọn)</span>
+                <span>Ảnh & Video thực tế</span>
+                <span className="text-slate-400 font-normal">(tối đa 6 tệp)</span>
               </label>
 
               <button
@@ -339,54 +369,59 @@ export const AddPlaceModal = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              multiple
+              accept="image/*,video/mp4,video/webm,video/quicktime"
               onChange={onFileInputChange}
               className="hidden"
             />
 
-            {newPlaceForm.coverImageUrl ? (
-              <div className="relative h-40 rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-                <img
-                  src={newPlaceForm.coverImageUrl}
-                  alt="Preview"
-                  className={`w-full h-full object-cover transition-all duration-300 ${isUploading ? 'opacity-50 blur-xs' : ''}`}
-                />
-
-                {isUploading && (
-                  <div className="absolute inset-0 bg-slate-900/60 flex flex-col items-center justify-center gap-2 text-white">
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span className="text-xs font-medium">Đang tải ảnh lên...</span>
-                  </div>
-                )}
-
-                {!isUploading && (
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-center justify-between p-3">
-                    <span className="text-white text-xs font-medium flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      Đã chọn ảnh
-                    </span>
-
-                    <div className="flex items-center gap-1.5">
+            {currentMediaList.length > 0 ? (
+              <div className="space-y-2">
+                <div className="grid grid-cols-3 gap-2">
+                  {currentMediaList.map((url, idx) => (
+                    <div key={`${url}-${idx}`} className="relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900 group">
+                      {isVideoUrl(url) ? (
+                        <video
+                          src={url}
+                          controls
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={url}
+                          alt={`Media ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white font-medium text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                        onClick={() => handleRemoveMediaItem(url)}
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                        title="Xóa tệp này"
                       >
-                        <RefreshCw className="w-3 h-3" />
-                        <span>Đổi ảnh</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleClearImage}
-                        className="p-1.5 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-white transition-colors cursor-pointer"
-                        title="Xóa ảnh"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  </div>
-                )}
+                  ))}
+
+                  {currentMediaList.length < 6 && (
+                    <button
+                      type="button"
+                      disabled={isUploading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="aspect-video rounded-xl border border-dashed border-slate-300 hover:border-clay-400 bg-slate-50/70 hover:bg-[#FAF7F2] flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-clay-700 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {isUploading ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-clay-600" />
+                      ) : (
+                        <UploadCloud className="w-4 h-4 text-clay-600" />
+                      )}
+                      <span className="text-[11px] font-medium">{isUploading ? 'Đang tải...' : 'Thêm ảnh/video'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div
@@ -401,14 +436,14 @@ export const AddPlaceModal = ({
                 }`}
               >
                 <div className="w-10 h-10 rounded-xl bg-clay-50 border border-clay-200/80 text-clay-600 flex items-center justify-center shrink-0">
-                  <UploadCloud className="w-5 h-5" />
+                  {isUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <UploadCloud className="w-5 h-5" />}
                 </div>
                 <div className="text-left">
                   <p className="font-medium text-slate-700 text-xs sm:text-sm group-hover:text-clay-700 transition-colors">
-                    Nhấp hoặc kéo thả ảnh vào đây
+                    {isUploading ? 'Đang tải ảnh / video lên...' : 'Nhấp hoặc kéo thả nhiều ảnh / video vào đây'}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Hỗ trợ JPG, PNG, WebP (tối đa 15MB)
+                    Hỗ trợ JPG, PNG, WebP (≤15MB) & Video MP4, MOV (≤50MB)
                   </p>
                 </div>
               </div>

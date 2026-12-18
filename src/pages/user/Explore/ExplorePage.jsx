@@ -296,6 +296,7 @@ export const ExplorePage = () => {
     ticketPrice: '',
     amenities: ['Wifi miễn phí', 'Bãi đỗ xe ô tô'],
     coverImageUrl: '',
+    images: [],
     description: ''
   };
   const [newPlaceForm, setNewPlaceForm] = useState(defaultPlaceForm);
@@ -659,7 +660,17 @@ export const ExplorePage = () => {
         priceRange: newPlaceForm.priceRange || 'Miễn phí tham quan',
         ticketPrice: newPlaceForm.ticketPrice ? parseFloat(newPlaceForm.ticketPrice) : 0,
         amenities: newPlaceForm.amenities.join(', '),
-        coverImageUrl: newPlaceForm.coverImageUrl.trim() || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+        coverImageUrl: (() => {
+          const mediaList = Array.isArray(newPlaceForm.images) ? newPlaceForm.images.filter(Boolean) : [];
+          const firstImg = mediaList.find((u) => !/\.(mp4|mov|webm|m4v)(\?|$)/i.test(u) && !u.includes('/video/upload/'));
+          return newPlaceForm.coverImageUrl.trim() || firstImg || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80';
+        })(),
+        images: (() => {
+          const mediaList = Array.isArray(newPlaceForm.images) ? newPlaceForm.images.filter(Boolean) : [];
+          const cover = newPlaceForm.coverImageUrl.trim();
+          if (cover && !mediaList.includes(cover)) return [cover, ...mediaList];
+          return mediaList;
+        })(),
         description: newPlaceForm.description.trim()
       };
 
