@@ -261,13 +261,16 @@ export const ExplorePage = () => {
   useEffect(() => {
     const targetPlaceId = searchParams.get('placeId') || searchParams.get('place');
     if (targetPlaceId) {
-      if (lastOpenedPlaceIdRef.current === targetPlaceId && detailModalItem?.rawId === Number(targetPlaceId)) {
+      const normalizedId = String(targetPlaceId);
+      if (lastOpenedPlaceIdRef.current === normalizedId) {
         return;
       }
-      lastOpenedPlaceIdRef.current = targetPlaceId;
-      handleOpenPlaceDetail(targetPlaceId);
+      lastOpenedPlaceIdRef.current = normalizedId;
+      handleOpenPlaceDetail(normalizedId);
+    } else {
+      lastOpenedPlaceIdRef.current = null;
     }
-  }, [searchParams, handleOpenPlaceDetail, detailModalItem?.rawId]);
+  }, [searchParams, handleOpenPlaceDetail]);
 
   // 7. Reviews State for Active Place in Detail Modal
   const [placeReviews, setPlaceReviews] = useState([]);
@@ -1355,7 +1358,6 @@ export const ExplorePage = () => {
           item={detailModalItem}
           onClose={() => {
             setDetailModalItem(null);
-            lastOpenedPlaceIdRef.current = null;
             setSearchParams(prev => {
               const next = new URLSearchParams(prev);
               next.delete('placeId');
