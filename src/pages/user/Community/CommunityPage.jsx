@@ -1940,7 +1940,7 @@ export const CommunityPage = () => {
                     buttonClassName="py-2.5 sm:py-3 font-bold border-slate-300 rounded-lg bg-white shadow-2xs"
                     options={TOPIC_FILTERS.map((topic) => ({
                       value: topic.id,
-                      label: topic.id === 'Tất cả' ? 'Chủ đề: Tất cả' : topic.label
+                      label: topic.label
                     }))}
                   />
                 </div>
