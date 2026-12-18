@@ -468,9 +468,6 @@ export const AdminReportsPage = () => {
               : 'text-ink-600 hover:text-ink-800 hover:bg-[#FFFDF8]/60 border border-transparent'
           }`}
         >
-          {metrics.pendingReportsCount > 0 && (
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>
-          )}
           <span>Kiểm duyệt Bài viết</span>
           <span className="px-2 py-0.5 rounded-[4px] bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">
             {metrics.pendingReportsCount}
