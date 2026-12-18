@@ -135,21 +135,29 @@ export const AddPlaceModal = ({
   const [geoCandidates, setGeoCandidates] = useState([]);
   const [showPinMap, setShowPinMap] = useState(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [isCityOpen, setIsCityOpen] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef(null);
   const categoryMenuRef = useRef(null);
+  const cityMenuRef = useRef(null);
 
   useEffect(() => {
-    if (!isCategoryOpen) return;
+    if (!isCategoryOpen && !isCityOpen) return;
     const handleOutside = (e) => {
       if (categoryMenuRef.current && !categoryMenuRef.current.contains(e.target)) {
         setIsCategoryOpen(false);
       }
+      if (cityMenuRef.current && !cityMenuRef.current.contains(e.target)) {
+        setIsCityOpen(false);
+      }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setIsCategoryOpen(false);
+      if (e.key === 'Escape') {
+        setIsCategoryOpen(false);
+        setIsCityOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
@@ -157,7 +165,7 @@ export const AddPlaceModal = ({
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [isCategoryOpen]);
+  }, [isCategoryOpen, isCityOpen]);
 
   if (!isOpen) return null;
 
@@ -498,40 +506,72 @@ export const AddPlaceModal = ({
 
           {/* 4. Vị trí & Tọa độ GPS */}
           <div className="space-y-3 p-3.5 rounded-xl bg-[#FAF7F2] border border-slate-200/80">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" ref={cityMenuRef}>
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
                   <span>Tỉnh / Thành phố</span>
                   <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[11px] text-slate-400">Chọn nhanh hoặc nhập</span>
+                <span className="text-[11px] text-slate-400">Chọn từ danh sách hoặc nhập</span>
               </div>
 
-              <div className="flex flex-wrap gap-1 pb-0.5">
-                {POPULAR_CITIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setNewPlaceForm(prev => ({ ...prev, city: c }))}
-                    className={`px-2.5 py-0.5 rounded-full text-xs transition-colors cursor-pointer border ${
-                      newPlaceForm.city === c
-                        ? 'bg-clay-600 text-white border-clay-600 font-semibold'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 font-medium'
-                    }`}
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  placeholder="Chọn hoặc nhập Tỉnh / Thành phố..."
+                  value={newPlaceForm.city}
+                  onFocus={() => setIsCityOpen(true)}
+                  onChange={(e) => {
+                    setNewPlaceForm(prev => ({ ...prev, city: e.target.value }));
+                    setIsCityOpen(true);
+                  }}
+                  className={`w-full h-10 pl-3.5 pr-9 rounded-xl bg-white border text-slate-800 text-sm outline-none transition-all ${
+                    isCityOpen
+                      ? 'border-clay-500 ring-2 ring-clay-500/15'
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                />
+                <button
+                  type="button"
+                  aria-label="Mở danh sách Tỉnh / Thành phố"
+                  onClick={() => setIsCityOpen((prev) => !prev)}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+                >
+                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-150 ${isCityOpen ? 'rotate-180 text-clay-600' : ''}`} />
+                </button>
+
+                {isCityOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute left-0 right-0 top-full mt-1.5 bg-[#FFFDF8] rounded-xl border border-slate-200 shadow-lg py-1.5 z-50 max-h-56 overflow-y-auto"
                   >
-                    {c}
-                  </button>
-                ))}
+                    {POPULAR_CITIES.map((c) => {
+                      const isSelected = newPlaceForm.city === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setNewPlaceForm((prev) => ({ ...prev, city: c }));
+                            setIsCityOpen(false);
+                          }}
+                          className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-clay-50 text-clay-700 font-semibold'
+                              : 'text-slate-700 hover:bg-[#F8F4EC] font-medium'
+                          }`}
+                        >
+                          <span className="truncate">{c}</span>
+                          {isSelected && <Check className="w-4 h-4 text-clay-600 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-
-              <input
-                type="text"
-                required
-                placeholder="VD: Đà Lạt, Hà Giang, Đà Nẵng..."
-                value={newPlaceForm.city}
-                onChange={(e) => setNewPlaceForm(prev => ({ ...prev, city: e.target.value }))}
-                className="w-full h-10 px-3.5 rounded-xl bg-white border border-slate-200 focus:border-clay-500 text-slate-800 text-sm outline-none"
-              />
             </div>
 
             <div className="space-y-1.5">
