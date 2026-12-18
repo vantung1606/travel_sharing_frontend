@@ -116,6 +116,7 @@ export const CommunityPage = () => {
   const [feedScope, setFeedScope] = useState('all'); // 'all' | 'following' | 'saved'
   const [topicFilter, setTopicFilter] = useState('Tất cả'); // 'Tất cả' | 'video' | 'itinerary' | 'food' | 'adventure' | 'beach'
   const [selectedHashtag, setSelectedHashtag] = useState('all'); // 'all' | 'KinhNghiem' | 'ReviewAmThuc' ...
+  const [selectedCreatorId, setSelectedCreatorId] = useState(null);
   const [readingPost, setReadingPost] = useState(null); // Post currently in Blog Article Reader Mode
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSort, setActiveSort] = useState('newest'); // 'newest' | 'popular' | 'has_itinerary'
@@ -767,6 +768,11 @@ export const CommunityPage = () => {
     // Filter out posts hidden locally by user
     if (hiddenPostIds.size > 0) {
       result = result.filter(p => !hiddenPostIds.has(p.id));
+    }
+
+    // Filter by selected Community Creator (Stories bar)
+    if (selectedCreatorId !== null && selectedCreatorId !== undefined) {
+      result = result.filter(p => String(p.authorId || p.author?.id || '') === String(selectedCreatorId));
     }
 
     // Filter by Search Query (with hashtag & tags support)
@@ -1589,45 +1595,48 @@ export const CommunityPage = () => {
     }
   }, [searchParams, setSearchParams]);
 
-  // System-wide all-time top locations fetched from backend
-  const [systemTopLocations, setSystemTopLocations] = useState([]);
+  // System-wide top community creators fetched from backend
+  const [systemTopCreators, setSystemTopCreators] = useState([]);
   useEffect(() => {
     let cancelled = false;
-    postApi.getTopLocations(10).then((items) => {
+    postApi.getTopCreators(10).then((items) => {
       if (!cancelled && Array.isArray(items) && items.length > 0) {
-        setSystemTopLocations(items);
+        setSystemTopCreators(items);
       }
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [posts?.length]);
 
-  // Real Location Stories: ưu tiên thống kê toàn hệ thống & toàn thời gian từ Backend
-  const realLocationStories = useMemo(() => {
-    if (Array.isArray(systemTopLocations) && systemTopLocations.length > 0) {
-      return systemTopLocations;
+  // Real Creator Stories: ưu tiên thống kê tác giả nổi bật toàn hệ thống từ Backend
+  const realCreatorStories = useMemo(() => {
+    if (Array.isArray(systemTopCreators) && systemTopCreators.length > 0) {
+      return systemTopCreators;
     }
     if (!Array.isArray(posts) || posts.length === 0) return [];
     const map = new Map();
     posts.forEach(p => {
-      const loc = p.location?.trim();
-      if (loc && loc.toLowerCase() !== 'việt nam') {
-        const existing = map.get(loc);
-        const img = (Array.isArray(p.mediaUrls) && p.mediaUrls.length > 0 ? p.mediaUrls[0] : null) || p.imageUrl || null;
-        if (!existing) {
-          map.set(loc, {
-            id: loc,
-            location: loc,
-            count: 1,
-            image: img
-          });
-        } else {
-          existing.count += 1;
-          if (!existing.image && img) existing.image = img;
-        }
+      if (p.status !== 'ACTIVE' || p.sharedPost) return;
+      const authorId = p.authorId || p.author?.id;
+      const fullName = (p.authorName || p.author?.fullName || '').trim();
+      if (!authorId || !fullName) return;
+      const key = String(authorId);
+      const avatar = p.authorAvatar || p.author?.avatarUrl || null;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          id: authorId,
+          fullName,
+          handle: p.authorHandle || p.author?.handle || '',
+          avatar,
+          count: 1
+        });
+      } else {
+        existing.count += 1;
+        if (!existing.avatar && avatar) existing.avatar = avatar;
       }
     });
     return Array.from(map.values()).sort((a, b) => b.count - a.count).slice(0, 10);
-  }, [systemTopLocations, posts]);
+  }, [systemTopCreators, posts]);
 
   const readerAuthorId = readingPost?.author?.id || readingPost?.authorId || null;
 
@@ -1738,18 +1747,18 @@ export const CommunityPage = () => {
           {/* ========================================================= */}
           <main className="col-span-1 lg:col-span-8 xl:col-span-9 2xl:col-span-6 space-y-3 sm:space-y-4">
 
-            {/* ─── 24H COMMUNITY MOMENTS & STORIES CAROUSEL ─── */}
+            {/* ─── COMMUNITY CREATORS STORIES CAROUSEL ─── */}
             <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-300/90 shadow-sm">
-              {/* Horizontal Scroll Story Circles - Dữ liệu địa điểm toàn hệ thống */}
+              {/* Horizontal Scroll Creator Avatar Circles - Tác giả nổi bật toàn hệ thống */}
               <div className="flex items-center gap-3 sm:gap-3.5 overflow-x-auto pb-1 scrollbar-none select-none">
                 {/* Reset / All Filter */}
                 <div
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => setSelectedCreatorId(null)}
                   className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
-                  title="Xem tất cả bài viết"
+                  title="Xem bài viết của tất cả tác giả"
                 >
                   <div className={`relative p-0.5 rounded-full border-2 ${
-                    !searchQuery
+                    selectedCreatorId === null
                       ? 'border-clay-600'
                       : 'border-slate-300 group-hover:border-clay-600/70'
                   }`}>
@@ -1760,27 +1769,26 @@ export const CommunityPage = () => {
                     </div>
                   </div>
                   <span className={`text-[10px] font-bold truncate max-w-[62px] sm:max-w-[72px] text-center ${
-                    !searchQuery ? 'text-clay-700 font-extrabold' : 'text-[#3B332A] group-hover:text-clay-700'
+                    selectedCreatorId === null ? 'text-clay-700 font-extrabold' : 'text-[#3B332A] group-hover:text-clay-700'
                   }`}>
                     Tất cả
                   </span>
                 </div>
 
-                {/* Real Location Stories from database */}
-                {realLocationStories.map(story => {
-                  const locName = story.location;
-                  const isSelected = searchQuery.toLowerCase().includes(locName.toLowerCase());
-                  const postCount = story.count || null;
-                  const rawImg = story.image || null;
-                  const isVideoUrl = typeof rawImg === 'string' && (/\/video\/upload\//i.test(rawImg) || /\.(mp4|webm|mov|mkv)(\?.*)?$/i.test(rawImg));
-                  const imgSrc = rawImg && !isVideoUrl ? rawImg : null;
+                {/* Real Community Creators from database */}
+                {realCreatorStories.map(creator => {
+                  const creatorName = creator.fullName || 'Du khách';
+                  const isSelected = selectedCreatorId !== null && String(selectedCreatorId) === String(creator.id);
+                  const postCount = creator.count || null;
+                  const avatarSrc = creator.avatar || null;
+                  const initialChar = creatorName.charAt(0).toUpperCase();
 
                   return (
                     <div
-                      key={story.id || locName}
-                      onClick={() => setSearchQuery(isSelected ? '' : locName)}
+                      key={creator.id}
+                      onClick={() => setSelectedCreatorId(isSelected ? null : creator.id)}
                       className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
-                      title={`Bấm để xem các bài viết về ${locName}${postCount ? ` (${postCount} bài)` : ''}`}
+                      title={`Bấm để xem bài viết của ${creatorName}${postCount ? ` (${postCount} bài)` : ''}`}
                     >
                       <div className={`relative p-0.5 rounded-full border-2 ${
                         isSelected
@@ -1788,10 +1796,10 @@ export const CommunityPage = () => {
                           : 'border-slate-300 group-hover:border-clay-600/70'
                       }`}>
                         <div className="p-0.5 rounded-full bg-[#FFFDF8]">
-                          {imgSrc ? (
+                          {avatarSrc ? (
                             <img
-                              src={imgSrc}
-                              alt={locName}
+                              src={avatarSrc}
+                              alt={creatorName}
                               className="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
@@ -1801,26 +1809,22 @@ export const CommunityPage = () => {
                             />
                           ) : null}
                           <div
-                            style={{ display: imgSrc ? 'none' : 'flex' }}
-                            className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#F8F4EC] items-center justify-center text-clay-700 font-extrabold text-sm sm:text-base"
+                            style={{ display: avatarSrc ? 'none' : 'flex' }}
+                            className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#F3EDE2] items-center justify-center text-clay-700 font-extrabold text-sm sm:text-base"
                           >
-                            📍
+                            {initialChar}
                           </div>
                         </div>
                         {postCount ? (
                           <span className="absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] bg-[#1E1A15] text-[#F8F4EC] px-1.5 py-0.2 rounded-sm font-bold">
                             {postCount}
                           </span>
-                        ) : story.badge ? (
-                          <span className="absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] bg-[#1E1A15] text-[#F8F4EC] px-1.5 py-0.2 rounded-sm font-bold">
-                            {story.badge}
-                          </span>
                         ) : null}
                       </div>
                       <span className={`text-[10px] font-bold truncate max-w-[62px] sm:max-w-[72px] text-center ${
                         isSelected ? 'text-clay-700 font-extrabold' : 'text-[#3B332A] group-hover:text-clay-700'
                       }`}>
-                        {locName}
+                        {creatorName}
                       </span>
                     </div>
                   );
@@ -2031,12 +2035,13 @@ export const CommunityPage = () => {
                 </p>
               </div>
               <div className="flex items-center justify-center gap-3 pt-2">
-                {(feedScope !== 'all' || topicFilter !== 'Tất cả' || selectedHashtag !== 'all') && (
+                {(feedScope !== 'all' || topicFilter !== 'Tất cả' || selectedHashtag !== 'all' || selectedCreatorId !== null) && (
                   <button
                     onClick={() => {
                       changeFeedScope('all');
                       setTopicFilter('Tất cả');
                       setSelectedHashtag('all');
+                      setSelectedCreatorId(null);
                     }}
                     className="px-5 py-2.5 rounded-full border border-[#1E1A15]/10 text-[#3B332A] hover:bg-[#F8F4EC] text-xs font-bold transition-all cursor-pointer"
                   >

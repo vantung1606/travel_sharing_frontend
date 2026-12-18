@@ -1333,6 +1333,22 @@ export const postApi = {
     }
   },
 
+  async getTopCreators(limit = 10) {
+    try {
+      const res = await fetch(`${BASE_URL}/posts/top-creators?limit=${limit}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        }
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      return Array.isArray(json.data) ? json.data : [];
+    } catch {
+      return [];
+    }
+  },
+
   async getPosts({ category = '', keyword = '', placeId = null, email = '' } = {}) {
     try {
       const user = JSON.parse(localStorage.getItem('wayfare_user') || '{}');
