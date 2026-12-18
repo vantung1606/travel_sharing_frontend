@@ -860,7 +860,7 @@ export const CommunityPage = () => {
     }
 
     return result;
-  }, [posts, feedScope, topicFilter, selectedHashtag, activeSort, followingIds, bookmarkedPostIds, searchQuery, hiddenPostIds]);
+  }, [posts, feedScope, topicFilter, selectedHashtag, selectedCreatorId, activeSort, followingIds, bookmarkedPostIds, searchQuery, hiddenPostIds]);
 
   // Pagination State for Feed
   const [currentPage, setCurrentPage] = useState(1);
@@ -869,7 +869,7 @@ export const CommunityPage = () => {
   // Reset to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [feedScope, topicFilter, selectedHashtag, searchQuery, activeSort]);
+  }, [feedScope, topicFilter, selectedHashtag, selectedCreatorId, searchQuery, activeSort]);
 
   const totalPages = Math.ceil(displayPosts.length / postsPerPage) || 1;
   const paginatedPosts = useMemo(() => {
