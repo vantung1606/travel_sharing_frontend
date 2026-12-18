@@ -693,7 +693,7 @@ export const NotificationsPage = () => {
                 onClick={() => handleActionClick(item)}
                 className={`bg-[#FFFDF8] rounded-[6px] p-4 sm:p-5 border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative shadow-2xs cursor-pointer group hover:border-clay-400 hover:bg-[#FDFBF7] ${
                   !item.isRead
-                    ? 'border-clay-300/80 bg-clay-50/15 border-l-4 border-l-clay-600'
+                    ? 'border-clay-200/90 bg-clay-50/25'
                     : 'border-ink-200/80'
                 }`}
               >
