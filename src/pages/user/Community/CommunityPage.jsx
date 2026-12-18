@@ -3296,9 +3296,13 @@ export const CommunityPage = () => {
                 {selectedTripPreview && (
                   <div className="bg-[#FFFDF8] p-3 rounded-sm border border-sky-100 flex items-center gap-3 mt-2 ">
                     <img
-                      src={selectedTripPreview.coverImageUrl}
+                      src={selectedTripPreview.coverImageUrl || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80'}
                       alt={selectedTripPreview.title}
-                      className="w-12 h-12 rounded-sm object-cover flex-shrink-0"
+                      className="w-12 h-12 rounded-sm object-cover flex-shrink-0 border border-sky-100 bg-sky-50"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80';
+                      }}
                     />
                     <div className="min-w-0 flex-1">
                       <h5 className="font-bold text-xs text-[#1E1A15] truncate">
