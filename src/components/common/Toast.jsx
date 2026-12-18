@@ -70,7 +70,7 @@ export const ToastProvider = ({ children }) => {
               className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border shadow-md transition-all animate-in slide-in-from-top-2 duration-200 ${styleClass}`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
-              <div className="flex-1 text-[12px] font-medium leading-snug">
+              <div className="flex-1 min-w-0 text-[12px] font-medium leading-snug break-words">
                 {t.message}
               </div>
               <button

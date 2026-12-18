@@ -274,7 +274,7 @@ export const PlaceDetailPage = () => {
   const handleShareLink = () => {
     const url = `${window.location.origin}/places/${place.rawId}`;
     navigator.clipboard.writeText(url);
-    toast.success(<div><p className="font-bold">Đã sao chép link chia sẻ!</p><p className="text-sm text-slate-200 font-normal mt-0.5">{url}</p></div>);
+    toast.success(<div><p className="font-bold text-ink-900">Đã sao chép link chia sẻ!</p><p className="text-[11px] text-ink-700 font-normal mt-0.5 break-all">{url}</p></div>);
   };
 
   const handleImageError = (failedUrl) => {
