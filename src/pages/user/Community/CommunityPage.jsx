@@ -1584,13 +1584,29 @@ export const CommunityPage = () => {
     return places.find(p => String(p.id) === String(attachedPlaceId));
   }, [attachedPlaceId, places]);
 
-  // Handle auto-open create modal if navigated with ?checkinPlaceId=...
+  // Handle auto-open create modal if navigated with ?checkinPlaceId=... or public profile ?user=...
   useEffect(() => {
     const checkinId = searchParams.get('checkinPlaceId');
+    const targetUserParam = searchParams.get('user');
+    let changed = false;
+
     if (checkinId) {
       setAttachedPlaceId(checkinId);
       setIsCreateModalOpen(true);
       searchParams.delete('checkinPlaceId');
+      changed = true;
+    }
+
+    if (targetUserParam) {
+      const numericId = Number(targetUserParam);
+      if (Number.isFinite(numericId) && numericId > 0) {
+        setSelectedUserIdForModal(numericId);
+      }
+      searchParams.delete('user');
+      changed = true;
+    }
+
+    if (changed) {
       setSearchParams(searchParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);

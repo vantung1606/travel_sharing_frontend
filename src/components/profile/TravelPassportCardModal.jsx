@@ -6,9 +6,10 @@ import { getUserTier } from '../../utils/tierSystem';
 export const TravelPassportCardModal = ({ user, profileData, onClose }) => {
   const [copied, setCopied] = useState(false);
 
+  const targetUserId = profileData?.id || user?.id || '';
   const profileUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/profile?user=${encodeURIComponent(user?.handle || user?.id || '')}`
-    : `https://wayfare.vn/profile?user=${encodeURIComponent(user?.handle || user?.id || '')}`;
+    ? `${window.location.origin}/community?user=${encodeURIComponent(targetUserId)}`
+    : `https://wayfare.up.railway.app/community?user=${encodeURIComponent(targetUserId)}`;
 
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&color=0f172a&bgcolor=ffffff&data=${encodeURIComponent(profileUrl)}`;
 
