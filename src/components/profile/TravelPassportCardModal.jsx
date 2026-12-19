@@ -24,8 +24,8 @@ export const TravelPassportCardModal = ({ user, profileData, onClose }) => {
   const postsCount = profileData?.posts?.length || 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <div className="bg-[#FFFDF8] rounded-[6px] max-w-md w-full overflow-hidden shadow-2xl border border-ink-200/80 flex flex-col relative animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4 bg-black/35 backdrop-blur-[2px] animate-in fade-in duration-200">
+      <div className="bg-[#FFFDF8] rounded-[6px] max-w-md w-full max-h-[92dvh] overflow-hidden shadow-2xl border border-ink-200/80 flex flex-col relative animate-in zoom-in-95 duration-200">
         
         {/* Header Bar */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-ink-200/80 bg-[#F8F4EC]">
@@ -47,7 +47,7 @@ export const TravelPassportCardModal = ({ user, profileData, onClose }) => {
         </div>
 
         {/* Passport Card Body */}
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto">
           
           {/* Card Visual */}
           <div className="relative rounded-[6px] overflow-hidden bg-gradient-to-br from-ink-950 via-ink-900 to-clay-950 text-white p-5 shadow-lg border border-ink-700/60">
@@ -108,12 +108,12 @@ export const TravelPassportCardModal = ({ user, profileData, onClose }) => {
           </div>
 
           {/* QR Code Container */}
-          <div className="flex flex-col items-center justify-center text-center space-y-3 p-4 bg-[#F8F4EC] rounded-[6px] border border-ink-200/80">
-            <div className="p-3 bg-[#FFFDF8] rounded-[5px] shadow-2xs border border-ink-200 relative group">
+          <div className="flex flex-col items-center justify-center text-center space-y-2.5 p-3.5 sm:p-4 bg-[#F8F4EC] rounded-[6px] border border-ink-200/80">
+            <div className="p-2.5 sm:p-3 bg-[#FFFDF8] rounded-[5px] shadow-2xs border border-ink-200 relative group">
               <img
                 src={qrImageUrl}
                 alt="QR Hồ Sơ"
-                className="w-40 h-40 object-contain rounded-[4px]"
+                className="w-32 h-32 sm:w-40 sm:h-40 object-contain rounded-[4px]"
               />
             </div>
             <div className="space-y-1">
