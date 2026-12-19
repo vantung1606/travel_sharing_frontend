@@ -13,6 +13,13 @@ const SORT_OPTIONS = [
   { value: 'budget_low', label: 'Ngân sách thấp nhất' },
   { value: 'duration', label: 'Nhiều ngày nhất' },
 ];
+
+const FILTER_TAG_OPTIONS = [
+  { value: 'all', label: 'Tất cả lịch trình' },
+  { value: 'ai', label: 'Tour AI gợi ý' },
+  { value: 'group', label: 'Nhóm bạn bè' },
+  { value: 'family', label: 'Gia đình' },
+];
 import { ItineraryDetailModal } from '../../../components/itinerary/ItineraryDetailModal';
 import { AnimatedRobotIcon } from '../../../components/common/AnimatedRobotIcon';
 import { ItineraryExportModal } from '../../../components/itinerary/ItineraryExportModal';
@@ -664,8 +671,8 @@ export const ItineraryManagerPage = () => {
             })}
           </div>
 
-          {/* Search + Sort */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[440px] shrink-0">
+          {/* Search + Filter + Sort */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:w-[560px] shrink-0">
             <div className="relative flex-1">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -676,6 +683,13 @@ export const ItineraryManagerPage = () => {
                 className="w-full h-10 pl-8 pr-3 rounded-lg bg-white/90 border border-ink-200/90 text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 focus:bg-white transition-colors"
               />
             </div>
+            <SelectMenu
+              value={activeFilterTag}
+              onChange={setActiveFilterTag}
+              options={FILTER_TAG_OPTIONS}
+              ariaLabel="Phân loại lịch trình"
+              buttonClassName="h-10 px-3.5 rounded-lg bg-white/90 hover:bg-white border border-ink-200/90 text-sm font-medium text-slate-700 w-full sm:w-auto"
+            />
             <SelectMenu
               value={sortOption}
               onChange={setSortOption}
