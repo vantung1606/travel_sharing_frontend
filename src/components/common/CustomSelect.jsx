@@ -239,7 +239,7 @@ export const CustomSelect = ({
       {isOpen && (
         <div
           ref={dropdownRef}
-          className={`absolute left-0 right-0 z-50 bg-[#FFFDF8] rounded-sm border border-[#1E1A15]/15 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ring-1 ring-black/5 ${
+          className={`absolute left-0 right-0 z-50 bg-[#FFFDF8] rounded-xl border border-[#1E1A15]/12 shadow-[0_12px_32px_rgba(30,26,21,0.14)] overflow-hidden animate-in fade-in zoom-in-95 duration-150 ring-1 ring-black/5 ${
             dropdownPlacement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           } ${dropdownClassName}`}
           style={{ minWidth: '100%' }}
@@ -255,7 +255,7 @@ export const CustomSelect = ({
                   placeholder={searchPlaceholder}
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FFFDF8] border border-[#1E1A15]/15 rounded-sm text-[#1E1A15] placeholder-[#8A7F70] outline-hidden focus:outline-hidden focus:border-clay-600 focus:ring-1 focus:ring-clay-500/20 font-medium"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FFFDF8] border border-[#1E1A15]/15 rounded-lg text-[#1E1A15] placeholder-[#8A7F70] outline-hidden focus:outline-hidden focus:border-clay-600 focus:ring-1 focus:ring-clay-500/20 font-medium"
                 />
               </div>
             </div>
@@ -276,12 +276,12 @@ export const CustomSelect = ({
                   <div
                     key={String(opt.value)}
                     onClick={() => handleSelect(opt)}
-                    className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-sm text-xs transition-colors cursor-pointer ${
+                    className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs transition-all cursor-pointer ${
                       opt.disabled
                         ? 'opacity-40 cursor-not-allowed'
                         : isSelected
-                        ? 'bg-[#F3EDE2] text-clay-800 font-extrabold border-l-2 border-clay-600'
-                        : 'text-[#3B332A] hover:bg-[#FAF6EE] hover:text-[#1E1A15] font-medium'
+                        ? 'bg-clay-50 text-clay-800 font-bold'
+                        : 'text-[#3B332A] hover:bg-[#F8F4EC] hover:text-[#1E1A15] font-medium'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
