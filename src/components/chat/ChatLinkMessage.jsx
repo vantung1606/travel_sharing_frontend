@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, MapPin, FileText, Route, Globe } from 'lucide-react';
-import { placeApi, postApi, itineraryApi } from '../../services/api';
+import { ExternalLink, MapPin, FileText, Route, Globe, User } from 'lucide-react';
+import { placeApi, postApi, itineraryApi, userApi } from '../../services/api';
 
 const linkPreviewCache = new Map();
 
@@ -35,6 +35,20 @@ function parseWayfareTarget(rawUrl) {
     if (itinId) {
       return { kind: 'itinerary', id: Number(itinId), internalPath: `/itineraries?id=${itinId}` };
     }
+    const userParam = u.searchParams.get('user');
+    if ((path.startsWith('/community') || path.startsWith('/profile')) && userParam) {
+      const decoded = decodeURIComponent(userParam).trim();
+      if (/^\d+$/.test(decoded)) {
+        return { kind: 'profile', id: Number(decoded), internalPath: `/community?user=${decoded}` };
+      }
+      const handle = decoded.startsWith('@') ? decoded : `@${decoded}`;
+      return {
+        kind: 'profile',
+        id: null,
+        handle,
+        internalPath: `/community?user=${encodeURIComponent(handle)}`,
+      };
+    }
     return { kind: 'external', hostname: u.hostname.replace(/^www\./, ''), pathname: u.pathname === '/' ? '' : u.pathname };
   } catch {
     return null;
@@ -44,7 +58,9 @@ function parseWayfareTarget(rawUrl) {
 export const ChatLinkMessage = ({ content = '', isMe = false, onNavigate }) => {
   const firstUrl = extractFirstUrl(content);
   const target = firstUrl ? parseWayfareTarget(firstUrl) : null;
-  const cacheKey = target && target.kind !== 'external' ? `${target.kind}:${target.id}` : null;
+  const cacheKey = target && target.kind !== 'external'
+    ? (target.kind === 'profile' ? `profile:${target.id ?? target.handle}` : `${target.kind}:${target.id}`)
+    : null;
 
   const [preview, setPreview] = useState(() => (cacheKey ? linkPreviewCache.get(cacheKey) || null : null));
   const [loading, setLoading] = useState(() => Boolean(cacheKey && !linkPreviewCache.has(cacheKey)));
@@ -102,6 +118,29 @@ export const ChatLinkMessage = ({ content = '', isMe = false, onNavigate }) => {
               description: itin.description || '',
               image: itin.coverImageUrl || null,
               icon: 'itinerary',
+            };
+          }
+        } else if (target.kind === 'profile') {
+          if (target.id) {
+            const prof = await userApi.getProfile(target.id);
+            if (prof) {
+              result = {
+                badge: 'Hồ sơ du khách',
+                title: prof.fullName || prof.handle || 'Thành viên Wayfare',
+                subtitle: prof.handle ? `@${String(prof.handle).replace(/^@/, '')}` : 'Cộng đồng Wayfare',
+                description: prof.bio || 'Xem trang cá nhân, bài viết và lịch trình trên Wayfare',
+                image: prof.avatarUrl || null,
+                icon: 'profile',
+              };
+            }
+          } else if (target.handle) {
+            result = {
+              badge: 'Hồ sơ Wayfare',
+              title: target.handle,
+              subtitle: 'Cộng đồng du lịch Wayfare',
+              description: 'Nhấn để mở trang cá nhân du khách',
+              image: null,
+              icon: 'profile',
             };
           }
         }
@@ -193,7 +232,7 @@ export const ChatLinkMessage = ({ content = '', isMe = false, onNavigate }) => {
             )}
             <div className="p-2.5 space-y-1">
               <div className="flex items-center gap-1 text-[10px] font-bold text-clay-700 uppercase tracking-wide">
-                {preview.icon === 'place' ? <MapPin className="w-3 h-3 shrink-0" /> : preview.icon === 'itinerary' ? <Route className="w-3 h-3 shrink-0" /> : <FileText className="w-3 h-3 shrink-0" />}
+                {preview.icon === 'place' ? <MapPin className="w-3 h-3 shrink-0" /> : preview.icon === 'itinerary' ? <Route className="w-3 h-3 shrink-0" /> : preview.icon === 'profile' ? <User className="w-3 h-3 shrink-0" /> : <FileText className="w-3 h-3 shrink-0" />}
                 <span className="truncate">{preview.badge}</span>
               </div>
               <p className="text-xs font-extrabold text-ink-900 line-clamp-1">{preview.title}</p>
@@ -226,3 +265,4 @@ export const ChatLinkMessage = ({ content = '', isMe = false, onNavigate }) => {
     </div>
   );
 };
+

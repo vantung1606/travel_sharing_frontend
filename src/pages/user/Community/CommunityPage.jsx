@@ -1598,12 +1598,25 @@ export const CommunityPage = () => {
     }
 
     if (targetUserParam) {
-      const numericId = Number(targetUserParam);
+      const decodedParam = decodeURIComponent(targetUserParam).trim();
+      const numericId = Number(decodedParam);
       if (Number.isFinite(numericId) && numericId > 0) {
         setSelectedUserIdForModal(numericId);
+        searchParams.delete('user');
+        changed = true;
+      } else {
+        const cleanHandle = decodedParam.replace(/^@/, '').toLowerCase();
+        const matchedPost = (posts || []).find((p) => {
+          const h = String(p.authorHandle || p.userHandle || '').replace(/^@/, '').toLowerCase();
+          return h && h === cleanHandle;
+        });
+        const resolvedId = Number(matchedPost?.authorId || matchedPost?.userId || 0);
+        if (resolvedId > 0) {
+          setSelectedUserIdForModal(resolvedId);
+          searchParams.delete('user');
+          changed = true;
+        }
       }
-      searchParams.delete('user');
-      changed = true;
     }
 
     if (changed) {
