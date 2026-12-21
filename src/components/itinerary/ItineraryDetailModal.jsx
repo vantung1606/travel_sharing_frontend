@@ -7,6 +7,7 @@ import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle, RefreshCw, MessageSquare } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch } from '../../utils/itineraryTimeUtils';
+import { getItineraryDayCount } from '../../utils/itineraryDuration';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
@@ -767,25 +768,18 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     );
   };
 
-  // Quản lý danh sách ngày linh hoạt (tôn trọng 100% dữ liệu người dùng tự nhập)
+  // Quản lý danh sách ngày linh hoạt (hỗ trợ cả `days` đã map và `details` thô từ API getItineraryById)
   const resolveDays = useCallback((itin) => {
     if (!itin) return [];
-    let targetDaysCount = itin.daysCount || 1;
-    if (itin.startDate && itin.endDate) {
-      const s = new Date(itin.startDate);
-      const e = new Date(itin.endDate);
-      if (!isNaN(s) && !isNaN(e) && e >= s) {
-        targetDaysCount = Math.max(targetDaysCount, Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1);
-      }
-    }
+    const hasMappedDays = Array.isArray(itin.days) && itin.days.length > 0;
+    const rawDetails = Array.isArray(itin.details) ? itin.details : [];
+
+    let targetDaysCount = Math.max(1, getItineraryDayCount(itin));
     if (itin.title) {
       const m = itin.title.match(/(\d+)\s*(?:N|n|ngày|ngay)/i);
       if (m && Number(m[1]) > 0 && Number(m[1]) <= 60) {
         targetDaysCount = Math.max(targetDaysCount, Number(m[1]));
       }
-    }
-    if (Array.isArray(itin.days) && itin.days.length > 0) {
-      targetDaysCount = Math.max(targetDaysCount, ...itin.days.map(d => d.dayNumber || 1));
     }
 
     const dayMap = {};
@@ -797,7 +791,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       };
     }
 
-    if (Array.isArray(itin.days)) {
+    if (hasMappedDays) {
       itin.days.forEach(d => {
         const dNum = d.dayNumber || 1;
         dayMap[dNum] = {
@@ -805,6 +799,40 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
           title: d.title || `Ngày ${dNum}: Kế hoạch khám phá ${itin.destination || 'Điểm đến'}`,
           activities: d.activities || []
         };
+      });
+    } else if (rawDetails.length > 0) {
+      const customTitles = {};
+      rawDetails.forEach(d => {
+        const dNum = Number(d.dayNumber) || 1;
+        if (!dayMap[dNum]) {
+          dayMap[dNum] = {
+            dayNumber: dNum,
+            title: `Ngày ${dNum}: Kế hoạch khám phá ${itin.destination || 'Điểm đến'}`,
+            activities: []
+          };
+        }
+        if (d.dayTitle && !customTitles[dNum]) {
+          customTitles[dNum] = d.dayTitle.trim();
+          dayMap[dNum].title = customTitles[dNum];
+        }
+        if (d.category === 'Kế hoạch ngày' && d.locationName === d.dayTitle) {
+          return;
+        }
+        dayMap[dNum].activities.push({
+          id: d.id,
+          placeId: d.placeId ?? null,
+          visitOrder: d.visitOrder ?? null,
+          time: d.startTime ? String(d.startTime).substring(0, 5) : '08:30',
+          title: d.locationName || 'Điểm tham quan',
+          location: d.locationName || itin.destination || 'Điểm đến',
+          address: d.locationAddress || itin.destination || 'Việt Nam',
+          category: d.category || 'Khám phá',
+          note: d.note || d.transitInfo || '',
+          aiTip: d.aiTip || '',
+          cost: d.estimatedCost ? `${Number(d.estimatedCost).toLocaleString('vi-VN')} ₫` : '',
+          latitude: d.latitude ?? null,
+          longitude: d.longitude ?? null
+        });
       });
     }
 
