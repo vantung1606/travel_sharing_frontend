@@ -1396,7 +1396,7 @@ export const MessagesPage = ({
       const fullData = await itineraryApi.getItineraryById(itinData.id, effectiveEmail);
       setViewingItinerary(fullData || itinData);
     } catch (err) {
-      toast?.error?.(err?.message || 'Không thể tải chi tiết lịch trình này.');
+      toast?.showError?.(err?.message || 'Không thể tải chi tiết lịch trình này.');
     }
   }, [effectiveEmail, toast]);
 
