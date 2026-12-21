@@ -2547,7 +2547,10 @@ export const MessagesPage = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate(`/itineraries?id=${currentThreadObj.itineraryId}`)}
+                    onClick={() => handleOpenChatItinerary({
+                      id: currentThreadObj.itineraryId,
+                      title: currentThreadObj.itineraryTitle,
+                    })}
                     className="h-7 px-2.5 rounded-[5px] bg-[#FFFDF8] hover:bg-clay-600 text-clay-700 hover:text-white border border-clay-300 text-[11px] font-bold shrink-0 transition-colors cursor-pointer inline-flex items-center gap-1"
                   >
                     <Compass className="w-3 h-3" />

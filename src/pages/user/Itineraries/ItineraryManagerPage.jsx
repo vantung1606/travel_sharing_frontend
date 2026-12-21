@@ -228,14 +228,22 @@ export const ItineraryManagerPage = () => {
 
   useEffect(() => {
     const targetId = searchParams.get('itineraryId') || searchParams.get('id');
-    if (targetId) {
-      if (lastOpenedItineraryIdRef.current === targetId && selectedItinerary?.id === Number(targetId)) {
-        return;
-      }
-      lastOpenedItineraryIdRef.current = targetId;
-      handleOpenItineraryDetail(targetId);
+    if (!targetId) {
+      lastOpenedItineraryIdRef.current = null;
+      return;
     }
-  }, [searchParams, handleOpenItineraryDetail, selectedItinerary?.id]);
+    if (lastOpenedItineraryIdRef.current === String(targetId)) {
+      return;
+    }
+    lastOpenedItineraryIdRef.current = String(targetId);
+    handleOpenItineraryDetail(targetId);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('id');
+      next.delete('itineraryId');
+      return next;
+    }, { replace: true });
+  }, [searchParams, handleOpenItineraryDetail, setSearchParams]);
 
   // Đồng bộ danh sách lịch trình mới nhất từ Backend mỗi khi vào trang kho lịch trình
   useEffect(() => {
