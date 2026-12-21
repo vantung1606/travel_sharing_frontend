@@ -109,6 +109,7 @@ export const ExplorePage = () => {
   const [selectedRegion, setSelectedRegion] = useState('Tất cả');
   const [selectedCity, setSelectedCity] = useState('Tất cả');
   const [selectedBudget, setSelectedBudget] = useState('all');
+  const [selectedMinRating, setSelectedMinRating] = useState('all');
   const [sortBy, setSortBy] = useState('popular'); // 'popular' | 'rating' | 'nearest'
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
@@ -144,17 +145,33 @@ export const ExplorePage = () => {
     if (exploreLayer !== 'spots') return undefined;
     const kw = searchQuery.trim();
     const city = selectedCity !== 'Tất cả' ? selectedCity : '';
-    if (!kw && !city) {
+    const hasRating = selectedMinRating !== 'all';
+    const hasBudget = selectedBudget !== 'all';
+    if (!kw && !city && !hasRating && !hasBudget) {
       setRemotePool(null);
       setIsRemoteSearching(false);
       return undefined;
     }
+    const priceRange = (() => {
+      switch (selectedBudget) {
+        case 'under50k': return { maxPrice: 49999 };
+        case '50k-200k': return { minPrice: 50000, maxPrice: 200000 };
+        case '200k-1m': return { minPrice: 200000, maxPrice: 1000000 };
+        case 'above1m': return { minPrice: 1000001 };
+        default: return {};
+      }
+    })();
     let alive = true;
     setIsRemoteSearching(true);
     setRemoteSearchError(false);
     const timer = setTimeout(() => {
       placeApi
-        .getPlaces({ keyword: kw || undefined, city: city || undefined })
+        .getPlaces({
+          keyword: kw || undefined,
+          city: city || undefined,
+          minRating: hasRating ? Number(selectedMinRating) : undefined,
+          ...priceRange
+        })
         .then(res => {
           if (!alive) return;
           if (!Array.isArray(res)) {
@@ -176,9 +193,14 @@ export const ExplorePage = () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [searchQuery, selectedCity, exploreLayer, catalogRetry]);
+  }, [searchQuery, selectedCity, selectedBudget, selectedMinRating, exploreLayer, catalogRetry]);
 
-  const hasRemoteQuery = Boolean(searchQuery.trim() || (selectedCity && selectedCity !== 'Tất cả'));
+  const hasRemoteQuery = Boolean(
+    searchQuery.trim() ||
+    (selectedCity && selectedCity !== 'Tất cả') ||
+    selectedBudget !== 'all' ||
+    selectedMinRating !== 'all'
+  );
   const catalogError = shouldShowPlacesLoadError({
     catalogError: placesLoadError,
     remoteSearchError,
@@ -861,6 +883,11 @@ export const ExplorePage = () => {
         // Budget (Khoảng giá dự kiến)
         if (!matchBudget(parsePriceVND(item), selectedBudget)) return false;
 
+        // Rating (Số sao tối thiểu)
+        if (selectedMinRating !== 'all' && (parseFloat(item.rating) || 0) < Number(selectedMinRating)) {
+          return false;
+        }
+
         return matchesSearch && matchesRegion && matchesCategory;
       })
       .map(item => {
@@ -893,12 +920,12 @@ export const ExplorePage = () => {
         }
         return 0;
       });
-  }, [unifiedItems, searchQuery, selectedRegion, selectedCategory, selectedBudget, sortBy, userCoords]);
+  }, [unifiedItems, searchQuery, selectedRegion, selectedCategory, selectedBudget, selectedMinRating, sortBy, userCoords]);
 
   // Reset page when any filter criteria changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [exploreLayer, searchQuery, selectedCategory, selectedRegion, selectedBudget, sortBy]);
+  }, [exploreLayer, searchQuery, selectedCategory, selectedRegion, selectedBudget, selectedMinRating, sortBy]);
 
   // Pagination Calculations
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage) || 1;
@@ -1021,9 +1048,10 @@ export const ExplorePage = () => {
     if (selectedRegion !== 'Tất cả') count++;
     if (selectedCity !== 'Tất cả') count++;
     if (selectedBudget !== 'all') count++;
+    if (selectedMinRating !== 'all') count++;
     if (sortBy !== 'popular') count++;
     return count;
-  }, [selectedRegion, selectedCity, selectedBudget, sortBy]);
+  }, [selectedRegion, selectedCity, selectedBudget, selectedMinRating, sortBy]);
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -1032,6 +1060,7 @@ export const ExplorePage = () => {
     setSelectedRegion('Tất cả');
     setSelectedCity('Tất cả');
     setSelectedBudget('all');
+    setSelectedMinRating('all');
     setSortBy('popular');
   };
 
@@ -1348,6 +1377,8 @@ export const ExplorePage = () => {
         setSortBy={setSortBy}
         selectedBudget={selectedBudget}
         setSelectedBudget={setSelectedBudget}
+        selectedMinRating={selectedMinRating}
+        setSelectedMinRating={setSelectedMinRating}
         userCoords={userCoords}
         onResetFilters={handleResetFilters}
       />

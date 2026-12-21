@@ -340,7 +340,7 @@ export const TravelFootprintSection = ({
   }, [selectedProvinceForStories, posts, itineraries]);
 
   const handleShareFootprint = () => {
-    const targetPath = !isOwnProfile && userId ? `/profile/${userId}?tab=footprint` : '/profile?tab=footprint';
+    const targetPath = !isOwnProfile && userId ? `/community?user=${userId}` : '/profile?tab=footprint';
     const shareUrl = `${window.location.origin}${targetPath}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl);

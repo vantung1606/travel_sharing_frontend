@@ -1905,12 +1905,15 @@ export const userApi = {
 };
 
 export const placeApi = {
-  async getPlaces({ city, category, status, keyword } = {}) {
+  async getPlaces({ city, category, status, keyword, minRating, minPrice, maxPrice } = {}) {
     const params = new URLSearchParams();
     if (city && city !== 'Tất cả') params.append('city', city);
     if (category && category !== 'Tất cả') params.append('category', category);
     if (status && status !== 'Tất cả') params.append('status', status);
     if (keyword) params.append('keyword', keyword);
+    if (minRating != null && minRating !== '' && minRating !== 'all') params.append('minRating', String(minRating));
+    if (minPrice != null && minPrice !== '') params.append('minPrice', String(minPrice));
+    if (maxPrice != null && maxPrice !== '') params.append('maxPrice', String(maxPrice));
 
     const qs = params.toString() ? `?${params.toString()}` : '';
     const res = await fetch(`${BASE_URL}/places${qs}`, {

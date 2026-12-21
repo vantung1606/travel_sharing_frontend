@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, RotateCcw, SlidersHorizontal, MapPin, Building2, DollarSign, ArrowDownUp } from 'lucide-react';
+import { X, RotateCcw, SlidersHorizontal, MapPin, Building2, DollarSign, ArrowDownUp, Star } from 'lucide-react';
 import { CustomSelect } from '../../../../components/common/CustomSelect';
 
 export const ExploreFilterDrawer = ({
@@ -15,10 +15,19 @@ export const ExploreFilterDrawer = ({
   setSortBy = () => {},
   selectedBudget = 'all',
   setSelectedBudget = () => {},
+  selectedMinRating = 'all',
+  setSelectedMinRating = () => {},
   userCoords = null,
   onResetFilters = () => {}
 }) => {
   if (!isOpen) return null;
+
+  const ratingOptions = [
+    { value: 'all', label: 'Tất cả đánh giá' },
+    { value: '4.5', label: 'Từ 4.5 sao trở lên' },
+    { value: '4.0', label: 'Từ 4.0 sao trở lên' },
+    { value: '3.0', label: 'Từ 3.0 sao trở lên' }
+  ];
 
   const budgetOptions = [
     { value: 'all', label: 'Tất cả mức giá' },
@@ -128,6 +137,21 @@ export const ExploreFilterDrawer = ({
               size="sm"
               buttonClassName="rounded-xl bg-[#F8F4EC] border-ink-200/90 py-2.5"
               options={budgetOptions}
+            />
+          </div>
+
+          {/* Rating Dropdown */}
+          <div className="space-y-1.5">
+            <label className="font-bold text-ink-800 flex items-center gap-1.5 text-xs">
+              <Star className="w-3.5 h-3.5 text-amber-500" />
+              <span>Đánh giá tối thiểu</span>
+            </label>
+            <CustomSelect
+              value={selectedMinRating}
+              onChange={setSelectedMinRating}
+              size="sm"
+              buttonClassName="rounded-xl bg-[#F8F4EC] border-ink-200/90 py-2.5"
+              options={ratingOptions}
             />
           </div>
         </div>
