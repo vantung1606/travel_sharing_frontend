@@ -976,8 +976,18 @@ export const MessagesPage = ({
           isMe: true
         };
         setMessages(prev => prev.map(m => m.id === tempId ? normalizedSaved : m));
+        setThreads(prev => {
+          const targetIdx = prev.findIndex(t => String(t.id) === String(activeThreadId));
+          if (targetIdx === -1) return prev;
+          const updatedThread = {
+            ...prev[targetIdx],
+            lastMsg: contentToSend,
+            time: normalizedSaved.time || prev[targetIdx].time,
+            updatedAt: normalizedSaved.createdAt || new Date().toISOString()
+          };
+          return [updatedThread, ...prev.filter((_, idx) => idx !== targetIdx)];
+        });
       }
-      loadRooms();
     } catch (err) {
       toast.showError('Không thể gửi tin nhắn. Vui lòng thử lại!');
       setMessages(prev => prev.filter(m => m.id !== tempId));
@@ -1059,8 +1069,18 @@ export const MessagesPage = ({
           isMe: true
         };
         setMessages(prev => prev.map(m => m.id === tempId ? normalizedSaved : m));
+        setThreads(prev => {
+          const targetIdx = prev.findIndex(t => String(t.id) === String(activeThreadId));
+          if (targetIdx === -1) return prev;
+          const updatedThread = {
+            ...prev[targetIdx],
+            lastMsg: normalizedSaved.content || prev[targetIdx].lastMsg,
+            time: normalizedSaved.time || prev[targetIdx].time,
+            updatedAt: normalizedSaved.createdAt || new Date().toISOString()
+          };
+          return [updatedThread, ...prev.filter((_, idx) => idx !== targetIdx)];
+        });
       }
-      loadRooms();
       toast.showSuccess(`Đã gửi ${typeLabel} thành công! 🚀`);
     } catch (err) {
       console.error('Lỗi tải tệp lên chat:', err);
