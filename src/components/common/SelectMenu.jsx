@@ -6,6 +6,7 @@ export const SelectMenu = ({
   onChange,
   options = [],
   buttonClassName = '',
+  containerClassName = 'inline-block shrink-0',
   menuAlign = 'right',
   ariaLabel = 'Chọn tùy chọn',
 }) => {
@@ -33,7 +34,7 @@ export const SelectMenu = ({
   const current = options.find((o) => o.value === value) || options[0];
 
   return (
-    <div ref={rootRef} className="relative inline-block shrink-0">
+    <div ref={rootRef} className={`relative ${containerClassName}`}>
       <button
         type="button"
         aria-label={ariaLabel}

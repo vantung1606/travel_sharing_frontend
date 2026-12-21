@@ -12,6 +12,7 @@ import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
+import { SelectMenu } from '../common/SelectMenu';
 import { AddToTripModal } from '../../pages/user/Explore/components/AddToTripModal';
 import { itineraryApi, placeApi, chatApi } from '../../services/api';
 
@@ -706,17 +707,21 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </div>
         <div>
           <label className={labelClass}>Danh mục</label>
-          <select
+          <SelectMenu
             value={newActCategory}
-            onChange={(e) => setNewActCategory(e.target.value)}
-            className={fieldClass}
-          >
-            <option value="Tham quan">Tham quan</option>
-            <option value="Ẩm thực">Ẩm thực</option>
-            <option value="Nghỉ ngơi">Nghỉ ngơi</option>
-            <option value="Di chuyển">Di chuyển</option>
-            <option value="Mua sắm">Mua sắm</option>
-          </select>
+            onChange={(val) => setNewActCategory(val)}
+            containerClassName="w-full"
+            menuAlign="left"
+            ariaLabel="Chọn danh mục hoạt động"
+            buttonClassName={`${fieldClass} flex items-center justify-between text-left`}
+            options={[
+              { value: 'Tham quan', label: 'Tham quan' },
+              { value: 'Ẩm thực', label: 'Ẩm thực' },
+              { value: 'Nghỉ ngơi', label: 'Nghỉ ngơi' },
+              { value: 'Di chuyển', label: 'Di chuyển' },
+              { value: 'Mua sắm', label: 'Mua sắm' },
+            ]}
+          />
         </div>
         <div className="col-span-2">
           <label className={labelClass}>Ghi chú</label>
