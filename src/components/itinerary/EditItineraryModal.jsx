@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Calendar, MapPin, DollarSign, Users, Compass, Globe, Lock, Image as ImageIcon, Sparkles, Check } from 'lucide-react';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 
 const PRESET_COVERS = [
-  { label: 'Đà Nẵng Biển Xanh', url: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Đà Lạt Ngàn Hoa', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Phú Quốc Hoàng Hôn', url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Hà Giang Hùng Vĩ', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Ninh Bình Non Nước', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Sa Pa Ruộng Bậc Thang', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80' }
+  { label: 'Đà Nẵng Biển Xanh', shortLabel: 'Đà Nẵng', url: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Đà Lạt Ngàn Hoa', shortLabel: 'Đà Lạt', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Phú Quốc Hoàng Hôn', shortLabel: 'Phú Quốc', url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Hà Giang Hùng Vĩ', shortLabel: 'Hà Giang', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Ninh Bình Non Nước', shortLabel: 'Ninh Bình', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Sa Pa Ruộng Bậc Thang', shortLabel: 'Sa Pa', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80' }
 ];
 
 const TRAVEL_STYLES = [
@@ -111,20 +112,20 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/35 backdrop-blur-[2px] overflow-y-auto animate-fade-in font-display">
-      <div className="relative w-full max-w-2xl bg-white text-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-slate-200 my-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/45 backdrop-blur-[2px] overflow-y-auto animate-fade-in font-display">
+      <div className="relative w-full max-w-2xl bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[92vh] border border-ink-200/90 sm:my-auto">
         {/* Modal Header */}
-        <div className="px-6 py-4 sm:py-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50/90 border-b border-ink-200/80 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-clay-50 text-clay-600 flex items-center justify-center border border-clay-200/80 shrink-0">
               <Compass className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 truncate">
                 Chỉnh Sửa Thông Tin Chuyến Đi
               </h2>
-              <p className="text-sm text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 font-medium line-clamp-1">
                 Cập nhật tên, điểm đến, thời gian, ngân sách và phong cách du lịch
               </p>
             </div>
@@ -132,9 +133,9 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-slate-200/70 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -270,8 +271,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                     {travelStyle === style.id && <Check className="w-2.5 h-2.5" />}
                   </div>
                   <div>
-                    <p className="text-sm font-bold leading-tight">{style.label}</p>
-                    <p className="text-sm text-slate-500 leading-tight mt-0.5">{style.desc}</p>
+                    <p className="text-xs sm:text-sm font-bold leading-tight">{style.label}</p>
+                    <p className="text-xs text-slate-500 leading-snug mt-0.5">{style.desc}</p>
                   </div>
                 </button>
               ))}
@@ -280,7 +281,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Chế độ Công khai / Riêng tư */}
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
               Chế Độ Hiển Thị
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -299,8 +300,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold">Công Khai 🌐</p>
-                  <p className="text-sm text-slate-500">Mọi thành viên trên Wayfare đều xem được</p>
+                  <p className="text-sm font-bold">Công Khai</p>
+                  <p className="text-xs text-slate-500">Mọi thành viên trên Wayfare đều xem được</p>
                 </div>
               </button>
 
@@ -319,8 +320,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold">Riêng Tư 🔒</p>
-                  <p className="text-sm text-slate-500">Chỉ riêng bạn có quyền xem & chỉnh sửa</p>
+                  <p className="text-sm font-bold">Riêng Tư</p>
+                  <p className="text-xs text-slate-500">Chỉ riêng bạn & thành viên được mời xem được</p>
                 </div>
               </button>
             </div>
@@ -328,7 +329,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
 
           {/* Link ảnh bìa & Bộ gợi ý ảnh */}
           <div className="space-y-2">
-            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
               <span>Ảnh Bìa Chuyến Đi (URL)</span>
             </label>
@@ -337,40 +338,49 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
               value={coverImageUrl}
               onChange={(e) => setCoverImageUrl(e.target.value)}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition-all"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-100 transition-all"
             />
 
             {/* Ảnh xem trước & preset */}
             <div className="pt-1">
-              <p className="text-sm font-semibold text-slate-500 mb-2">Hoặc chọn nhanh ảnh tiêu biểu:</p>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {PRESET_COVERS.map((preset, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCoverImageUrl(preset.url)}
-                    className={`relative rounded-lg overflow-hidden h-14 border-2 transition-all cursor-pointer group ${
-                      coverImageUrl === preset.url ? 'border-sky-500 ring-2 ring-sky-200' : 'border-transparent opacity-75 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={preset.url} alt={preset.label} className="w-full h-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-sm font-bold py-0.5 px-1 truncate block text-center">
-                      {preset.label.split(' ')[0]}
-                    </span>
-                  </button>
-                ))}
+              <p className="text-xs font-semibold text-slate-500 mb-2">Hoặc chọn nhanh ảnh tiêu biểu:</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {PRESET_COVERS.map((preset, idx) => {
+                  const isSelected = coverImageUrl === preset.url;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setCoverImageUrl(preset.url)}
+                      className={`relative rounded-xl overflow-hidden h-16 border-2 transition-all cursor-pointer group ${
+                        isSelected ? 'border-clay-600 ring-2 ring-clay-200' : 'border-slate-200/80 opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={preset.url} alt={preset.label} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                      {isSelected && (
+                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-clay-600 text-white flex items-center justify-center shadow-xs">
+                          <Check className="w-2.5 h-2.5" />
+                        </span>
+                      )}
+                      <span className="absolute inset-x-0 bottom-1 px-2 text-white text-xs font-semibold truncate block text-left">
+                        {preset.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
         </form>
 
         {/* Modal Footer Actions */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-ink-200/80 flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100 transition-colors cursor-pointer"
           >
             Hủy Bỏ
           </button>
@@ -378,7 +388,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <span>Đang lưu...</span>
@@ -391,6 +401,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
