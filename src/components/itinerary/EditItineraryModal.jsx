@@ -1,9 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Calendar, MapPin, DollarSign, Compass, Globe, Lock, Image as ImageIcon, Check, Upload, Loader2 } from 'lucide-react';
+import { X, Calendar, MapPin, DollarSign, Users, Compass, Globe, Lock, Image as ImageIcon, Check, Upload, Loader2 } from 'lucide-react';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 import { uploadApi } from '../../services/api';
+import { SelectMenu } from '../common/SelectMenu';
+
+const GROUP_TYPES = ['Cá nhân', 'Cặp đôi', 'Bạn bè', 'Gia đình'];
+const TRAVEL_STYLES = [
+  'Nghỉ dưỡng',
+  'Phượt / Khám phá',
+  'Ẩm thực',
+  'Văn hóa & Lịch sử',
+  'Sinh thái',
+  'Check-in sống ảo',
+];
 
 export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) => {
   const toast = useToast();
@@ -16,6 +27,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) =>
   const [budgetTotal, setBudgetTotal] = useState(5000000);
   const [budgetFormatted, setBudgetFormatted] = useState('5,000,000');
   const [coverImageUrl, setCoverImageUrl] = useState('');
+  const [groupType, setGroupType] = useState('Cá nhân');
+  const [travelStyle, setTravelStyle] = useState('Nghỉ dưỡng');
   const [isPublic, setIsPublic] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
@@ -31,6 +44,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) =>
       setBudgetTotal(rawBudget);
       setBudgetFormatted(rawBudget.toLocaleString('en-US'));
       setCoverImageUrl(itinerary.coverImage || itinerary.coverImageUrl || '');
+      setGroupType(itinerary.groupType || 'Cá nhân');
+      setTravelStyle(itinerary.travelStyle || itinerary.style || 'Nghỉ dưỡng');
       setIsPublic(itinerary.isPublic !== false);
     }
   }, [itinerary, isOpen]);
@@ -88,8 +103,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) =>
         endDate: endDate || null,
         budgetTotal: Number(budgetTotal),
         coverImageUrl: coverImageUrl.trim(),
-        groupType: itinerary.groupType || 'Cá nhân',
-        travelStyle: itinerary.travelStyle || itinerary.style || 'Nghỉ dưỡng & Khám phá',
+        groupType,
+        travelStyle,
         isPublic
       };
 
@@ -226,6 +241,47 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) =>
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
                 VNĐ
               </span>
+            </div>
+          </div>
+
+          {/* Nhóm đồng hành & Phong cách du lịch (Dropdown gọn khớp CSDL) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-slate-500" />
+                <span>Nhóm Đồng Hành</span>
+              </label>
+              <SelectMenu
+                value={groupType}
+                onChange={setGroupType}
+                containerClassName="w-full"
+                menuAlign="left"
+                ariaLabel="Chọn nhóm đồng hành"
+                buttonClassName="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-100 transition-all"
+                options={Array.from(new Set([...GROUP_TYPES, ...(groupType ? [groupType] : [])])).map((g) => ({
+                  value: g,
+                  label: g,
+                }))}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-slate-500" />
+                <span>Phong Cách Du Lịch</span>
+              </label>
+              <SelectMenu
+                value={travelStyle}
+                onChange={setTravelStyle}
+                containerClassName="w-full"
+                menuAlign="left"
+                ariaLabel="Chọn phong cách du lịch"
+                buttonClassName="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-100 transition-all"
+                options={Array.from(new Set([...TRAVEL_STYLES, ...(travelStyle ? [travelStyle] : [])])).map((s) => ({
+                  value: s,
+                  label: s,
+                }))}
+              />
             </div>
           </div>
 
