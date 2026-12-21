@@ -581,7 +581,11 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         toast.error('Không thể mở nhóm chat cho lịch trình này.');
       }
     } catch (err) {
-      toast.error(err?.message || 'Bạn cần là thành viên của lịch trình để tham gia nhóm chat.');
+      const msg = err?.message || 'Bạn cần là thành viên của lịch trình để tham gia nhóm chat.';
+      toast.error(msg);
+      if (msg.includes('2 thành viên')) {
+        setSectionTab('members');
+      }
     } finally {
       setIsOpeningChat(false);
     }

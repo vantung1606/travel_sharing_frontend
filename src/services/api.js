@@ -2025,7 +2025,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2079,7 +2082,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2096,7 +2102,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2113,7 +2122,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2130,7 +2142,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2170,7 +2185,10 @@ export const placeApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json;
     } catch (err) {
@@ -2240,7 +2258,10 @@ export const provinceApi = {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data || [];
     } catch {
@@ -2277,7 +2298,10 @@ export const savedPlaceApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       return true;
     } catch (err) {
       throw err;
@@ -2293,7 +2317,10 @@ export const savedPlaceApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       return true;
     } catch (err) {
       throw err;
@@ -2375,7 +2402,10 @@ export const reviewApi = {
           ...getAuthHeader()
         }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json;
     } catch (err) {
@@ -2526,7 +2556,10 @@ export const chatApi = {
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
         body: JSON.stringify({ content, messageType, ...(clientMessageId ? { clientMessageId } : {}) })
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2542,7 +2575,10 @@ export const chatApi = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
@@ -2558,7 +2594,10 @@ export const chatApi = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
       });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.message || `HTTP error ${res.status}`);
+      }
       const json = await res.json();
       return json.data;
     } catch (err) {
