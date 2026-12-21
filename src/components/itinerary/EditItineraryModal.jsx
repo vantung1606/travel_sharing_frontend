@@ -6,12 +6,12 @@ import { useApp } from '../../context/AppContext';
 import { uploadApi } from '../../services/api';
 
 const PRESET_COVERS = [
-  { label: 'Đà Nẵng Biển Xanh', shortLabel: 'Đà Nẵng', url: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Đà Lạt Ngàn Hoa', shortLabel: 'Đà Lạt', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Phú Quốc Hoàng Hôn', shortLabel: 'Phú Quốc', url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Hà Giang Hùng Vĩ', shortLabel: 'Hà Giang', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Ninh Bình Non Nước', shortLabel: 'Ninh Bình', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Sa Pa Ruộng Bậc Thang', shortLabel: 'Sa Pa', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80' }
+  { label: 'Đà Nẵng Biển Xanh', shortLabel: 'Đà Nẵng', thumbUrl: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Đà Lạt Ngàn Hoa', shortLabel: 'Đà Lạt', thumbUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Phú Quốc Hoàng Hôn', shortLabel: 'Phú Quốc', thumbUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Hà Giang Hùng Vĩ', shortLabel: 'Hà Giang', thumbUrl: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Ninh Bình Non Nước', shortLabel: 'Ninh Bình', thumbUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' },
+  { label: 'Sa Pa Ruộng Bậc Thang', shortLabel: 'Sa Pa', thumbUrl: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80' }
 ];
 
 const TRAVEL_STYLES = [
@@ -144,8 +144,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/45 backdrop-blur-[2px] overflow-y-auto animate-fade-in font-display">
-      <div className="relative w-full max-w-2xl bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[92vh] border border-ink-200/90 sm:my-auto">
+    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/50 font-display">
+      <div className="relative w-full max-w-2xl bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[92vh] border border-ink-200/90">
         {/* Modal Header */}
         <div className="px-5 sm:px-6 py-4 bg-slate-50/90 border-b border-ink-200/80 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -171,7 +171,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
         </div>
 
         {/* Modal Body Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 custom-dropdown-scroll">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5 custom-dropdown-scroll">
           {/* Tên chuyến đi */}
           <div className="space-y-1.5">
             <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider">
@@ -415,7 +415,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                         isSelected ? 'border-clay-600 ring-2 ring-clay-200' : 'border-slate-200/80 opacity-85 hover:opacity-100'
                       }`}
                     >
-                      <img src={preset.url} alt={preset.label} className="w-full h-full object-cover" />
+                      <img src={preset.thumbUrl} alt={preset.label} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                       {isSelected && (
                         <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-clay-600 text-white flex items-center justify-center shadow-xs">
