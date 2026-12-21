@@ -1354,7 +1354,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               </button>
             )}
 
-            {!readOnly && !adminView && (isOwner || isEditor || (Array.isArray(itinerary?.members) && itinerary.members.some(m => (m.userId != null && currentUser?.id != null && String(m.userId) === String(currentUser.id)) || (m.email && currentUser?.email && m.email.toLowerCase() === currentUser.email.toLowerCase())))) && (
+            {!readOnly && !adminView && Math.max(Number(itinerary?.participantCount || 0), 1 + (Array.isArray(itinerary?.members) ? itinerary.members.length : 0)) >= 2 && (isOwner || isEditor || (Array.isArray(itinerary?.members) && itinerary.members.some(m => (m.userId != null && currentUser?.id != null && String(m.userId) === String(currentUser.id)) || (m.email && currentUser?.email && m.email.toLowerCase() === currentUser.email.toLowerCase())))) && (
               <button
                 type="button"
                 onClick={handleOpenItineraryChat}
