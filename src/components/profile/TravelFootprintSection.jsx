@@ -340,11 +340,15 @@ export const TravelFootprintSection = ({
   }, [selectedProvinceForStories, posts, itineraries]);
 
   const handleShareFootprint = () => {
-    const targetPath = !isOwnProfile && userId ? `/community?user=${userId}` : '/profile?tab=footprint';
+    const targetPath = userId ? `/community?user=${userId}&tab=footprint` : '/profile?tab=footprint';
     const shareUrl = `${window.location.origin}${targetPath}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl);
-      toast.showSuccess?.('Đã sao chép liên kết dấu chân du lịch của bạn! 🚀');
+      toast.showSuccess?.(
+        isOwnProfile
+          ? 'Đã sao chép liên kết công khai dấu chân du lịch của bạn!'
+          : `Đã sao chép liên kết dấu chân du lịch của ${userName}!`
+      );
     }
   };
 

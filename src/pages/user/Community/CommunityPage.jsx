@@ -188,6 +188,7 @@ export const CommunityPage = () => {
 
   // User Profile Modal State
   const [selectedUserIdForModal, setSelectedUserIdForModal] = useState(null);
+  const [selectedUserInitialTab, setSelectedUserInitialTab] = useState('posts');
 
   // Edit Post Modal State
   const [postToEdit, setPostToEdit] = useState(null);
@@ -1598,11 +1599,17 @@ export const CommunityPage = () => {
     }
 
     if (targetUserParam) {
+      const requestedTab = searchParams.get('tab');
+      const resolvedTab = (requestedTab === 'footprint' || requestedTab === 'itineraries' || requestedTab === 'posts')
+        ? requestedTab
+        : 'posts';
       const decodedParam = decodeURIComponent(targetUserParam).trim();
       const numericId = Number(decodedParam);
       if (Number.isFinite(numericId) && numericId > 0) {
+        setSelectedUserInitialTab(resolvedTab);
         setSelectedUserIdForModal(numericId);
         searchParams.delete('user');
+        searchParams.delete('tab');
         changed = true;
       } else {
         const cleanHandle = decodedParam.replace(/^@/, '').toLowerCase();
@@ -1612,8 +1619,10 @@ export const CommunityPage = () => {
         });
         const resolvedId = Number(matchedPost?.authorId || matchedPost?.userId || 0);
         if (resolvedId > 0) {
+          setSelectedUserInitialTab(resolvedTab);
           setSelectedUserIdForModal(resolvedId);
           searchParams.delete('user');
+          searchParams.delete('tab');
           changed = true;
         }
       }
@@ -3957,7 +3966,11 @@ export const CommunityPage = () => {
       {selectedUserIdForModal && (
         <UserProfileModal
           userId={selectedUserIdForModal}
-          onClose={() => setSelectedUserIdForModal(null)}
+          initialTab={selectedUserInitialTab}
+          onClose={() => {
+            setSelectedUserIdForModal(null);
+            setSelectedUserInitialTab('posts');
+          }}
           onSelectItinerary={(itin) => {
             const viewingUserId = selectedUserIdForModal;
             setSelectedUserIdForModal(null);

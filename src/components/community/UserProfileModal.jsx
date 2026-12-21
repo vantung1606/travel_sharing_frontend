@@ -13,8 +13,9 @@ import { UserAvatar } from '../common/UserAvatar';
 import { getUserTier } from '../../utils/tierSystem';
 import { formatDisplayDateTime, formatDisplayTimeAgo } from '../../utils/dateUtils';
 import { UniversalReportModal } from '../common/UniversalReportModal';
+import { TravelFootprintSection } from '../profile/TravelFootprintSection';
 
-export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
+export const UserProfileModal = ({ userId, initialTab = 'posts', onClose, onSelectItinerary }) => {
   const navigate = useNavigate();
   const [activeUserId, setActiveUserId] = useState(() => {
     return typeof userId === 'object' && userId !== null ? (userId.id || userId.userId) : userId;
@@ -22,7 +23,7 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [followLoading, setFollowLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState('posts'); // 'posts' | 'itineraries'
+  const [activeTab, setActiveTab] = useState(initialTab || 'posts'); // 'posts' | 'itineraries' | 'footprint'
   const [cloningItinId, setCloningItinId] = useState(null);
   const [selectedPostForDetail, setSelectedPostForDetail] = useState(null);
   const [selectedItineraryDetail, setSelectedItineraryDetail] = useState(null);
@@ -40,6 +41,12 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
       setActiveUserId(rawId);
     }
   }, [userId]);
+
+  useEffect(() => {
+    if (initialTab === 'posts' || initialTab === 'itineraries' || initialTab === 'footprint') {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab, activeUserId]);
 
   // Require auth guard helper for guests
   const requireAuth = (actionName = 'thực hiện thao tác này') => {
@@ -431,6 +438,17 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
                     {profile.itineraries?.length || 0}
                   </span>
                 </button>
+                <button
+                  onClick={() => setActiveTab('footprint')}
+                  className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-[4px] transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                    activeTab === 'footprint'
+                      ? 'bg-[#FFFDF8] text-clay-700 shadow-2xs border border-ink-200/60'
+                      : 'text-ink-500 hover:text-ink-800'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 text-clay-600" />
+                  <span>Dấu chân</span>
+                </button>
               </div>
 
               {/* Tab 1: Posts List */}
@@ -770,6 +788,19 @@ export const UserProfileModal = ({ userId, onClose, onSelectItinerary }) => {
                     </div>
                   )}
                 </div>
+              )}
+
+              {/* Tab 3: Dấu chân du lịch */}
+              {activeTab === 'footprint' && (
+                <TravelFootprintSection
+                  posts={profile.posts || []}
+                  itineraries={profile.itineraries || []}
+                  userId={profile.id}
+                  userName={profile.fullName || 'Du khách'}
+                  isOwnProfile={String(profile.id) === String(currentUser?.id)}
+                  onOpenItinerary={(itin) => setSelectedItineraryDetail(itin)}
+                  onOpenPost={(post) => setSelectedPostForDetail(post)}
+                />
               )}
 
             </div>
