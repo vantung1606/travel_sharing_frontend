@@ -1,31 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Calendar, MapPin, DollarSign, Users, Compass, Globe, Lock, Image as ImageIcon, Sparkles, Check, Upload, Loader2 } from 'lucide-react';
+import { X, Calendar, MapPin, DollarSign, Compass, Globe, Lock, Image as ImageIcon, Check, Upload, Loader2 } from 'lucide-react';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 import { uploadApi } from '../../services/api';
 
-const PRESET_COVERS = [
-  { label: 'Đà Nẵng Biển Xanh', shortLabel: 'Đà Nẵng', thumbUrl: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Đà Lạt Ngàn Hoa', shortLabel: 'Đà Lạt', thumbUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Phú Quốc Hoàng Hôn', shortLabel: 'Phú Quốc', thumbUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Hà Giang Hùng Vĩ', shortLabel: 'Hà Giang', thumbUrl: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Ninh Bình Non Nước', shortLabel: 'Ninh Bình', thumbUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' },
-  { label: 'Sa Pa Ruộng Bậc Thang', shortLabel: 'Sa Pa', thumbUrl: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=400&q=70', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80' }
-];
-
-const TRAVEL_STYLES = [
-  { id: 'Nghỉ dưỡng & Khám phá', label: 'Nghỉ dưỡng & Khám phá', desc: 'Thư giãn, thưởng ngoạn cảnh quan nhẹ nhàng' },
-  { id: 'Phượt bụi & Khám phá mạo hiểm', label: 'Phượt bụi & Mạo hiểm', desc: 'Chinh phục cung đường, trekking, cắm trại' },
-  { id: 'Ẩm thực & Check-in sống ảo', label: 'Ẩm thực & Check-in', desc: 'Quán ăn đặc sản, địa điểm chụp hình ấn tượng' },
-  { id: 'Văn hóa & Di sản lịch sử', label: 'Văn hóa & Lịch sử', desc: 'Đền chùa, bảo tàng, làng nghề truyền thống' },
-  { id: 'Gia đình & Thư giãn', label: 'Gia đình & Thư giãn', desc: 'Lộ trình thoải mái, an toàn cho mọi lứa tuổi' },
-  { id: 'Sinh thái & Thiên nhiên', label: 'Sinh thái & Thiên nhiên', desc: 'Rừng quốc gia, suối thác, đồi chè bình yên' }
-];
-
-const GROUP_TYPES = ['Cá nhân', 'Cặp đôi', 'Bạn bè', 'Gia đình'];
-
-export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, adminView = false }) => {
+export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess }) => {
   const toast = useToast();
   const { updateItineraryInBackend } = useApp();
 
@@ -36,8 +16,6 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
   const [budgetTotal, setBudgetTotal] = useState(5000000);
   const [budgetFormatted, setBudgetFormatted] = useState('5,000,000');
   const [coverImageUrl, setCoverImageUrl] = useState('');
-  const [groupType, setGroupType] = useState('Cá nhân');
-  const [travelStyle, setTravelStyle] = useState('Nghỉ dưỡng & Khám phá');
   const [isPublic, setIsPublic] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
@@ -52,9 +30,7 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
       const rawBudget = Number(itinerary.totalBudget || itinerary.budgetTotal || 5000000);
       setBudgetTotal(rawBudget);
       setBudgetFormatted(rawBudget.toLocaleString('en-US'));
-      setCoverImageUrl(itinerary.coverImage || itinerary.coverImageUrl || PRESET_COVERS[0].url);
-      setGroupType(itinerary.groupType || 'Cá nhân');
-      setTravelStyle(itinerary.travelStyle || itinerary.style || 'Nghỉ dưỡng & Khám phá');
+      setCoverImageUrl(itinerary.coverImage || itinerary.coverImageUrl || '');
       setIsPublic(itinerary.isPublic !== false);
     }
   }, [itinerary, isOpen]);
@@ -112,8 +88,8 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
         endDate: endDate || null,
         budgetTotal: Number(budgetTotal),
         coverImageUrl: coverImageUrl.trim(),
-        groupType,
-        travelStyle,
+        groupType: itinerary.groupType || 'Cá nhân',
+        travelStyle: itinerary.travelStyle || itinerary.style || 'Nghỉ dưỡng & Khám phá',
         isPublic
       };
 
@@ -253,63 +229,6 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             </div>
           </div>
 
-          {/* Nhóm đối tượng */}
-          <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-slate-500" />
-              <span>Nhóm Đồng Hành</span>
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {GROUP_TYPES.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setGroupType(type)}
-                  className={`py-2 px-3 rounded-xl text-sm font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                    groupType === type
-                      ? 'bg-sky-50 border-sky-400 text-sky-700 shadow-xs'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  {groupType === type && <Check className="w-3.5 h-3.5 text-sky-600" />}
-                  <span>{type}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Phong cách du lịch (Travel Style) */}
-          <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              {adminView ? <Compass className="w-3.5 h-3.5 text-amber-500" /> : <Sparkles className="w-3.5 h-3.5 text-amber-500" />}
-              <span>Phong Cách Du Lịch</span>
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {TRAVEL_STYLES.map((style) => (
-                <button
-                  key={style.id}
-                  type="button"
-                  onClick={() => setTravelStyle(style.id)}
-                  className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer flex items-start gap-2 ${
-                    travelStyle === style.id
-                      ? 'bg-amber-50/70 border-amber-400 text-amber-900 shadow-xs'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
-                    travelStyle === style.id ? 'bg-amber-500 border-amber-600 text-white' : 'border-slate-300 bg-white'
-                  }`}>
-                    {travelStyle === style.id && <Check className="w-2.5 h-2.5" />}
-                  </div>
-                  <div>
-                    <p className="text-xs sm:text-sm font-bold leading-tight">{style.label}</p>
-                    <p className="text-xs text-slate-500 leading-snug mt-0.5">{style.desc}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Chế độ Công khai / Riêng tư */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -374,17 +293,27 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
             />
 
             <div className="relative h-36 sm:h-40 w-full rounded-xl overflow-hidden border border-ink-200/90 bg-slate-100">
-              <img
-                src={coverImageUrl || PRESET_COVERS[0].url}
-                alt="Ảnh bìa chuyến đi"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+              {coverImageUrl ? (
+                <>
+                  <img
+                    src={coverImageUrl}
+                    alt="Ảnh bìa chuyến đi"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
+                </>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5">
+                  <ImageIcon className="w-7 h-7" />
+                  <span className="text-xs font-medium">Chưa có ảnh bìa chuyến đi</span>
+                </div>
+              )}
               <button
                 type="button"
                 disabled={isUploadingCover}
                 onClick={() => coverFileInputRef.current?.click()}
-                className="absolute bottom-3 right-3 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-60"
+                className="absolute bottom-3 right-3 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
               >
                 {isUploadingCover ? (
                   <>
@@ -398,37 +327,6 @@ export const EditItineraryModal = ({ itinerary, isOpen, onClose, onSuccess, admi
                   </>
                 )}
               </button>
-            </div>
-
-            {/* Ảnh gợi ý chọn nhanh */}
-            <div className="pt-0.5">
-              <p className="text-xs font-semibold text-slate-500 mb-2">Hoặc chọn nhanh ảnh tiêu biểu:</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {PRESET_COVERS.map((preset, idx) => {
-                  const isSelected = coverImageUrl === preset.url;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setCoverImageUrl(preset.url)}
-                      className={`relative rounded-xl overflow-hidden h-16 border-2 transition-all cursor-pointer group ${
-                        isSelected ? 'border-clay-600 ring-2 ring-clay-200' : 'border-slate-200/80 opacity-85 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={preset.thumbUrl} alt={preset.label} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                      {isSelected && (
-                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-clay-600 text-white flex items-center justify-center shadow-xs">
-                          <Check className="w-2.5 h-2.5" />
-                        </span>
-                      )}
-                      <span className="absolute inset-x-0 bottom-1 px-2 text-white text-xs font-semibold truncate block text-left">
-                        {preset.shortLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </form>
