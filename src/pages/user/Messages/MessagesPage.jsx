@@ -2529,6 +2529,33 @@ export const MessagesPage = ({
                 </div>
               </div>
 
+              {/* Banner ghim lịch trình gắn với nhóm chat chuyến đi */}
+              {currentThreadObj?.itineraryId && (
+                <div className={`${embedded ? 'px-3 py-2' : 'px-4 sm:px-6 py-2.5'} bg-amber-50/90 border-b border-amber-200/80 flex items-center justify-between gap-2 shrink-0`}>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 rounded-[4px] bg-clay-600 text-white flex items-center justify-center shrink-0">
+                      <Pin className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-clay-700 leading-tight">
+                        Lịch trình đã ghim
+                      </p>
+                      <p className="text-xs font-extrabold text-ink-900 truncate">
+                        {currentThreadObj.itineraryTitle || 'Xem lịch trình chuyến đi'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/itineraries?id=${currentThreadObj.itineraryId}`)}
+                    className="h-7 px-2.5 rounded-[5px] bg-[#FFFDF8] hover:bg-clay-600 text-clay-700 hover:text-white border border-clay-300 text-[11px] font-bold shrink-0 transition-colors cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Compass className="w-3 h-3" />
+                    <span>Xem lịch trình</span>
+                  </button>
+                </div>
+              )}
+
               {/* Lịch sử tin nhắn */}
               <div ref={chatScrollContainerRef} onScroll={handleChatScroll} className={`flex-1 min-h-0 min-w-0 overflow-y-auto ${embedded ? 'px-3' : 'px-4 sm:px-6'} py-4 space-y-3 bg-[#F8F4EC] custom-dropdown-scroll`}>
                 {isLoadingMessages ? (

@@ -479,7 +479,7 @@ export const ItineraryManagerPage = () => {
     if (!requireAuth('xóa lịch trình')) return;
     const ok = await confirm({
       title: 'Xóa lịch trình',
-      message: `Bạn có chắc chắn muốn xóa lịch trình "${itinTitle}" không?`,
+      message: `Bạn có chắc chắn muốn xóa lịch trình "${itinTitle}" không?\n\nLưu ý: Nhóm chat gắn với lịch trình này (nếu có) cũng sẽ bị xóa cùng.`,
       confirmText: 'Xóa lịch trình',
       variant: 'danger'
     });

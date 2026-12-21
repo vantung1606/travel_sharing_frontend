@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
-import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle, RefreshCw } from 'lucide-react';
+import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle, RefreshCw, MessageSquare } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch } from '../../utils/itineraryTimeUtils';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
 import { EditItineraryModal } from './EditItineraryModal';
 import { ItineraryExpensesMembersPanel } from './ItineraryExpensesMembersPanel';
 import { AddToTripModal } from '../../pages/user/Explore/components/AddToTripModal';
-import { itineraryApi, placeApi } from '../../services/api';
+import { itineraryApi, placeApi, chatApi } from '../../services/api';
 
 // Tọa độ trung tâm các tỉnh/thành phố du lịch chính tại Việt Nam
 const VIETNAM_COORDINATES = {
@@ -559,6 +560,31 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   const [mapLayer, setMapLayer] = useState('standard'); // 'standard' | 'satellite' | 'topo'
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isOpeningChat, setIsOpeningChat] = useState(false);
+  const navigate = useNavigate();
+
+  const handleOpenItineraryChat = async () => {
+    if (!itinerary?.id || isOpeningChat) return;
+    if (!currentUser) {
+      toast.error('Vui lòng đăng nhập để mở nhóm chat chuyến đi.');
+      return;
+    }
+    setIsOpeningChat(true);
+    try {
+      const room = await chatApi.openItineraryRoom(itinerary.id, currentUser.email);
+      if (room?.id) {
+        toast.success(`Đã mở nhóm chat: ${room.name || itinerary.title}`);
+        onClose?.();
+        navigate(`/messages?roomId=${room.id}`);
+      } else {
+        toast.error('Không thể mở nhóm chat cho lịch trình này.');
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Bạn cần là thành viên của lịch trình để tham gia nhóm chat.');
+    } finally {
+      setIsOpeningChat(false);
+    }
+  };
 
   const handleToggleVisibility = async () => {
     if (!itinerary?.id) return;
@@ -1325,6 +1351,19 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               >
                 <Edit3 className="w-3.5 h-3.5 text-clay-600" />
                 <span className="hidden sm:inline">Sửa</span>
+              </button>
+            )}
+
+            {!readOnly && !adminView && (isOwner || isEditor || (Array.isArray(itinerary?.members) && itinerary.members.some(m => (m.userId != null && currentUser?.id != null && String(m.userId) === String(currentUser.id)) || (m.email && currentUser?.email && m.email.toLowerCase() === currentUser.email.toLowerCase())))) && (
+              <button
+                type="button"
+                onClick={handleOpenItineraryChat}
+                disabled={isOpeningChat}
+                className="h-8 px-2.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-60"
+                title="Tạo hoặc mở nhóm chat chuyến đi"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isOpeningChat ? 'Đang mở...' : 'Chat nhóm'}</span>
               </button>
             )}
 

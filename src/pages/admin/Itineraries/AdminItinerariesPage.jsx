@@ -975,7 +975,7 @@ export const AdminItinerariesPage = () => {
                   Bạn có chắc chắn muốn xóa lịch trình <strong className="text-ink-900 font-bold">"{deleteConfirmItinerary.title}"</strong> (Điểm đến: {deleteConfirmItinerary.destination})?
                 </p>
                 <p className="text-[11px] text-rose-600 font-bold font-sans">
-                  ⚠️ Toàn bộ các điểm dừng chân, ngân sách và liên kết bài viết sẽ bị xóa vĩnh viễn khỏi CSDL MySQL và không thể hoàn tác.
+                  ⚠️ Toàn bộ các điểm dừng chân, ngân sách, nhóm chat gắn với lịch trình này và liên kết bài viết sẽ bị xóa vĩnh viễn khỏi CSDL MySQL và không thể hoàn tác.
                 </p>
               </div>
             </div>
