@@ -3321,20 +3321,27 @@ export const CommunityPage = () => {
                       label: '-- Không đính kèm chuyến đi --',
                       description: 'Đăng bài viết chia sẻ thông thường không kèm tour'
                     },
-                    ...itineraries.map(itin => ({
-                      value: String(itin.id),
-                      label: itin.title,
-                      description: `${itin.destination || 'Việt Nam'} • ${Number(itin.budgetTotal || 0).toLocaleString('vi-VN')} đ`,
-                      image: itin.coverImageUrl,
-                      badge: itin.duration ? `${itin.duration} ngày` : 'Tour'
-                    }))
+                    ...itineraries.map(itin => {
+                      const cleanTitle = String(itin.title || '').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim() || itin.title;
+                      const budgetVal = Number(itin.totalBudget ?? itin.budgetTotal ?? 0);
+                      const durationBadge = itin.duration
+                        ? (/[NĐnđ]|ngày/i.test(String(itin.duration)) ? String(itin.duration) : `${itin.duration} ngày`)
+                        : 'Tour';
+                      return {
+                        value: String(itin.id),
+                        label: cleanTitle,
+                        description: `${itin.destination || 'Việt Nam'} • ${budgetVal.toLocaleString('vi-VN')} đ`,
+                        image: itin.coverImageUrl || itin.coverImage,
+                        badge: durationBadge
+                      };
+                    })
                   ]}
                 />
 
                 {selectedTripPreview && (
                   <div className="bg-[#FFFDF8] p-3 rounded-sm border border-sky-100 flex items-center gap-3 mt-2 ">
                     <img
-                      src={selectedTripPreview.coverImageUrl || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80'}
+                      src={selectedTripPreview.coverImageUrl || selectedTripPreview.coverImage || 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80'}
                       alt={selectedTripPreview.title}
                       className="w-12 h-12 rounded-sm object-cover flex-shrink-0 border border-sky-100 bg-sky-50"
                       onError={(e) => {
@@ -3344,10 +3351,10 @@ export const CommunityPage = () => {
                     />
                     <div className="min-w-0 flex-1">
                       <h5 className="font-bold text-xs text-[#1E1A15] truncate">
-                        {selectedTripPreview.title}
+                        {String(selectedTripPreview.title || '').replace(/\s*\(\s*\d+\s*N\s*\d+\s*Đ\s*\)\s*$/i, '').trim() || selectedTripPreview.title}
                       </h5>
                       <p className="text-[11px] text-sky-600 font-semibold">
-                        Ngân sách: {Number(selectedTripPreview.budgetTotal || 0).toLocaleString('vi-VN')} đ
+                        Ngân sách: {Number(selectedTripPreview.totalBudget ?? selectedTripPreview.budgetTotal ?? 0).toLocaleString('vi-VN')} đ
                       </p>
                     </div>
                     <CheckCircle2 className="w-4 h-4 text-sky-500 flex-shrink-0" />
