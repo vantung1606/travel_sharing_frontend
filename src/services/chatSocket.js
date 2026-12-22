@@ -1,7 +1,8 @@
 import { Client } from '@stomp/stompjs';
 
-class ChatSocketService {
-  constructor() {
+export class ChatSocketService {
+  constructor(ClientClass = Client) {
+    this.ClientClass = ClientClass;
     this.client = null;
     this.subscriptions = new Map();
     this.roomCallbacks = new Map(); // roomId -> Set of callbacks
@@ -30,8 +31,10 @@ class ChatSocketService {
     if (this.client && this.client.active) {
       if (this.authToken !== nextToken) {
         this.disconnect();
-      } else if (this.isConnected && onConnected) {
-        onConnected();
+      } else if (this.isConnected) {
+        if (onConnected) onConnected();
+        return;
+      } else {
         return;
       }
     }
@@ -48,7 +51,7 @@ class ChatSocketService {
     };
     const wsUrl = getWsUrl();
 
-    this.client = new Client({
+    this.client = new this.ClientClass({
       brokerURL: wsUrl,
       reconnectDelay: 2500,
       heartbeatIncoming: 4000,
@@ -234,7 +237,7 @@ class ChatSocketService {
     this.notifListeners.set(listenerKey, listenerItem);
 
     const doSub = () => {
-      if (!this.client || !this.client.connected) return;
+      if (!this.client || !this.client.connected || listenerItem.subs.length > 0) return;
 
       if (userId) {
         try {
@@ -308,7 +311,7 @@ class ChatSocketService {
     this.userChatListeners.set(listenerKey, listenerItem);
 
     const doSub = () => {
-      if (!this.client || !this.client.connected) return;
+      if (!this.client || !this.client.connected || listenerItem.subs.length > 0) return;
 
       if (userId) {
         try {

@@ -197,8 +197,17 @@ export const AdminUsersPage = () => {
     return () => { cancelled = true; };
   }, [selectedAuditUser?.id]);
 
+  const isCallerAdmin = Array.isArray(currentUser?.roles) && currentUser.roles.includes('ROLE_ADMIN');
+  const isPrivilegedTarget = (user) => Array.isArray(user?.roles)
+    && user.roles.some(role => role === 'ROLE_ADMIN' || role === 'ROLE_MODERATOR');
+  const isAdminTarget = (user) => Array.isArray(user?.roles) && user.roles.includes('ROLE_ADMIN');
+
   // Reset password
   const handleResetPassword = async (user) => {
+    if (!isCallerAdmin && isPrivilegedTarget(user)) {
+      toast.warning('Moderator không thể đặt lại mật khẩu tài khoản quản trị hoặc giám sát viên.');
+      return;
+    }
     try {
       const result = await adminUserApi.resetPassword(user.id);
       setResetPasswordResult(result);
@@ -304,6 +313,10 @@ export const AdminUsersPage = () => {
   };
 
   const openRoleModal = (user) => {
+    if (!isCallerAdmin) {
+      toast.warning('Chỉ quản trị viên mới có thể thay đổi vai trò tài khoản.');
+      return;
+    }
     setUserToChangeRole(user);
     const currentPrimary = (user.roles && user.roles.find(r => r === 'ROLE_ADMIN')) 
       || (user.roles && user.roles.find(r => r === 'ROLE_MODERATOR')) 
@@ -314,6 +327,10 @@ export const AdminUsersPage = () => {
 
   const handleSaveRole = async () => {
     if (!userToChangeRole) return;
+    if (!isCallerAdmin) {
+      toast.warning('Chỉ quản trị viên mới có thể thay đổi vai trò tài khoản.');
+      return;
+    }
     const isSelf =
       currentUser &&
       ((currentUser.id != null && String(userToChangeRole.id) === String(currentUser.id)) ||
@@ -1129,13 +1146,27 @@ export const AdminUsersPage = () => {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => openRoleModal(selectedAuditUser)}
-                      className="py-2 rounded-[5px] bg-[#F8F4EC] hover:bg-[#EBE5D8] text-ink-700 font-serif font-bold text-xs border border-ink-200/80 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      title={!isCallerAdmin
+                        ? 'Chỉ quản trị viên mới có thể thay đổi vai trò tài khoản.'
+                        : undefined}
+                      className={`py-2 rounded-[5px] bg-[#F8F4EC] text-ink-700 font-serif font-bold text-xs border border-ink-200/80 transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                        !isCallerAdmin
+                          ? 'opacity-50 cursor-not-allowed'
+                          : 'hover:bg-[#EBE5D8]'
+                      }`}
                     >
                       <UserCog className="w-3.5 h-3.5 text-amber-700" /> Đổi vai trò
                     </button>
                     <button
                       onClick={() => handleResetPassword(selectedAuditUser)}
-                      className="py-2 rounded-[5px] bg-[#FFFDF8] hover:bg-[#F3EFE6] text-ink-700 font-serif font-bold text-xs border border-ink-200/80 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      title={!isCallerAdmin && isPrivilegedTarget(selectedAuditUser)
+                        ? 'Moderator không thể đặt lại mật khẩu tài khoản quản trị hoặc giám sát viên.'
+                        : undefined}
+                      className={`py-2 rounded-[5px] bg-[#FFFDF8] text-ink-700 font-serif font-bold text-xs border border-ink-200/80 transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                        !isCallerAdmin && isAdminTarget(selectedAuditUser)
+                          ? 'opacity-50 cursor-not-allowed'
+                          : 'hover:bg-[#F3EFE6]'
+                      }`}
                     >
                       <Lock className="w-3.5 h-3.5 text-clay-600" /> Đặt lại mật khẩu
                     </button>
