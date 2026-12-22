@@ -2369,31 +2369,6 @@ export const CommunityPage = () => {
                         )}
                       </div>
 
-                      {/* Địa điểm kèm theo hiển thị nổi bật ngay ngoài bài viết */}
-                      {(post.placeId || (post.locationTag && post.locationTag.trim() && post.locationTag.trim() !== 'Việt Nam')) && (
-                        <div>
-                          {post.placeId ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/places/${post.placeId}`);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-clay-50 hover:bg-clay-100 text-clay-700 border border-clay-200/80 text-xs font-semibold transition-colors cursor-pointer"
-                              title={`Xem chi tiết địa điểm ${post.locationTag || post.placeName}`}
-                            >
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag || post.placeName}</span>
-                            </button>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F4EC] text-[#5A5146] border border-[#1E1A15]/10 text-xs font-semibold">
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag}</span>
-                            </span>
-                          )}
-                        </div>
-                      )}
-
                     </div>
                   </div>
 
@@ -3518,31 +3493,6 @@ export const CommunityPage = () => {
                           </span>
                         )}
                       </div>
-
-                      {/* Địa điểm kèm theo hiển thị nổi bật ngay ngoài bài viết */}
-                      {(post.placeId || (post.locationTag && post.locationTag.trim() && post.locationTag.trim() !== 'Việt Nam')) && (
-                        <div>
-                          {post.placeId ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/places/${post.placeId}`);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-clay-50 hover:bg-clay-100 text-clay-700 border border-clay-200/80 text-xs font-semibold transition-colors cursor-pointer"
-                              title={`Xem chi tiết địa điểm ${post.locationTag || post.placeName}`}
-                            >
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag || post.placeName}</span>
-                            </button>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F4EC] text-[#5A5146] border border-[#1E1A15]/10 text-xs font-semibold">
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag}</span>
-                            </span>
-                          )}
-                        </div>
-                      )}
                       <p className="text-[11px] font-semibold truncate text-[#6B6154]">
                         {selectedPlacePreview.isCustom ? 'Gắn nhãn check-in riêng cho bài viết này' : `📍 ${selectedPlacePreview.address || selectedPlacePreview.city}`}
                       </p>
