@@ -2201,8 +2201,32 @@ export const CommunityPage = () => {
                             </span>
                           ) : null}
                         </div>
-                        <div className="text-xs text-[#6B6154] mt-0.5">
+                        <div className="text-xs text-[#6B6154] mt-0.5 flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
                           <span>{formatDisplayTimeAgo(post.createdAt, post.timeAgo)}</span>
+                          {(post.placeId || (post.locationTag && String(post.locationTag).trim() && String(post.locationTag).trim() !== 'Việt Nam')) && (
+                            <>
+                              <span>·</span>
+                              {post.placeId ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigate(`/places/${post.placeId}`);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-clay-700 hover:text-clay-800 hover:underline font-medium cursor-pointer"
+                                  title={`Xem chi tiết địa điểm ${post.locationTag || post.placeName}`}
+                                >
+                                  <MapPin className="w-3 h-3 text-clay-600 shrink-0" />
+                                  <span>{post.locationTag || post.placeName}</span>
+                                </button>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 font-medium text-[#5A5146]">
+                                  <MapPin className="w-3 h-3 text-clay-600 shrink-0" />
+                                  <span>{post.locationTag}</span>
+                                </span>
+                              )}
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2546,31 +2570,6 @@ export const CommunityPage = () => {
                     </div>
                   ) : (
                     <>
-                      {/* Địa điểm kèm theo hiển thị nổi bật ngay phía trên bài viết */}
-                      {(post.placeId || (post.locationTag && String(post.locationTag).trim() && String(post.locationTag).trim() !== 'Việt Nam')) && (
-                        <div>
-                          {post.placeId ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/places/${post.placeId}`);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-clay-50 hover:bg-clay-100 text-clay-700 border border-clay-200/80 text-xs font-semibold transition-colors cursor-pointer"
-                              title={`Xem chi tiết địa điểm ${post.locationTag || post.placeName}`}
-                            >
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag || post.placeName}</span>
-                            </button>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F4EC] text-[#5A5146] border border-[#1E1A15]/10 text-xs font-semibold">
-                              <MapPin className="w-3.5 h-3.5 text-clay-600 shrink-0" />
-                              <span>{post.locationTag}</span>
-                            </span>
-                          )}
-                        </div>
-                      )}
-
                       {/* Post Title & Content (Nổi bật hơn, bài viết ngắn tự động tăng cỡ chữ) */}
                       <div className="space-y-1.5 sm:space-y-2">
                         {post.title && (() => {
