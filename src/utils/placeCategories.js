@@ -11,3 +11,4 @@ export const PLACE_CATEGORIES = [
   'Cà Phê',
   'Homestay & Khách Sạn',
 ];
+

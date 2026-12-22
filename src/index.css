@@ -55,8 +55,8 @@
   html {
     font-size: 14.5px;
     scroll-behavior: smooth;
-    -webkit-font-smoothing: subpixel-antialiased;
-    -moz-osx-font-smoothing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   @media (min-width: 1024px) {

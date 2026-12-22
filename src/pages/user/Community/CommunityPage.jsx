@@ -2401,8 +2401,12 @@ export const CommunityPage = () => {
                     <div className="space-y-3">
                       {/* Sharing User's Caption/Quote */}
                       {post.content && (
-                        <div className="text-sm sm:text-base text-[#2A241D] leading-relaxed font-normal tracking-[0.015em]">
-                          <RichPostContent content={post.content} followingUsers={followingUsers} onUserClick={(uid) => setSelectedUserIdForModal(uid)} />
+                        <div className="text-sm sm:text-base text-[#17130F] leading-relaxed font-normal tracking-[0.01em]">
+                          <RichPostContent
+                            content={post.content}
+                            followingUsers={[...(followingUsers || []), ...(Array.isArray(post.taggedUsers) ? post.taggedUsers : [])]}
+                            onUserClick={(uid) => setSelectedUserIdForModal(uid)}
+                          />
                         </div>
                       )}
 
@@ -2592,14 +2596,16 @@ export const CommunityPage = () => {
                             {(() => {
                               const isExpanded = expandedPostIds.has(post.id);
                               const shouldTruncate = post.content.length > 200 && !isExpanded;
+                              const nextSpace = shouldTruncate ? post.content.indexOf(' ', 200) : -1;
                               const textToShow = shouldTruncate
-                                ? post.content.slice(0, 200).trim()
+                                ? post.content.slice(0, nextSpace > 200 && nextSpace < 235 ? nextSpace : 200).trim()
                                 : post.content;
                               const isShortNote = post.content.length <= 120 && (!post.images || post.images.length === 0) && !post.videoUrl;
+                              const knownMentionUsers = [...(followingUsers || []), ...(Array.isArray(post.taggedUsers) ? post.taggedUsers : [])];
 
                               return (
-                                <div className={isShortNote ? 'text-base font-medium text-[#1E1A15] leading-relaxed' : 'text-sm sm:text-[15px] text-[#2A241D] leading-relaxed font-normal'}>
-                                  <RichPostContent content={textToShow} followingUsers={followingUsers} onUserClick={(uid) => setSelectedUserIdForModal(uid)} />
+                                <div className={isShortNote ? 'text-base font-medium text-[#17130F] leading-relaxed' : 'text-sm sm:text-[15px] text-[#1E1A15] leading-relaxed font-normal'}>
+                                  <RichPostContent content={textToShow} followingUsers={knownMentionUsers} onUserClick={(uid) => setSelectedUserIdForModal(uid)} />
                                   <div className="flex items-center gap-2 mt-1">
                                     {shouldTruncate && (
                                       <button

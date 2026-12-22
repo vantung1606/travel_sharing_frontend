@@ -124,23 +124,24 @@ export const MentionSuggestionsDropdown = ({
  */
 export const renderTextWithMentions = (text, knownUsers = [], onUserClick = null) => {
   if (!text || typeof text !== 'string') return text;
-  if (!text.includes('@')) return text;
+  const normalizedText = text.normalize('NFC');
+  if (!normalizedText.includes('@')) return normalizedText;
 
   // Build list of valid patterns from knownUsers first, sorted longest name first
   const userPatterns = (Array.isArray(knownUsers) ? knownUsers : [])
-    .filter(u => (u.fullName || u.name))
+    .filter(u => u && (u.fullName || u.name))
     .sort((a, b) => ((b.fullName || b.name || '').length) - ((a.fullName || a.name || '').length));
 
   const escapeRegex = (s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 
   const patternParts = [];
   userPatterns.forEach(u => {
-    const name = (u.fullName || u.name || '').trim();
+    const name = (u.fullName || u.name || '').normalize('NFC').trim();
     if (name) {
       patternParts.push(`@${escapeRegex(name)}`);
     }
     if (u.handle) {
-      const cleanHandle = u.handle.replace(/^@/, '').trim();
+      const cleanHandle = u.handle.normalize('NFC').replace(/^@/, '').trim();
       if (cleanHandle) {
         patternParts.push(`@${escapeRegex(cleanHandle)}`);
       }
@@ -151,15 +152,15 @@ export const renderTextWithMentions = (text, knownUsers = [], onUserClick = null
   patternParts.push('@[A-Za-z0-9_À-ỹ]+');
 
   const combinedRegex = new RegExp(`(${patternParts.join('|')})`, 'gi');
-  const parts = text.split(combinedRegex);
+  const parts = normalizedText.split(combinedRegex);
 
   return parts.map((part, idx) => {
     if (part && part.startsWith('@') && part.length > 1) {
       const tagContent = part.slice(1);
       const matchedUser = userPatterns.find(u => {
-        const uName = (u.fullName || u.name || '').toLowerCase();
-        const uHandle = (u.handle || '').toLowerCase().replace(/^@/, '');
-        const target = tagContent.toLowerCase();
+        const uName = (u.fullName || u.name || '').normalize('NFC').trim().toLowerCase();
+        const uHandle = (u.handle || '').normalize('NFC').trim().toLowerCase().replace(/^@/, '');
+        const target = tagContent.normalize('NFC').trim().toLowerCase();
         return uName === target || uHandle === target;
       });
 
@@ -172,14 +173,14 @@ export const renderTextWithMentions = (text, knownUsers = [], onUserClick = null
               onUserClick(matchedUser.id || matchedUser);
             }
           }}
-          className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs font-bold transition-all ${
+          className={`inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-md text-xs font-bold align-baseline leading-tight transition-all ${
             matchedUser && onUserClick
-              ? 'bg-sky-50 text-sky-700 hover:bg-sky-100 hover:text-sky-800 cursor-pointer border border-sky-200/60 shadow-2xs'
-              : 'bg-sky-50/70 text-sky-600 font-semibold'
+              ? 'bg-[#FDF0E7] text-[#8C3D1F] hover:bg-[#F9E2D2] hover:text-[#6E2D14] cursor-pointer border border-[#E2B59A] shadow-sm'
+              : 'bg-[#FBF2EC] text-[#93422A] border border-[#EFCDBC] font-semibold'
           }`}
           title={matchedUser ? `Xem hồ sơ của ${matchedUser.fullName || matchedUser.name}` : undefined}
         >
-          <AtSign className="w-3 h-3 text-sky-500 shrink-0 inline" />
+          <AtSign className="w-3.5 h-3.5 text-[#B0522F] shrink-0 inline" />
           <span>{tagContent}</span>
         </span>
       );

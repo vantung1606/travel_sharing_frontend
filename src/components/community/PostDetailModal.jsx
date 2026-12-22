@@ -745,7 +745,11 @@ export const PostDetailModal = ({
                 {/* Sharing User's Caption */}
                 {post.content && (
                   <div className="text-slate-800 text-sm sm:text-base leading-relaxed font-normal">
-                    <RichPostContent content={post.content} followingUsers={followingUsers} onUserClick={onAuthorClick} />
+                    <RichPostContent
+                      content={post.content}
+                      followingUsers={[...(followingUsers || []), ...(Array.isArray(post.taggedUsers) ? post.taggedUsers : [])]}
+                      onUserClick={onAuthorClick}
+                    />
                   </div>
                 )}
 
@@ -806,7 +810,11 @@ export const PostDetailModal = ({
                     )}
                     {post.sharedPost.content && (
                       <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        <RichPostContent content={post.sharedPost.content} followingUsers={followingUsers} onUserClick={onAuthorClick} />
+                        <RichPostContent
+                          content={post.sharedPost.content}
+                          followingUsers={[...(followingUsers || []), ...(Array.isArray(post.sharedPost?.taggedUsers) ? post.sharedPost.taggedUsers : [])]}
+                          onUserClick={onAuthorClick}
+                        />
                       </div>
                     )}
                   </div>
@@ -878,7 +886,11 @@ export const PostDetailModal = ({
 
                 {/* Post Content */}
                 <div className="text-slate-700 text-sm sm:text-[15px] leading-relaxed font-normal">
-                  <RichPostContent content={post.content} followingUsers={followingUsers} onUserClick={onAuthorClick} />
+                  <RichPostContent
+                    content={post.content}
+                    followingUsers={[...(followingUsers || []), ...(Array.isArray(post.taggedUsers) ? post.taggedUsers : [])]}
+                    onUserClick={onAuthorClick}
+                  />
                 </div>
 
                 {/* Multimedia: Video Player */}
