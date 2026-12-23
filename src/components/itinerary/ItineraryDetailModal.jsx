@@ -538,17 +538,54 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     return false;
   }, [readOnly, currentUser, itinerary, myItineraries]);
 
-  // Thành viên có quyền EDITOR được thêm/sửa/xóa/sắp xếp các điểm dừng
+  // Đồng bộ danh sách thành viên trực tiếp từ CSDL MySQL (Single Source of Truth)
+  // để khi OWNER vừa cấp quyền EDITOR/VIEWER hoặc mở từ Cộng đồng/Hồ sơ, quyền sửa cập nhật ngay.
+  const [fetchedMembers, setFetchedMembers] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const rawId = itinerary?.id;
+    const isNumericId = rawId != null && /^\d+$/.test(String(rawId));
+    if (adminView || !currentUser?.email || !isNumericId) {
+      setFetchedMembers(null);
+      return;
+    }
+    itineraryApi.getItineraryById(rawId, currentUser.email)
+      .then((detail) => {
+        if (!active || !detail) return;
+        setFetchedMembers(Array.isArray(detail.members) ? detail.members : []);
+      })
+      .catch(() => {
+        if (active) setFetchedMembers(null);
+      });
+    return () => { active = false; };
+  }, [adminView, currentUser?.email, itinerary?.id]);
+
+  const effectiveMembers = useMemo(() => {
+    if (Array.isArray(fetchedMembers)) return fetchedMembers;
+    return Array.isArray(itinerary?.members) ? itinerary.members : [];
+  }, [fetchedMembers, itinerary?.members]);
+
+  // Thành viên thuộc chuyến đi (OWNER / EDITOR / VIEWER)
+  const isMember = useMemo(() => {
+    if (!currentUser) return false;
+    return effectiveMembers.some((m) => {
+      const sameId = m.userId != null && currentUser.id != null && String(m.userId) === String(currentUser.id);
+      const sameEmail = m.email && currentUser.email && m.email.toLowerCase() === currentUser.email.toLowerCase();
+      return sameId || sameEmail;
+    });
+  }, [currentUser, effectiveMembers]);
+
+  // Thành viên có quyền EDITOR được thêm/sửa/xóa/sắp xếp các điểm dừng (kể cả khi mở từ Cộng đồng/Hồ sơ)
   const isEditor = useMemo(() => {
-    if (readOnly || !currentUser || !Array.isArray(itinerary?.members)) return false;
-    return itinerary.members.some((m) => {
+    if (adminView || !currentUser) return false;
+    return effectiveMembers.some((m) => {
       const sameId = m.userId != null && currentUser.id != null && String(m.userId) === String(currentUser.id);
       const sameEmail = m.email && currentUser.email && m.email.toLowerCase() === currentUser.email.toLowerCase();
       return (sameId || sameEmail) && String(m.role || '').toUpperCase() === 'EDITOR';
     });
-  }, [readOnly, currentUser, itinerary]);
+  }, [adminView, currentUser, effectiveMembers]);
 
-  const canEditDetails = !readOnly && (isOwner || isEditor);
+  const canEditDetails = !adminView && (isOwner || isEditor);
   // Tab chính của modal: 'schedule' (Lịch trình) | 'expenses' (Chi tiêu) | 'members' (Bạn đồng hành)
   const [sectionTab, setSectionTab] = useState('schedule');
   // 'all' hoặc index 0, 1, 2...
@@ -1391,7 +1428,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
               </button>
             )}
 
-            {!readOnly && !adminView && Math.max(Number(itinerary?.participantCount || 0), 1 + (Array.isArray(itinerary?.members) ? itinerary.members.length : 0)) >= 2 && (isOwner || isEditor || (Array.isArray(itinerary?.members) && itinerary.members.some(m => (m.userId != null && currentUser?.id != null && String(m.userId) === String(currentUser.id)) || (m.email && currentUser?.email && m.email.toLowerCase() === currentUser.email.toLowerCase())))) && (
+            {!adminView && Math.max(Number(itinerary?.participantCount || 0), 1 + effectiveMembers.length) >= 2 && (isOwner || isEditor || isMember) && (
               <button
                 type="button"
                 onClick={handleOpenItineraryChat}
