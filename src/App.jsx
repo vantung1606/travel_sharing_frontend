@@ -69,6 +69,7 @@ const AdminBroadcastPage = lazyRetry(() => import('./pages/admin/Broadcast/Admin
 const AdminMaintenancePage = lazyRetry(() => import('./pages/admin/Maintenance/AdminMaintenancePage').then(m => ({ default: m.AdminMaintenancePage })));
 const AdminSystemMonitoringPage = lazyRetry(() => import('./pages/admin/SystemMonitoring/AdminSystemMonitoringPage').then(m => ({ default: m.AdminSystemMonitoringPage })));
 const AdminAuditLogsPage = lazyRetry(() => import('./pages/admin/AuditLogs/AdminAuditLogsPage').then(m => ({ default: m.AdminAuditLogsPage })));
+const TelegramMiniAppPage = lazyRetry(() => import('./pages/admin/TelegramMiniApp/TelegramMiniAppPage').then(m => ({ default: m.TelegramMiniAppPage })));
 
 import { MaintenanceScreen } from './components/common/MaintenanceScreen';
 import { publicConfigApi } from './services/api';
@@ -80,6 +81,7 @@ const AppContent = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isAdminPath = location.pathname.startsWith('/admin');
+  const isTgAdminPath = location.pathname.startsWith('/tg-admin');
   const isMessagesPath = location.pathname.startsWith('/messages');
   const { isLoggedIn, currentUser, addNewNotification } = useApp();
   const toast = useToast();
@@ -312,7 +314,11 @@ const AppContent = () => {
         <div className="h-full bg-gradient-to-r from-clay-500 via-amber-500 to-clay-600 animate-top-progress shadow-xs" />
       </div>
 
-      {!isAdminPath ? (
+      {isTgAdminPath ? (
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <TelegramMiniAppPage />
+        </Suspense>
+      ) : !isAdminPath ? (
         /* USER PORTAL LAYOUT */
         <div ref={userPortalRef} className={`user-portal min-h-screen flex flex-col ${isMessagesPath ? '' : 'pb-[calc(5rem+var(--wf-safe-bottom))] md:pb-0'}`}>
           <Navbar />
