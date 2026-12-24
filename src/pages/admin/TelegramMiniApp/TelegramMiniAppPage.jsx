@@ -45,19 +45,37 @@ export const TelegramMiniAppPage = () => {
   const [userQuery, setUserQuery] = useState('');
 
   useEffect(() => {
-    const tg = typeof window !== 'undefined' ? window.Telegram?.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      setInitData(tg.initData || '');
-      if (!tg.initData) {
+    let attempts = 0;
+    const maxAttempts = 20; // đợi tối đa 2 giây nếu SDK telegram-web-app.js tải chậm
+    let timer = null;
+
+    const initTelegram = () => {
+      const tg = typeof window !== 'undefined' ? window.Telegram?.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.initData) {
+          setInitData(tg.initData);
+          setAuthError('');
+          return;
+        }
         setAuthError('Hãy mở trang này từ nút "Mở Bảng Quản Trị" (/app) trong Bot Telegram của Admin.');
         setLoading(false);
+        return;
       }
-    } else {
-      setAuthError('Không phát hiện Telegram WebApp. Vui lòng mở từ Bot Telegram của Admin.');
-      setLoading(false);
-    }
+      attempts += 1;
+      if (attempts < maxAttempts) {
+        timer = setTimeout(initTelegram, 100);
+      } else {
+        setAuthError('Không phát hiện Telegram WebApp. Vui lòng mở từ nút /app trong Bot Telegram của Admin (không mở bằng trình duyệt thường).');
+        setLoading(false);
+      }
+    };
+
+    initTelegram();
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const requestApi = useCallback(
