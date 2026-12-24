@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Wallet, Users, Plus, Trash2, UserPlus, Loader2, ArrowRight, LogOut } from 'lucide-react';
-import { itineraryApi } from '../../services/api';
+import { itineraryApi, chatApi } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../common/Toast';
 import { SelectMenu } from '../common/SelectMenu';
@@ -40,6 +40,9 @@ export const ItineraryExpensesMembersPanel = ({
   const [memberEmail, setMemberEmail] = useState('');
   const [memberRole, setMemberRole] = useState('VIEWER');
   const [submittingMember, setSubmittingMember] = useState(false);
+  const [memberSuggestions, setMemberSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingUsers, setSearchingUsers] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!isValidId) return;
@@ -63,6 +66,45 @@ export const ItineraryExpensesMembersPanel = ({
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Gợi ý tài khoản Wayfare khi gõ email / tên để mời bạn đồng hành
+  useEffect(() => {
+    if (!isOwner || mode !== 'members') return;
+    const kw = memberEmail.trim();
+    if (!kw) {
+      setMemberSuggestions([]);
+      setSearchingUsers(false);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setSearchingUsers(true);
+      try {
+        const list = await chatApi.getAvailableUsers(kw, currentUser?.email);
+        if (cancelled) return;
+        const existingEmails = new Set(
+          [
+            detailCreator.email || creatorEmail || '',
+            ...members.map((m) => m.email || ''),
+          ]
+            .map((e) => String(e).trim().toLowerCase())
+            .filter(Boolean)
+        );
+        const filtered = (Array.isArray(list) ? list : [])
+          .filter((u) => u?.email && !existingEmails.has(String(u.email).trim().toLowerCase()))
+          .slice(0, 6);
+        setMemberSuggestions(filtered);
+      } catch {
+        if (!cancelled) setMemberSuggestions([]);
+      } finally {
+        if (!cancelled) setSearchingUsers(false);
+      }
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOwner, mode, memberEmail, currentUser?.email, detailCreator.email, creatorEmail, members]);
 
   if (!isValidId) {
     return (
@@ -271,13 +313,62 @@ export const ItineraryExpensesMembersPanel = ({
               Mời bạn đồng hành qua email
             </label>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input
-                type="email"
-                placeholder="Nhập email tài khoản Wayfare..."
-                value={memberEmail}
-                onChange={(e) => setMemberEmail(e.target.value)}
-                className="flex-1 min-w-0 h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 transition-colors"
-              />
+              <div className="relative flex-1 min-w-0">
+                <input
+                  type="email"
+                  autoComplete="off"
+                  placeholder="Nhập email hoặc tên tài khoản Wayfare..."
+                  value={memberEmail}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setShowSuggestions(false);
+                  }}
+                  onChange={(e) => {
+                    setMemberEmail(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  className="w-full min-w-0 h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-clay-500 transition-colors"
+                />
+                {showSuggestions && memberEmail.trim().length > 0 && (searchingUsers || memberSuggestions.length > 0) && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden max-h-60 overflow-y-auto">
+                    {searchingUsers && memberSuggestions.length === 0 ? (
+                      <div className="px-3.5 py-2.5 text-xs text-slate-400 flex items-center gap-2">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Đang tìm tài khoản Wayfare...
+                      </div>
+                    ) : (
+                      memberSuggestions.map((u) => {
+                        const displayName = u.fullName || u.name || u.email;
+                        return (
+                          <button
+                            key={u.id || u.email}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setMemberEmail(u.email);
+                              setShowSuggestions(false);
+                            }}
+                            className="w-full px-3.5 py-2 text-left hover:bg-amber-50/70 transition-colors flex items-center gap-2.5 border-b border-slate-100 last:border-0"
+                          >
+                            {u.avatarUrl ? (
+                              <img src={u.avatarUrl} alt={displayName} className="w-7 h-7 rounded-full object-cover shrink-0 border border-slate-200" />
+                            ) : (
+                              <div className="w-7 h-7 rounded-full bg-clay-100 text-clay-700 text-xs font-bold flex items-center justify-center shrink-0">
+                                {String(displayName).charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold text-slate-800 truncate">{displayName}</div>
+                              <div className="text-[11px] text-slate-500 truncate">{u.email}</div>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
               <SelectMenu
                 value={memberRole}
                 onChange={setMemberRole}
