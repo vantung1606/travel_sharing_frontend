@@ -23,8 +23,7 @@ const API_BASE =
 const TABS = [
   { id: 'overview', label: 'Tổng quan', icon: BarChart3 },
   { id: 'places', label: 'Địa điểm', icon: MapPin },
-  { id: 'reports', label: 'Báo cáo', icon: Flag },
-  { id: 'posts', label: 'Bài viết', icon: FileText },
+  { id: 'moderation', label: 'Kiểm duyệt', icon: Flag },
   { id: 'users', label: 'Người dùng', icon: Users },
 ];
 
@@ -32,6 +31,7 @@ export const TelegramMiniAppPage = () => {
   const toast = useToast();
   const [initData, setInitData] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
+  const [modSubTab, setModSubTab] = useState('reports'); // 'reports' | 'posts'
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -207,14 +207,17 @@ export const TelegramMiniAppPage = () => {
                 { label: 'Người dùng', value: stats?.users ?? '—', color: 'text-stone-900' },
                 { label: 'Địa điểm hoạt động', value: stats?.activePlaces ?? '—', color: 'text-emerald-700' },
                 { label: 'Địa điểm chờ duyệt', value: stats?.pendingPlaces ?? '—', color: 'text-orange-600', tab: 'places' },
-                { label: 'Báo cáo chờ xử lý', value: stats?.pendingReports ?? '—', color: 'text-rose-600', tab: 'reports' },
-                { label: 'Bài viết chờ duyệt', value: stats?.pendingPosts ?? '—', color: 'text-amber-600', tab: 'posts' },
+                { label: 'Báo cáo chờ xử lý', value: stats?.pendingReports ?? '—', color: 'text-rose-600', tab: 'moderation', subTab: 'reports' },
+                { label: 'Bài viết chờ duyệt', value: stats?.pendingPosts ?? '—', color: 'text-amber-600', tab: 'moderation', subTab: 'posts' },
                 { label: 'Lịch trình công khai', value: stats?.publicItineraries ?? '—', color: 'text-sky-700' },
               ].map((card) => (
                 <button
                   key={card.label}
                   type="button"
-                  onClick={() => card.tab && setActiveTab(card.tab)}
+                  onClick={() => {
+                    if (card.subTab) setModSubTab(card.subTab);
+                    if (card.tab) setActiveTab(card.tab);
+                  }}
                   className={`text-left bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-sm ${card.tab ? 'active:scale-[0.98] transition' : ''}`}
                 >
                   <div className="text-[11px] font-medium text-stone-500">{card.label}</div>
@@ -300,83 +303,109 @@ export const TelegramMiniAppPage = () => {
           </div>
         )}
 
-        {activeTab === 'reports' && (
+        {activeTab === 'moderation' && (
           <div className="space-y-3">
-            <h2 className="text-sm font-bold px-0.5">Báo cáo chờ xử lý ({reports.length})</h2>
-            {reports.length === 0 ? (
-              <div className="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border border-stone-200/80">
-                Hiện không có báo cáo nào chờ xử lý.
-              </div>
-            ) : (
-              reports.map((r) => (
-                <div key={r.id} className="bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                      {r.targetType} #{r.targetId}
-                    </span>
-                    <span className="text-[11px] text-stone-400">#{r.id}</span>
-                  </div>
-                  <h3 className="text-sm font-bold">{r.targetTitle}</h3>
-                  <p className="text-xs text-stone-600">
-                    <b>{r.category}:</b> {r.reason}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      disabled={busyId === `report-${r.id}`}
-                      onClick={() => runAction(`report-${r.id}`, () => requestApi(`/reports/${r.id}/resolve`, { method: 'POST' }), `Đã xử lý #${r.id}`)}
-                      className="py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
-                    >
-                      Xử lý (Ẩn/Xóa)
-                    </button>
-                    <button
-                      disabled={busyId === `report-${r.id}`}
-                      onClick={() => runAction(`report-${r.id}`, () => requestApi(`/reports/${r.id}/dismiss`, { method: 'POST' }), `Đã bác bỏ #${r.id}`)}
-                      className="py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-semibold active:scale-95 transition disabled:opacity-50"
-                    >
-                      Bác bỏ
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
+            {/* Đồng bộ cách gom nhóm "Bài viết & Báo cáo" của Web Admin */}
+            <div className="grid grid-cols-2 gap-1.5 bg-stone-200/70 p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setModSubTab('reports')}
+                className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                  modSubTab === 'reports' ? 'bg-white text-rose-700 shadow-sm' : 'text-stone-600'
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5" />
+                Báo cáo ({reports.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setModSubTab('posts')}
+                className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                  modSubTab === 'posts' ? 'bg-white text-orange-700 shadow-sm' : 'text-stone-600'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Bài viết ({posts.length})
+              </button>
+            </div>
 
-        {activeTab === 'posts' && (
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold px-0.5">Bài viết chờ kiểm duyệt ({posts.length})</h2>
-            {posts.length === 0 ? (
-              <div className="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border border-stone-200/80">
-                Hiện không có bài viết nào chờ kiểm duyệt.
-              </div>
-            ) : (
-              posts.map((p) => (
-                <div key={p.id} className="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm">
-                  {p.imageUrl && (
-                    <img src={p.imageUrl} alt={p.title} className="w-full h-36 object-cover bg-stone-100" />
-                  )}
-                  <div className="p-3.5 space-y-2">
-                    <h3 className="text-sm font-bold">{p.title || `Bài viết #${p.id}`}</h3>
-                    <p className="text-xs text-stone-500">Tác giả: {p.authorName}</p>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button
-                        disabled={busyId === `post-${p.id}`}
-                        onClick={() => runAction(`post-${p.id}`, () => requestApi(`/posts/${p.id}/approve`, { method: 'POST' }), `Đã duyệt bài #${p.id}`)}
-                        className="py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
-                      >
-                        Duyệt hiện
-                      </button>
-                      <button
-                        disabled={busyId === `post-${p.id}`}
-                        onClick={() => runAction(`post-${p.id}`, () => requestApi(`/posts/${p.id}/hide`, { method: 'POST' }), `Đã ẩn bài #${p.id}`)}
-                        className="py-2 rounded-xl bg-stone-800 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
-                      >
-                        Ẩn bài
-                      </button>
-                    </div>
+            {modSubTab === 'reports' && (
+              <div className="space-y-3">
+                {reports.length === 0 ? (
+                  <div className="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border border-stone-200/80">
+                    Hiện không có báo cáo nào chờ xử lý.
                   </div>
-                </div>
-              ))
+                ) : (
+                  reports.map((r) => (
+                    <div key={r.id} className="bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-sm space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          {r.targetType} #{r.targetId}
+                        </span>
+                        <span className="text-[11px] text-stone-400">#{r.id}</span>
+                      </div>
+                      <h3 className="text-sm font-bold">{r.targetTitle}</h3>
+                      <p className="text-xs text-stone-600">
+                        <b>{r.category}:</b> {r.reason}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                          disabled={busyId === `report-${r.id}`}
+                          onClick={() => runAction(`report-${r.id}`, () => requestApi(`/reports/${r.id}/resolve`, { method: 'POST' }), `Đã xử lý #${r.id}`)}
+                          className="py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
+                        >
+                          Xử lý (Ẩn/Xóa)
+                        </button>
+                        <button
+                          disabled={busyId === `report-${r.id}`}
+                          onClick={() => runAction(`report-${r.id}`, () => requestApi(`/reports/${r.id}/dismiss`, { method: 'POST' }), `Đã bác bỏ #${r.id}`)}
+                          className="py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-semibold active:scale-95 transition disabled:opacity-50"
+                        >
+                          Bác bỏ
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {modSubTab === 'posts' && (
+              <div className="space-y-3">
+                {posts.length === 0 ? (
+                  <div className="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border border-stone-200/80">
+                    Hiện không có bài viết nào chờ kiểm duyệt.
+                  </div>
+                ) : (
+                  posts.map((p) => (
+                    <div key={p.id} className="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm">
+                      {p.imageUrl && (
+                        <img src={p.imageUrl} alt={p.title} className="w-full h-36 object-cover bg-stone-100" />
+                      )}
+                      <div className="p-3.5 space-y-2">
+                        <h3 className="text-sm font-bold">{p.title || `Bài viết #${p.id}`}</h3>
+                        <p className="text-xs text-stone-500">Tác giả: {p.authorName}</p>
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <button
+                            disabled={busyId === `post-${p.id}`}
+                            onClick={() => runAction(`post-${p.id}`, () => requestApi(`/posts/${p.id}/approve`, { method: 'POST' }), `Đã duyệt bài #${p.id}`)}
+                            className="py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
+                          >
+                            Duyệt hiện
+                          </button>
+                          <button
+                            disabled={busyId === `post-${p.id}`}
+                            onClick={() => runAction(`post-${p.id}`, () => requestApi(`/posts/${p.id}/hide`, { method: 'POST' }), `Đã ẩn bài #${p.id}`)}
+                            className="py-2 rounded-xl bg-stone-800 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-50"
+                          >
+                            Ẩn bài
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             )}
           </div>
         )}
@@ -453,7 +482,7 @@ export const TelegramMiniAppPage = () => {
           const Icon = t.icon;
           const active = activeTab === t.id;
           const badge =
-            t.id === 'places' ? places.length : t.id === 'reports' ? reports.length : t.id === 'posts' ? posts.length : 0;
+            t.id === 'places' ? places.length : t.id === 'moderation' ? reports.length + posts.length : 0;
           return (
             <button
               key={t.id}
