@@ -879,7 +879,7 @@ export const AdminUsersPage = () => {
                                   )}
                                 </div>
                                 <div className="text-ink-400 font-mono text-[10px] truncate">
-                                  {user.handle || ('@' + (user.email ? user.email.split('@')[0] : 'user'))} • #USR-{user.id}
+                                  {user.handle ? `@${String(user.handle).replace(/^@+/, '')}` : ('@' + (user.email ? user.email.split('@')[0] : 'user'))} • #USR-{user.id}
                                 </div>
                               </div>
                             </div>
@@ -1044,7 +1044,7 @@ export const AdminUsersPage = () => {
                       <span className="font-mono text-[10px] text-ink-400">#USR-{selectedAuditUser.id}</span>
                     </div>
                     <p className="text-xs text-ink-500 truncate mt-0.5">
-                      {selectedAuditUser.handle ? `@${selectedAuditUser.handle} • ` : ''}{selectedAuditUser.email}
+                      {selectedAuditUser.handle ? `@${String(selectedAuditUser.handle).replace(/^@+/, '')} • ` : ''}{selectedAuditUser.email}
                     </p>
                     <div className="mt-1.5 flex items-center gap-2 text-xs">
                       {selectedAuditUser.status === 'LOCKED' ? (
