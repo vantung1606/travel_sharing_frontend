@@ -5,12 +5,7 @@ import {
 } from 'lucide-react';
 import { findTimeConflict, suggestNextFreeTime, normalizeHHMM } from '../../../../utils/itineraryTimeUtils';
 
-const TIME_SLOT_PRESETS = [
-  { id: 'morning', label: 'Buổi sáng', time: '08:30:00', displayTime: '08:30 - 11:30', icon: '🌅' },
-  { id: 'afternoon', label: 'Buổi chiều', time: '14:00:00', displayTime: '14:00 - 17:00', icon: '☀️' },
-  { id: 'evening', label: 'Buổi tối', time: '18:30:00', displayTime: '18:30 - 21:00', icon: '🌙' },
-  { id: 'custom', label: 'Tùy chỉnh giờ', time: '09:00:00', displayTime: 'Giờ cụ thể', icon: '⏱️' },
-];
+const QUICK_TIME_SUGGESTIONS = ['08:30', '10:00', '14:00', '16:00', '18:30', '20:00'];
 
 const CATEGORY_PRESETS = [
   'Tham quan', 'Ăn uống', 'Check-in chụp ảnh', 'Vui chơi giải trí', 'Thư giãn nghỉ dưỡng'
@@ -28,8 +23,7 @@ export const AddToTripModal = ({
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [selectedDayNumber, setSelectedDayNumber] = useState(1);
   const [customDaysCount, setCustomDaysCount] = useState(null);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState('morning');
-  const [customTime, setCustomTime] = useState('09:00');
+  const [customTime, setCustomTime] = useState('08:30');
   const [category, setCategory] = useState('Tham quan');
   const [estimatedCost, setEstimatedCost] = useState(0);
   const [note, setNote] = useState('');
@@ -41,8 +35,7 @@ export const AddToTripModal = ({
       setSelectedTrip(null);
       setSelectedDayNumber(1);
       setCustomDaysCount(null);
-      setSelectedTimeSlot('morning');
-      setCustomTime('09:00');
+      setCustomTime('08:30');
       setCategory(item.category || 'Tham quan');
       const rawPrice = Number(item.ticketPrice) || 0;
       setEstimatedCost(rawPrice);
@@ -112,39 +105,20 @@ export const AddToTripModal = ({
     setSelectedDayNumber(nextDays);
   };
 
-  const activeSelectedHHMM = selectedTimeSlot === 'custom'
-    ? (normalizeHHMM(customTime) || '09:00')
-    : (normalizeHHMM(TIME_SLOT_PRESETS.find((p) => p.id === selectedTimeSlot)?.time) || '08:30');
-  const timeConflict = selectedTrip ? findTimeConflict(selectedTrip, selectedDayNumber, activeSelectedHHMM) : null;
+  const activeSelectedHHMM = normalizeHHMM(customTime);
+  const timeConflict = selectedTrip && activeSelectedHHMM
+    ? findTimeConflict(selectedTrip, selectedDayNumber, activeSelectedHHMM)
+    : null;
   const suggestedFreeTime = selectedTrip && timeConflict
     ? suggestNextFreeTime(selectedTrip, selectedDayNumber, activeSelectedHHMM)
     : null;
 
   const handleConfirmAdd = async () => {
-    if (!selectedTrip || timeConflict) return;
+    if (!selectedTrip || !activeSelectedHHMM || timeConflict) return;
     setIsSubmitting(true);
 
-    let finalStartTime = '09:00:00';
-    let timeSlotLabel = 'Buổi sáng (08:30)';
-
-    if (selectedTimeSlot === 'custom') {
-      const m = String(customTime || '').trim().match(/^(\d{1,2}):(\d{2})$/);
-      if (m) {
-        const hh = String(Math.min(23, Math.max(0, parseInt(m[1], 10)))).padStart(2, '0');
-        const mm = String(Math.min(59, Math.max(0, parseInt(m[2], 10)))).padStart(2, '0');
-        finalStartTime = `${hh}:${mm}:00`;
-        timeSlotLabel = `${hh}:${mm}`;
-      } else {
-        finalStartTime = '09:00:00';
-        timeSlotLabel = '09:00';
-      }
-    } else {
-      const preset = TIME_SLOT_PRESETS.find((p) => p.id === selectedTimeSlot);
-      if (preset) {
-        finalStartTime = preset.time;
-        timeSlotLabel = `${preset.label} (${preset.displayTime})`;
-      }
-    }
+    const finalStartTime = `${activeSelectedHHMM}:00`;
+    const timeSlotLabel = activeSelectedHHMM;
 
     try {
       await onAddToTrip({
@@ -363,93 +337,102 @@ export const AddToTripModal = ({
               </div>
             </div>
 
-            {/* Mục 2: Chọn Buổi / Khung giờ */}
-            <div className="space-y-2 pt-1">
-              <label className="text-sm font-bold text-ink-800 flex items-center gap-1.5">
+            {/* Mục 2: Nhập giờ bắt đầu & kiểm tra trùng giờ trực tiếp */}
+            <div className="space-y-2.5 pt-1">
+              <label htmlFor="customTimeInput" className="text-sm font-bold text-ink-800 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-sky-600" />
-                <span>2. Khung giờ dự kiến trong ngày</span>
+                <span>2. Giờ bắt đầu trong ngày</span>
               </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {TIME_SLOT_PRESETS.map((preset) => {
-                  const isSelected = selectedTimeSlot === preset.id;
-                  const presetConflict = preset.id !== 'custom' && selectedTrip
-                    ? findTimeConflict(selectedTrip, selectedDayNumber, preset.time)
+              <div
+                className={`flex flex-wrap items-center gap-3 p-3 rounded-lg border transition-colors ${
+                  timeConflict
+                    ? 'bg-amber-50/60 border-amber-300'
+                    : activeSelectedHHMM
+                      ? 'bg-white border-ink-200 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500'
+                      : 'bg-rose-50/40 border-rose-300'
+                }`}
+              >
+                <input
+                  id="customTimeInput"
+                  type="time"
+                  value={customTime}
+                  onChange={(e) => setCustomTime(e.target.value)}
+                  className="px-3 py-1.5 rounded-md border border-ink-200 bg-[#FFFDF8] text-base font-bold text-ink-800 focus:outline-none focus:ring-2 focus:ring-sky-500 min-w-[132px]"
+                />
+                <span className="text-xs text-ink-400">
+                  Định dạng 24h • Tự động sắp xếp theo giờ & kiểm tra trùng lịch
+                </span>
+              </div>
+
+              {/* Gợi ý nhanh */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-ink-400 mr-1">Gợi ý nhanh:</span>
+                {QUICK_TIME_SUGGESTIONS.map((timeStr) => {
+                  const isActive = activeSelectedHHMM === timeStr;
+                  const chipConflict = selectedTrip
+                    ? findTimeConflict(selectedTrip, selectedDayNumber, timeStr)
                     : null;
                   return (
                     <button
-                      key={preset.id}
+                      key={timeStr}
                       type="button"
-                      onClick={() => setSelectedTimeSlot(preset.id)}
-                      className={`relative min-h-[66px] h-full p-3 rounded-lg border text-left transition-all cursor-pointer flex items-center gap-3 ${
-                        isSelected
-                          ? presetConflict
-                            ? 'border-amber-500 bg-amber-50/80 text-amber-900 ring-1 ring-amber-400 shadow-sm'
-                            : 'border-sky-600 bg-sky-50/80 text-sky-900 ring-1 ring-sky-500 shadow-sm'
-                          : presetConflict
-                            ? 'border-amber-200 bg-amber-50/35 hover:border-amber-300 hover:bg-amber-50/60 text-ink-700'
-                            : 'border-ink-200 bg-white hover:border-sky-300 hover:bg-[#F8F4EC] text-ink-700'
+                      onClick={() => setCustomTime(timeStr)}
+                      title={chipConflict ? `Đã có "${chipConflict.existingTitle}"` : `Chọn giờ ${timeStr}`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                        isActive
+                          ? chipConflict
+                            ? 'bg-amber-100 border-amber-500 text-amber-900 ring-1 ring-amber-400'
+                            : 'bg-sky-600 border-sky-600 text-white'
+                          : chipConflict
+                            ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100/80'
+                            : 'bg-white border-ink-200 text-ink-600 hover:border-sky-400 hover:text-sky-700'
                       }`}
                     >
-                      {presetConflict && (
-                        <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold leading-none whitespace-nowrap">
-                          Đã có lịch
-                        </span>
+                      {chipConflict && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            isActive ? 'bg-amber-600' : 'bg-amber-500'
+                          }`}
+                        />
                       )}
-                      <span className="text-xl leading-none shrink-0">{preset.icon}</span>
-                      <div className={`min-w-0 flex-1 ${presetConflict ? 'pr-16' : ''}`}>
-                        <p className="font-bold text-sm leading-snug truncate">{preset.label}</p>
-                        <p className={`text-xs mt-0.5 leading-tight ${
-                          isSelected
-                            ? presetConflict
-                              ? 'text-amber-700'
-                              : 'text-sky-700'
-                            : 'text-ink-500'
-                        }`}>
-                          {preset.displayTime}
-                        </p>
-                      </div>
+                      <span>{timeStr}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {timeConflict && (
-                <div className="p-2.5 rounded-[5px] bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+              {/* Thông báo kiểm tra trùng giờ trực tiếp */}
+              {timeConflict ? (
+                <div className="p-2.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
-                      Khung giờ <strong>{timeConflict.hhmm}</strong> của Ngày {selectedDayNumber} đã có hoạt động{' '}
+                      Giờ <strong>{timeConflict.hhmm}</strong> của Ngày {selectedDayNumber} đã có hoạt động{' '}
                       <strong>"{timeConflict.existingTitle}"</strong>.
                     </span>
                   </div>
                   {suggestedFreeTime && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedTimeSlot('custom');
-                        setCustomTime(suggestedFreeTime);
-                      }}
+                      onClick={() => setCustomTime(suggestedFreeTime)}
                       className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shrink-0"
                     >
                       Đổi sang {suggestedFreeTime} (trống)
                     </button>
                   )}
                 </div>
-              )}
-
-              {selectedTimeSlot === 'custom' && (
-                <div className="pt-2 flex items-center gap-2 p-3 bg-[#F8F4EC] rounded-[5px] border border-ink-200">
-                  <Clock className="w-4 h-4 text-ink-400" />
-                  <label htmlFor="customTimeInput" className="text-sm font-semibold text-ink-600">Giờ bắt đầu:</label>
-                  <input
-                    id="customTimeInput"
-                    type="time"
-                    value={customTime}
-                    onChange={(e) => setCustomTime(e.target.value)}
-                    className="px-2.5 py-1 rounded-[5px] border border-ink-200 bg-[#FFFDF8] text-sm font-bold text-ink-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                  <span className="text-sm text-ink-300 italic">(Định dạng 24h)</span>
+              ) : activeSelectedHHMM ? (
+                <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 px-1">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>
+                    Giờ <strong>{activeSelectedHHMM}</strong> còn trống — sẵn sàng thêm vào Ngày {selectedDayNumber}.
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs font-medium text-rose-600 px-1">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>Vui lòng nhập giờ hợp lệ (HH:mm).</span>
                 </div>
               )}
             </div>
@@ -519,7 +502,7 @@ export const AddToTripModal = ({
 
               <button
                 type="button"
-                disabled={isSubmitting || Boolean(timeConflict)}
+                disabled={isSubmitting || !activeSelectedHHMM || Boolean(timeConflict)}
                 onClick={handleConfirmAdd}
                 className="flex-1 px-4 py-2.5 rounded-[5px] bg-clay-600 hover:bg-clay-700 text-white text-sm font-bold transition-all shadow-none hover:shadow-none flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
@@ -529,7 +512,7 @@ export const AddToTripModal = ({
                   <>
                     <Check className="w-4 h-4" />
                     <span>
-                      Xác nhận thêm vào Ngày {selectedDayNumber} ({selectedTimeSlot === 'custom' ? customTime : TIME_SLOT_PRESETS.find(p => p.id === selectedTimeSlot)?.label})
+                      Xác nhận thêm vào Ngày {selectedDayNumber}{activeSelectedHHMM ? ` (${activeSelectedHHMM})` : ''}
                     </span>
                   </>
                 )}
