@@ -370,7 +370,7 @@ export const AddToTripModal = ({
                 <span>2. Khung giờ dự kiến trong ngày</span>
               </label>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {TIME_SLOT_PRESETS.map((preset) => {
                   const isSelected = selectedTimeSlot === preset.id;
                   const presetConflict = preset.id !== 'custom' && selectedTrip
@@ -381,25 +381,33 @@ export const AddToTripModal = ({
                       key={preset.id}
                       type="button"
                       onClick={() => setSelectedTimeSlot(preset.id)}
-                      className={`p-2.5 rounded-[5px] border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                      className={`relative min-h-[66px] h-full p-3 rounded-lg border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isSelected
                           ? presetConflict
-                            ? 'border-amber-500 bg-amber-50/70 text-amber-900 ring-1 ring-amber-500'
-                            : 'border-sky-600 bg-sky-50/70 text-sky-900 ring-1 ring-sky-500'
-                          : 'border-ink-200 hover:border-ink-200 hover:bg-[#F8F4EC] text-ink-600'
+                            ? 'border-amber-500 bg-amber-50/80 text-amber-900 ring-1 ring-amber-400 shadow-sm'
+                            : 'border-sky-600 bg-sky-50/80 text-sky-900 ring-1 ring-sky-500 shadow-sm'
+                          : presetConflict
+                            ? 'border-amber-200 bg-amber-50/35 hover:border-amber-300 hover:bg-amber-50/60 text-ink-700'
+                            : 'border-ink-200 bg-white hover:border-sky-300 hover:bg-[#F8F4EC] text-ink-700'
                       }`}
                     >
-                      <span className="text-base">{preset.icon}</span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <p className="font-bold text-sm truncate">{preset.label}</p>
-                          {presetConflict && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
-                              Đã có lịch
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm text-ink-400">{preset.displayTime}</p>
+                      {presetConflict && (
+                        <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold leading-none whitespace-nowrap">
+                          Đã có lịch
+                        </span>
+                      )}
+                      <span className="text-xl leading-none shrink-0">{preset.icon}</span>
+                      <div className={`min-w-0 flex-1 ${presetConflict ? 'pr-16' : ''}`}>
+                        <p className="font-bold text-sm leading-snug truncate">{preset.label}</p>
+                        <p className={`text-xs mt-0.5 leading-tight ${
+                          isSelected
+                            ? presetConflict
+                              ? 'text-amber-700'
+                              : 'text-sky-700'
+                            : 'text-ink-500'
+                        }`}>
+                          {preset.displayTime}
+                        </p>
                       </div>
                     </button>
                   );
