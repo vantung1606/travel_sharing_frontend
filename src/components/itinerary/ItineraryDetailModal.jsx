@@ -6,7 +6,7 @@ import L from 'leaflet';
 import { useToast } from '../common/Toast';
 import { useApp } from '../../context/AppContext';
 import { X, Calendar, MapPin, Clock, Car, Navigation, DollarSign, Share2, Download, ExternalLink, Compass, Info, ListFilter, Map as MapIcon, Maximize2, Minimize2, Layers, Plus, Trash2, Globe, Lock, Edit3, ArrowUp, ArrowDown, AlertTriangle, RefreshCw, MessageSquare } from 'lucide-react';
-import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch } from '../../utils/itineraryTimeUtils';
+import { findTimeConflict, suggestNextFreeTime, hasTimeOrderMismatch, normalizeHHMM } from '../../utils/itineraryTimeUtils';
 import { getItineraryDayCount } from '../../utils/itineraryDuration';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { ItineraryShareModal } from './ItineraryShareModal';
@@ -678,10 +678,14 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
   };
 
   const renderActivityForm = (targetDayNum) => {
-    const actTimeConflict = findTimeConflict(currentDays, targetDayNum, newActTime, editingActivityId);
-    const suggestedFree = actTimeConflict
-      ? suggestNextFreeTime(currentDays, targetDayNum, newActTime, editingActivityId)
+    const normalizedActTime = normalizeHHMM(newActTime);
+    const actTimeConflict = normalizedActTime
+      ? findTimeConflict(currentDays, targetDayNum, normalizedActTime, editingActivityId)
       : null;
+    const suggestedFree = actTimeConflict
+      ? suggestNextFreeTime(currentDays, targetDayNum, normalizedActTime, editingActivityId)
+      : null;
+    const quickTimeOptions = ['08:30', '10:00', '14:00', '16:00', '18:30', '20:00'];
     const fieldClass =
       'w-full h-9 px-2.5 rounded-md border border-ink-200 bg-white text-sm text-slate-800 outline-none focus:border-clay-500';
     const labelClass = 'text-xs font-semibold text-slate-500 block mb-0.5';
@@ -705,11 +709,16 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         <div>
           <label className={labelClass}>Giờ</label>
           <input
-            type="text"
-            placeholder="08:00"
+            type="time"
             value={newActTime}
             onChange={(e) => setNewActTime(e.target.value)}
-            className={`${fieldClass} font-mono`}
+            className={`${fieldClass} font-mono ${
+              actTimeConflict
+                ? 'border-amber-400 bg-amber-50/50 focus:border-amber-500'
+                : newActTime && !normalizedActTime
+                  ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500'
+                  : ''
+            }`}
           />
         </div>
         <div className="col-span-2">
@@ -721,6 +730,40 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
             onChange={(e) => setNewActTitle(e.target.value)}
             className={fieldClass}
           />
+        </div>
+        <div className="col-span-3 flex flex-wrap items-center gap-1.5 py-0.5">
+          <span className="text-[11px] font-medium text-slate-400 mr-0.5">Gợi ý nhanh:</span>
+          {quickTimeOptions.map((t) => {
+            const isSelected = normalizedActTime === t;
+            const chipConflict = findTimeConflict(currentDays, targetDayNum, t, editingActivityId);
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setNewActTime(t)}
+                title={chipConflict ? `Đã có "${chipConflict.existingTitle}"` : `Chọn giờ ${t}`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                  isSelected
+                    ? chipConflict
+                      ? 'bg-amber-100 border-amber-500 text-amber-900'
+                      : 'bg-clay-600 border-clay-600 text-white'
+                    : chipConflict
+                      ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100/80'
+                      : 'bg-white border-ink-200 text-slate-600 hover:border-clay-400 hover:text-clay-700'
+                }`}
+              >
+                {chipConflict && (
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-amber-600' : 'bg-amber-500'}`} />
+                )}
+                <span>{t}</span>
+              </button>
+            );
+          })}
+          {normalizedActTime && !actTimeConflict && (
+            <span className="text-[11px] font-medium text-emerald-700 ml-auto">
+              ✓ {normalizedActTime} còn trống
+            </span>
+          )}
         </div>
         <div className="col-span-2">
           <label className={labelClass}>Địa chỉ</label>
@@ -803,7 +846,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         </button>
         <button
           type="button"
-          disabled={Boolean(actTimeConflict)}
+          disabled={!normalizedActTime || Boolean(actTimeConflict)}
           onClick={() => handleSaveNewActivity(targetDayNum)}
           className="h-8 px-3.5 rounded-lg bg-clay-600 hover:bg-clay-700 text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
         >
