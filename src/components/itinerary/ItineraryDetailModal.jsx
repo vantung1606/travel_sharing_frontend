@@ -938,6 +938,17 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
 
   const days = currentDays;
 
+  const sortActivitiesByTime = (activities = []) => {
+    return [...activities].sort((a, b) => {
+      const ta = normalizeHHMM(a?.time || a?.startTime);
+      const tb = normalizeHHMM(b?.time || b?.startTime);
+      if (ta && tb) return ta.localeCompare(tb);
+      if (ta) return -1;
+      if (tb) return 1;
+      return 0;
+    });
+  };
+
   // Thêm / Cập nhật hoạt động vào ngày cụ thể
   const handleSaveNewActivity = async (targetDayNumber) => {
     if (!newActTitle.trim()) {
@@ -983,6 +994,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
     const timeFormatted = tm
       ? `${String(Math.min(23, Math.max(0, Number(tm[1])))).padStart(2, '0')}:${String(Math.min(59, Math.max(0, Number(tm[2])))).padStart(2, '0')}:00`
       : '08:30:00';
+    activityData.time = timeFormatted.slice(0, 5);
     const costNum = parseInt(String(activityData.cost || '').replace(/\D/g, ''), 10) || 0;
 
     let savedDetailFromServer = null;
@@ -1020,15 +1032,16 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
       updatedDays = currentDays.map(d => {
         const dNum = d.dayNumber || 1;
         if (dNum === targetDayNumber) {
+          const nextActivities = (d.activities || []).map(act => {
+            if (act.id === editingActivityId || act.title === editingActivityId) {
+              const persistedId = toDbId(savedDetailFromServer?.id) || toDbId(act.id);
+              return { ...act, ...activityData, ...(persistedId ? { id: persistedId } : {}) };
+            }
+            return act;
+          });
           return {
             ...d,
-            activities: (d.activities || []).map(act => {
-              if (act.id === editingActivityId || act.title === editingActivityId) {
-                const persistedId = toDbId(savedDetailFromServer?.id) || toDbId(act.id);
-                return { ...act, ...activityData, ...(persistedId ? { id: persistedId } : {}) };
-              }
-              return act;
-            })
+            activities: sortActivitiesByTime(nextActivities)
           };
         }
         return d;
@@ -1044,7 +1057,7 @@ export const ItineraryDetailModal = ({ itinerary, onClose, onUpdate, readOnly = 
         if (dNum === targetDayNumber) {
           return {
             ...d,
-            activities: [...(d.activities || []), createdActivity]
+            activities: sortActivitiesByTime([...(d.activities || []), createdActivity])
           };
         }
         return d;
