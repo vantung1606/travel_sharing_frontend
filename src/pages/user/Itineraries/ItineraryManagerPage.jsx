@@ -162,15 +162,12 @@ export const ItineraryManagerPage = () => {
       return;
     }
     const dayNumber = Number(payload.dayNumber) || 1;
-    const currentDayActs = (itin.days || []).find(d => Number(d.dayNumber) === dayNumber)?.activities ||
-      (Array.isArray(itin.details) ? itin.details.filter(d => Number(d.dayNumber) === dayNumber) : []);
     const detail = {
       placeId: Number(addPlaceTarget.rawId || addPlaceTarget.id) || null,
       locationName: addPlaceTarget.name,
       locationAddress: addPlaceTarget.address || `${addPlaceTarget.city || 'Việt Nam'}, Việt Nam`,
       category: payload.category || addPlaceTarget.category || 'Khám phá',
       dayNumber,
-      visitOrder: currentDayActs.length + 1,
       startTime: payload.startTime || '09:00:00',
       estimatedCost: payload.estimatedCost !== undefined ? Number(payload.estimatedCost) : (Number(addPlaceTarget.ticketPrice) || 0),
       note: payload.note || ''
