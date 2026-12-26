@@ -620,17 +620,12 @@ export const ExplorePage = () => {
       return;
     }
 
-    const currentDayActivities = (itin.days || []).find(d => Number(d.dayNumber) === dayNumber)?.activities ||
-      (Array.isArray(itin.details) ? itin.details.filter(d => Number(d.dayNumber) === dayNumber) : []);
-    const visitOrder = currentDayActivities.length + 1;
-
     const detail = {
       placeId: Number(targetItem.rawId || targetItem.id) || null,
       locationName: targetItem.name,
       locationAddress: targetItem.address || `${targetItem.city}, Việt Nam`,
       category: activityCategory,
       dayNumber,
-      visitOrder,
       startTime,
       estimatedCost: cost,
       note: noteText
